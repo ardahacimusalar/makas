@@ -1309,7 +1309,7 @@ const plateMats=new Map(),PLATE='50 ABH 0405';
 function plateMat(txt){if(plateMats.has(txt))return plateMats.get(txt);const c=cvs(256,58,(x,w,h)=>{x.fillStyle='#f6f6f2';x.fillRect(0,0,w,h);x.strokeStyle='#111';x.lineWidth=4;x.strokeRect(2,2,w-4,h-4);x.fillStyle='#1f4fb8';x.fillRect(4,4,30,h-8);x.fillStyle='#fff';x.font='700 13px sans-serif';x.textAlign='center';x.fillText('TR',19,h-12);x.fillStyle='#111';let fs=38;do{x.font=`700 ${fs}px sans-serif`;fs--}while(x.measureText(txt).width>208&&fs>20);x.textBaseline='middle';x.fillText(txt,145,h/2+2)});const m=new THREE.MeshLambertMaterial({map:tex(c)});plateMats.set(txt,m);return m}
 const plateGeo=new THREE.PlaneGeometry(0.52,0.118),stickGeo=new THREE.PlaneGeometry(0.56,0.16);
 // plates (and the Tofaş's bumper sticker) sit just proud of the body: find the body's surface there once per model
-function fitPlates(g){if(g._pf)return;g._pf=1;const ms=[g.paint,g.apil,g.chrome,g.matte].filter(Boolean).map(G=>new THREE.Mesh(G,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})));const rc=new THREE.Raycaster(),o=new THREE.Vector3(),d=new THREE.Vector3();
+function fitPlates(g){if(g._pf)return;g._pf=1;const ms=[g.paint,g.apil,g.chrome,g.matte,g.body].filter(Boolean).map(G=>new THREE.Mesh(G,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})));const rc=new THREE.Raycaster(),o=new THREE.Vector3(),d=new THREE.Vector3();
  const surf=(x,y,dir)=>{o.set(x,y,8*dir);d.set(0,0,-dir);rc.set(o,d);const h=rc.intersectObjects(ms,false);return h.length?(8-h[0].distance)*dir:null};
  for(const p of g.plates){const dir=p.F>0?-1:1;let z=-p.F;for(const[x,y]of[[0,0],[-0.24,0.05],[0.24,0.05],[-0.24,-0.05],[0.24,-0.05]]){const h=surf(x,p.y+y,dir);if(h!==null&&h*dir>z*dir)z=h}p.F=-(z+dir*0.006)}
  if(g.style==='sahin'){// on the boot lid, centred between the tail lights and a little above them
@@ -1409,7 +1409,8 @@ function makeVehMesh(g){if(g.player)return makePlayerMesh(g);const grp=new THREE
  const head=new THREE.Mesh(g.head,M_HEAD);const tail=new THREE.Mesh(g.tail,M_TAIL);const L=new THREE.Mesh(g.L,M_IND),R=new THREE.Mesh(g.R,M_IND);L.visible=R.visible=false;grp.add(head,tail,L,R);
  const wheels=[];if(g.wheel)for(const w of g.wheels){const m=new THREE.Mesh(g.wheel,wheelMat);m.position.set(w.x,w.y,-w.F);m.rotation.order='YXZ';m.castShadow=true;m.userData.front=w.front;grp.add(m);wheels.push(m)}
  let inner=null,sw=null;if(g.inner){inner=new THREE.Group();inner.add(new THREE.Mesh(g.inner,intMat));sw=new THREE.Mesh(swGeo,intMat);sw.position.set(g.swp.x,g.swp.y,-g.swp.F);sw.rotation.order='XYZ';inner.add(sw);inner.visible=false;grp.add(inner)}
- if(g.plates)for(const p of g.plates){const m=new THREE.Mesh(plateGeo,plateMat(PLATE));m.position.set(0,p.y,-p.F);m.rotation.y=p.r;grp.add(m)}
+ if(!g.plates&&g.len)g.plates=[{F:g.len/2,y:0.55,r:Math.PI},{F:-g.len/2,y:0.55,r:0}];// trucks, buses and vans get plates too
+ if(g.plates){fitPlates(g);for(const p of g.plates){const m=new THREE.Mesh(plateGeo,plateMat(PLATE));m.position.set(0,p.y,-p.F);m.rotation.y=p.r;grp.add(m)}}
  grp.userData={tail,L,R,g,wheels,inner,sw,body,spin:0};scene.add(grp);return grp}
 const pool=new Map();
 function getMesh(key,g){const a=pool.get(key);if(a&&a.length){const m=a.pop();m.visible=true;return m}const m=makeVehMesh(g);m.userData.key=key;return m}
