@@ -226,12 +226,14 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 'use strict';
 const $=id=>document.getElementById(id);
 const loadBar=$('loadBar'),loadTxt=$('loadTxt');
+addEventListener('error',e=>{if(document.getElementById('load')&&e&&e.message&&!/WebGL yok/.test(e.message))loadTxt.textContent='Oyun açılamadı ('+e.message+'). Sayfayı yenilemeyi dene.'});
 const LOCAL=location.hostname==='localhost'||location.hostname==='127.0.0.1';
 const THREE_URL=LOCAL?'/vendor/three.module.min.js':'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 loadBar.style.width='15%';
 let THREE;
 try{THREE=await import(THREE_URL)}catch(e){loadTxt.textContent='3D motor yüklenemedi. Sayfayı yenilemeyi dene.';throw e}
 loadBar.style.width='60%';
+{const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl'))){loadTxt.textContent='Bu tarayıcıda 3D (WebGL) kapalı. Chrome ayarlarında donanım hızlandırmayı açıp sayfayı yenile ya da başka bir tarayıcı dene.';throw new Error('WebGL yok')}}
 
 // ================= utilities =================
 const TAU=Math.PI*2,D2R=Math.PI/180;
