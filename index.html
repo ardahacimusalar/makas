@@ -269,9 +269,9 @@ const PS=[
  {id:'r34',name:'Nissan Skyline R34',hp:300,m:1560,L:2.665,fw:0.55,mu:1.32,cda:0.66,drv:'A',len:4.6,wid:1.79,col:'#2457d6',cyl:6,note:'Dört çeker, yola yapışır'},
  {id:'mustang',name:'Ford Mustang',hp:300,m:1700,L:2.72,fw:0.53,mu:1.24,cda:0.7,drv:'R',len:4.79,wid:1.92,col:'#30343c',cyl:8,note:'Ağır gövde, uzun ve yumuşak driftler'},
  {id:'f458',name:'Ferrari 458',hp:300,m:1480,L:2.65,fw:0.42,mu:1.34,cda:0.6,drv:'R',len:4.53,wid:1.94,col:'#d0101c',cyl:8,note:'Orta motor, keskin ve çevik'},
- {id:'sahin',name:'Tofaş Şahin',hp:400,m:1000,L:2.45,fw:0.53,mu:1.22,cda:0.78,drv:'R',len:4.4,wid:1.7,col:'#f1eee4',cyl:4,note:'En güçlüsü: 400 beygir, 1 ton'},
+ {id:'sahin',name:'Tofaş Şahin',hp:400,m:1000,L:2.45,fw:0.53,mu:1.36,cda:0.6,fd:3.45,drv:'R',len:4.4,wid:1.7,col:'#f1eee4',cyl:4,note:'En iyisi: 400 beygir, 1 ton, 300+ km/h'},
 ];
-for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=3.7;s.rw=0.33;s.rpmMax=7600;s.rpmUp=7150;s.rpmDn=3300}
+for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=7600;s.rpmUp=7150;s.rpmDn=3300}
 const DRV={R:'Arkadan itiş',A:'Dört çeker'};
 
 function torqueF(r,s){return r<6200?0.62+0.38*smooth((r-1200)/3300):1-0.22*(r-6200)/(s.rpmMax-6200)}
@@ -293,7 +293,7 @@ function tyXY(Fm,sy,dem){
  const s=Math.hypot(k,sy),f=s<1e-6?19.6:tyre(s)/s;
  TY.fx=Math.sign(dem)*Fm*f*k;TY.fy=-Fm*f*sy;TY.sp=sp;
 }
-const TUNE={hsS:22,stT:0.07,dfz:0.55,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.8,kbc:0.85,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15};
+const TUNE={hsS:22,stT:0.07,dfz:0.55,dfz2:1.3,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.8,kbc:0.85,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15};
 function stepCar(c,h){
  const s=c.spec,I=c.in,m=s.m,g=9.81;
  const sn=Math.sin(c.a),cs=Math.cos(c.a);
@@ -323,7 +323,7 @@ function stepCar(c,h){
  {const cs=drifting||delta*beta>0&&ab>0.06,tau=cs?0.025:0.03+TUNE.stT*smooth((spd-15)/40);c.sd=(c.sd??delta)+(delta-(c.sd??delta))*Math.min(1,h/tau);delta=c.sd}
  c.steer=delta;
  const L=s.L,a=L*(1-s.fw),b=L*s.fw,hc=0.46;
- const dfz=TUNE.dfz*u*u;
+ const dfz=(TUNE.dfz+TUNE.dfz2*smooth((u-35)/40))*u*u;
  let Fzf=m*g*b/L-m*c.ax*hc/L+dfz*(1-TUNE.dfR),Fzr=m*g*a/L+m*c.ax*hc/L+dfz*TUNE.dfR;
  Fzf=Math.max(Fzf,m*g*0.12);Fzr=Math.max(Fzr,m*g*0.12);
  const mu=s.mu;
