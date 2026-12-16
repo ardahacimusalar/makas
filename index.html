@@ -293,7 +293,7 @@ function tyXY(Fm,sy,dem){
  const s=Math.hypot(k,sy),f=s<1e-6?19.6:tyre(s)/s;
  TY.fx=Math.sign(dem)*Fm*f*k;TY.fy=-Fm*f*sy;TY.sp=sp;
 }
-const TUNE={dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.8,kbc:0.85,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15};
+const TUNE={hsS:22,stT:0.07,dfz:0.55,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.8,kbc:0.85,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15};
 function stepCar(c,h){
  const s=c.spec,I=c.in,m=s.m,g=9.81;
  const sn=Math.sin(c.a),cs=Math.cos(c.a);
@@ -315,12 +315,16 @@ function stepCar(c,h){
  const drifting=c.dl>0;
  // steering: lock shrinks with speed so a lane change at 200 km/h stays calm
  const maxL=33*D2R;let delta;
- if(I.mouse){delta=clamp(I.steerN,-1,1)*maxL*(drifting?1:0.32+0.68/(1+Math.pow(spd/26,1.5)))}
- else{const kbMax=maxL*(drifting?0.3+0.7/(1+spd/17):0.075+0.925/(1+Math.pow(spd/10.5,1.45)));let ctr=0;if(I.assist&&u>4){ctr=clamp(beta,-maxL,maxL)*TUNE.kbc*smooth((ab-0.05)/0.12)}delta=clamp(ctr+I.kb*kbMax,-maxL,maxL)}
+ // above about 80 km/h the lock shrinks further (speed-sensitive steering), so a tap at 200 km/h is a lane change, not a spin
+ const hsF=drifting||spd<22?1:1/(1+Math.pow((spd-22)/TUNE.hsS,1.5));
+ if(I.mouse){delta=clamp(I.steerN,-1,1)*maxL*(drifting?1:(0.32+0.68/(1+Math.pow(spd/26,1.5)))*hsF)}
+ else{const kbMax=maxL*(drifting?0.3+0.7/(1+spd/17):(0.075+0.925/(1+Math.pow(spd/10.5,1.45)))*hsF);let ctr=0;if(I.assist&&u>4){ctr=clamp(beta,-maxL,maxL)*TUNE.kbc*smooth((ab-0.05)/0.12)}delta=clamp(ctr+I.kb*kbMax,-maxL,maxL)}
+ // the wheels turn at a finite rate: smooth at speed, quick when catching a slide or drifting
+ {const cs=drifting||delta*beta>0&&ab>0.06,tau=cs?0.025:0.03+TUNE.stT*smooth((spd-15)/40);c.sd=(c.sd??delta)+(delta-(c.sd??delta))*Math.min(1,h/tau);delta=c.sd}
  c.steer=delta;
  const L=s.L,a=L*(1-s.fw),b=L*s.fw,hc=0.46;
- const dfz=0.42*u*u;
- let Fzf=m*g*b/L-m*c.ax*hc/L+dfz*0.45,Fzr=m*g*a/L+m*c.ax*hc/L+dfz*0.55;
+ const dfz=TUNE.dfz*u*u;
+ let Fzf=m*g*b/L-m*c.ax*hc/L+dfz*(1-TUNE.dfR),Fzr=m*g*a/L+m*c.ax*hc/L+dfz*TUNE.dfR;
  Fzf=Math.max(Fzf,m*g*0.12);Fzr=Math.max(Fzr,m*g*0.12);
  const mu=s.mu;
  // gearbox + engine
