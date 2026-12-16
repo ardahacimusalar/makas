@@ -350,7 +350,11 @@ function stepCar(c,h){
  }
  if(c.kick>0){Fd+=c.kick*m*g*0.85;c.kick=Math.max(0,c.kick-h*3.2)}
  if(!I.manual&&c.gear>0&&c.shT<=0&&!I.clutch){
-  if(wRpm>s.rpmUp&&c.gear<6){c.gear++;c.shT=0.12}
+  // full throttle: let it bounce off the limiter a few times (hard cut) before the upshift; part throttle shifts early
+  if(c.cuts!==c.lc0){c.limN=(c.limN||0)+(c.cuts-(c.lc0||0));c.lc0=c.cuts}
+  if(thr<0.6||wRpm<s.rpmMax-400)c.limN=0;
+  const up=thr>0.6?(c.limN>=4||wRpm>s.rpmMax+150):wRpm>s.rpmUp;
+  if(up&&c.gear<6){c.gear++;c.shT=0.12;c.limN=0}
   else if(c.gear>1){const rd=Math.abs(u)/s.rw*G[c.gear-2]*fd*60/TAU;if(wRpm<s.rpmDn&&rd<s.rpmUp*0.88){c.gear--;c.shT=0.08}}
  }
  const fr=s.drv==='A'?0.38:0;
@@ -878,9 +882,9 @@ addEventListener('appinstalled',()=>{$('install').classList.remove('show');instE
 $('install').addEventListener('click',()=>{if(!instEv)return;instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('install').classList.remove('show')})});
 function readInput(dt){
  const c=car,I=c.in,k=keys,live=state==='run'&&!uiOpen;
- const thrK=live&&(k.KeyW||k.ArrowUp)?1:0,brkK=live&&(k.KeyS||k.ArrowDown)?1:0;
+ const thrK=live&&(k.KeyW||k.ArrowUp||(isTouch&&k.ShiftLeft))?1:0,brkK=live&&(k.KeyS||k.ArrowDown)?1:0;
  I.thr=approach(I.thr,thrK,dt*(thrK?5:8));I.brk=approach(I.brk,brkK,dt*8);
- I.boost=live&&!!(k.ShiftLeft||k.ShiftRight);I.hb=live&&!!k.Space;I.clutch=live&&!!k.KeyC;
+ I.boost=live&&!!(k.ShiftLeft||k.ShiftRight);I.hb=live&&!!k.Space;I.clutch=live&&!!(k.KeyC||(isTouch&&k.Space));
  I.mouse=cfg.steer!=='kb';I.assist=cfg.assist;I.tcs=cfg.tcs;I.esp=cfg.esp;I.manual=cfg.gbx==='manual';
  if(cfg.steer==='touch'){I.steerN=live?clamp(T.sx*cfg.sens,-1,1):0}
  else if(cfg.steer==='tilt'){I.steerN=live?clamp(T.tilt*(cfg.tinv?-1:1)*cfg.sens,-1,1):0}
