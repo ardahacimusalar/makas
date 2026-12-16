@@ -101,7 +101,8 @@ body.touch.ingame:not(.ui) #tc{display:block}
 #tc .top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
 #tc .top .tb{position:static;width:46px;height:38px;border-radius:11px;font-size:11px}
 #tc .top .tb.sig{font-size:17px}
-#tc .top .tb.sm{font-size:8.5px;letter-spacing:0}
+#tc .rstk{position:absolute;top:60px;right:14px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#tc .rstk .tb{position:static;width:100px;height:40px;border-radius:11px;font-size:12px}
 #tc.ride .drv{display:none!important}
 #tc:not(.ride) .rdo{display:none!important}
 #tSteer{position:absolute;left:0;bottom:0;width:46%;height:76%;pointer-events:auto;touch-action:none}
@@ -120,7 +121,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="tc"><div id="tSteer"></div>
- <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb drv" data-h="KeyH">KORNA</button><button class="tb drv sm" data-h="KeyF">SELEKTÖR</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
+ <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
+ <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
  <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv bst" data-h="ShiftLeft">+100 HP</button>
  <button class="tb drv gup" data-a="up"><b>+</b>vites</button><button class="tb drv gdn" data-a="dn"><b>−</b>vites</button>
 </div>
@@ -136,7 +138,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <button class="big" id="goOnline">Online<small>Oda kur ya da arkadaşının koduyla katıl. En fazla 4 kişi.</small></button>
   </div>
   <div class="row"><button id="openSet">Ayarlar</button><button id="install">Uygulama olarak kur</button><span class="mut" id="bestTxt"></span></div>
-  <div class="tOnly"><h3>Dokunmatik</h3><p class="mut" style="font-size:14px">Sol yarıda parmağını sağa sola kaydırarak direksiyon çevirirsin (ya da ayarlardan telefonu eğerek). Sağda gaz, fren, el freni ve +100 HP. Üstte sinyal, korna, selektör, kamera, puan tablosu ve menü. Telefonu yan çevir.</p></div>
+  <div class="tOnly"><h3>Dokunmatik</h3><p class="mut" style="font-size:14px">Sol yarıda parmağını sağa sola kaydırarak direksiyon çevirirsin (ya da ayarlardan telefonu eğerek). Sağda gaz, fren, el freni ve +100 HP. Üstte sinyal, kamera, puan tablosu ve menü; sağ üstte saatin altında selektör ve korna. Telefonu yan çevir.</p></div>
   <h3 class="dOnly">Tuşlar</h3>
   <div class="keys dOnly">
    <div><kbd>W</kbd><kbd>S</kbd>Gaz / fren, durunca geri</div>
@@ -881,7 +883,7 @@ const T={sx:0,id:null,x0:0,cx:0,cy:0,tilt:0,tiltOK:false,board:false};
 }
 function reqTilt(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r!=='granted')notify('Eğim izni verilmedi, parmakla direksiyona geçtim','#ffb36b'),cfg.steer='touch',saveCfg(),syncAll()}).catch(()=>{})}catch(e){}}
 function goFull(){if(!isTouch)return;try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(e){}}
-function touchFrame(){if(!isTouch)return;const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);if(!ig)T.board=false;if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
+function touchFrame(){if(!isTouch)return;const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);if(!ig)T.board=false;if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((20+(online.on?96:70))*kc+8)+'px',rt=Math.round(20*kc)+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&(rs.style.top!==top||rs.style.right!==rt)){rs.style.top=top;rs.style.right=rt}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
 // install as an app (only where the browser offers it)
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.add('show')});
 addEventListener('appinstalled',()=>{$('install').classList.remove('show');instEv=null});
