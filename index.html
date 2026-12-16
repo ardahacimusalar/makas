@@ -602,7 +602,7 @@ function rideSync(dt){const r=online.on?online.rp.get(ride.peer):null;if(!r||!r.
  c.ax=lerp(c.ax,clamp((c.u-pu)/Math.max(dt,1e-3),-15,15),1-Math.exp(-dt*5));c.w=lerp(c.w,angWrap(r.a-(c.pa??r.a))/Math.max(dt,1e-3),1-Math.exp(-dt*6));c.pa=r.a;
  c.steer=lerp(c.steer,r.st||0,k);c.rpm=lerp(c.rpm,r.rpm||900,k);c.in.thr=r.thr||0;c.gear=r.gear||1;c.in.brk=r.bk?1:0;c.in.hb=c.hb=!!r.hb;c.ar=0;c.spin=0;sig=r.sg===2?0:r.sg;hazard=r.sg===2}
 function bank(){if(SC.pend>0){SC.total+=SC.pend;pop('+'+fmt(SC.pend)+' kasaya','#19e3c8');if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
-function addPts(p,label,col,big,sub,keep){if(!keep)SC.combo++;SC.comboT=4.2;SC.bestCombo=Math.max(SC.bestCombo,SC.combo);const mult=Math.min(10,SC.combo);const v=Math.round(p*mult);SC.pend+=v;pop(label+' +'+fmt(v)+(mult>1?'  x'+mult:''),col,big||mult>=5,sub)}
+function addPts(p,label,col,big,sub,keep){if(!keep)SC.combo++;SC.comboT=4.2;SC.bestCombo=Math.max(SC.bestCombo,SC.combo);const mult=Math.min(4,1+(SC.combo-1)*0.25);const v=Math.round(p*mult);SC.pend+=v;pop(label+' +'+fmt(v)+(mult>1?'  x'+mult.toFixed(mult%1?2:0).replace(/0$/,'').replace('.',','):''),col,big||mult>=3,sub)}
 const fmt=n=>Math.round(n).toLocaleString('tr-TR');
 function crashHit(sev,what){
  if(SC.hitCD>0)return;
@@ -1675,11 +1675,11 @@ function update(dt){
 function passPts(n,kmh,spd,pd){
  const g=n.mg,dv=clamp((spd-n.v)/20,0,1),sp=kmh/100*(1+dv*0.5);
  const side=Math.sign(pd-(n.d+n.bd))||1;
- if(SC.lp&&simT-SC.lp.t<0.7&&SC.lp.side!==side&&Math.abs(SC.lp.s-n.s)<9){SC.lp=null;addPts(220*sp,'ARADAN GEÇTİN','#ffd84a',true);camKick=Math.min(1,camKick+0.5)}else SC.lp={t:simT,side,s:n.s};
+ if(SC.lp&&simT-SC.lp.t<0.7&&SC.lp.side!==side&&Math.abs(SC.lp.s-n.s)<9){SC.lp=null;addPts(80*sp,'ARADAN GEÇTİN','#ffd84a',true);camKick=Math.min(1,camKick+0.5)}else SC.lp={t:simT,side,s:n.s};
  let base,lab,col,kk;
- if(g<0.35){base=320+(0.35-g)*600;lab='KIL PAYI';col='#ff6a13';kk=0.9}
- else if(g<0.9){base=150+(0.9-g)*300;lab='YAKIN MAKAS';col='#ff9f1c';kk=0.65}
- else{base=40+(2.2-g)*45;lab='GEÇİŞ';col='#19e3c8';kk=0.3}
+ if(g<0.35){base=100+(0.35-g)*200;lab='KIL PAYI';col='#ff6a13';kk=0.9}
+ else if(g<0.9){base=50+(0.9-g)*100;lab='YAKIN MAKAS';col='#ff9f1c';kk=0.65}
+ else{base=10+(2.2-g)*15;lab='GEÇİŞ';col='#19e3c8';kk=0.3}
  SC.mk++;addPts(base*sp,lab,col,g<0.9,Math.max(1,Math.round(g*100))+' cm');AU.whoosh();camKick=Math.min(1,camKick+kk);
  if(simT-SC.lcT<1.6)SC.lcHit=true;
 }
@@ -1694,11 +1694,11 @@ function weave(kmh,pd){
   const gap=(c.y-n.s)-(n.L+c.spec.len)/2;// car is behind you in the lane you just took
   if(gap>-0.5&&gap<12&&gap<bg){bg=gap;best=n}}
  const chained=simT-SC.lcT<2.2;SC.lcT=simT;
- if(best){best.cut=true;const close=clamp((12-Math.max(0,bg))/12,0,1);const p=(70+close*close*330)*kmh/100;
+ if(best){best.cut=true;const close=clamp((12-Math.max(0,bg))/12,0,1);const p=(25+close*close*100)*kmh/100;
   const lab=bg<4?'BURUNDAN MAKAS':'MAKAS';SC.mk++;
   SC.wv=chained?(SC.wv||0)+1:1;
   addPts(p,lab,bg<4?'#ff6a13':'#19e3c8',bg<4,Math.max(0,bg).toFixed(1)+' m');AU.whoosh();camKick=Math.min(1,camKick+0.35+close*0.4);
-  if(SC.wv>=2)addPts(60*SC.wv*kmh/100,'MAKAS SERİSİ x'+SC.wv,'#ffd84a',SC.wv>=4,'',true);
+  if(SC.wv>=2)addPts(20*SC.wv*kmh/100,'MAKAS SERİSİ x'+SC.wv,'#ffd84a',SC.wv>=4,'',true);
  }else if(!chained||!SC.lcHit)SC.wv=0;
  SC.lcHit=false;
 }
