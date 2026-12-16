@@ -1307,14 +1307,20 @@ const leverGeo=(()=>{const P=[];P.push(cylY(0.05,0.06,12,0,0.03,0,'#141414',0.03
 const hbGeo=(()=>{const P=[];P.push(seg3([0,0,0],[0,0.05,0.26],[0.04,0.035],'#1a1b1e',true));P.push(seg3([0,0.04,0.17],[0,0.06,0.27],0.022,'#0f0f10'));P.push(cylZ(0.012,0.02,8,0,0.062,-0.28,'#c9ced4'));return merge(P)})();
 const plateMats=new Map(),PLATE='50 ABH 0405';
 function plateMat(txt){if(plateMats.has(txt))return plateMats.get(txt);const c=cvs(256,58,(x,w,h)=>{x.fillStyle='#f6f6f2';x.fillRect(0,0,w,h);x.strokeStyle='#111';x.lineWidth=4;x.strokeRect(2,2,w-4,h-4);x.fillStyle='#1f4fb8';x.fillRect(4,4,30,h-8);x.fillStyle='#fff';x.font='700 13px sans-serif';x.textAlign='center';x.fillText('TR',19,h-12);x.fillStyle='#111';let fs=38;do{x.font=`700 ${fs}px sans-serif`;fs--}while(x.measureText(txt).width>208&&fs>20);x.textBaseline='middle';x.fillText(txt,145,h/2+2)});const m=new THREE.MeshLambertMaterial({map:tex(c)});plateMats.set(txt,m);return m}
-const plateGeo=new THREE.PlaneGeometry(0.52,0.118),stickGeo=new THREE.PlaneGeometry(0.3,0.095);
+const plateGeo=new THREE.PlaneGeometry(0.52,0.118),stickGeo=new THREE.PlaneGeometry(0.56,0.16);
 // plates (and the Tofaş's bumper sticker) sit just proud of the body: find the body's surface there once per model
 function fitPlates(g){if(g._pf)return;g._pf=1;const ms=[g.paint,g.apil,g.chrome,g.matte].filter(Boolean).map(G=>new THREE.Mesh(G,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})));const rc=new THREE.Raycaster(),o=new THREE.Vector3(),d=new THREE.Vector3();
  const surf=(x,y,dir)=>{o.set(x,y,8*dir);d.set(0,0,-dir);rc.set(o,d);const h=rc.intersectObjects(ms,false);return h.length?(8-h[0].distance)*dir:null};
  for(const p of g.plates){const dir=p.F>0?-1:1;let z=-p.F;for(const[x,y]of[[0,0],[-0.24,0.05],[0.24,0.05],[-0.24,-0.05],[0.24,-0.05]]){const h=surf(x,p.y+y,dir);if(h!==null&&h*dir>z*dir)z=h}p.F=-(z+dir*0.006)}
- if(g.style==='sahin'){let best=null;for(let y=0.2;y<0.9;y+=0.01){const h=surf(0.5,y,1);if(h!==null&&(!best||h>best.z+0.01))best={z:h,y0:y,y1:y};else if(best&&h!==null&&Math.abs(h-best.z)<0.004)best.y1=y}
-  if(best)g.stick={x:0.5,y:(best.y0+best.y1)/2,z:best.z+0.005}}}
-let _stk=null;function stickMat(){if(_stk)return _stk;const c=cvs(256,84,(x,w,h)=>{x.clearRect(0,0,w,h);x.font='italic 700 58px "Brush Script MT","Segoe Script","Snell Roundhand",cursive';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=9;x.strokeStyle='rgba(10,10,14,.9)';x.strokeText('Betül',w/2,h/2+2);x.fillStyle='#ffffff';x.fillText('Betül',w/2,h/2+2)});_stk=new THREE.MeshLambertMaterial({map:tex(c),transparent:true,alphaTest:0.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});return _stk}
+ if(g.style==='sahin'){// on the boot lid, centred between the tail lights and a little above them
+  o.set(0,0.94,8);d.set(0,0,-1);rc.set(o,d);const h=rc.intersectObjects(ms,false)[0];
+  if(h){const n=h.face?h.face.normal:{y:0.2,z:0.98};g.stick={x:0,y:0.94,z:h.point.z+0.006,rx:-Math.atan2(n.y,n.z)}}
+  // red heart between the right tail light and the exhaust
+  o.set(0.52,0.58,8);rc.set(o,d);const h2=rc.intersectObjects(ms,false)[0];if(h2)g.heart={x:0.52,y:0.58,z:h2.point.z+0.006}}}
+const heartGeo=new THREE.PlaneGeometry(0.13,0.12);let _hrt=null;
+function heartMat(){if(_hrt)return _hrt;const c=cvs(128,118,(x,w,h)=>{x.clearRect(0,0,w,h);x.beginPath();x.moveTo(64,108);x.bezierCurveTo(10,72,4,40,18,22);x.bezierCurveTo(32,4,58,8,64,30);x.bezierCurveTo(70,8,96,4,110,22);x.bezierCurveTo(124,40,118,72,64,108);x.closePath();x.lineJoin='round';x.lineWidth=10;x.strokeStyle='#fff';x.stroke();x.fillStyle='#e0101e';x.fill();x.fillStyle='rgba(255,255,255,.45)';x.beginPath();x.ellipse(38,34,10,6,-0.6,0,TAU);x.fill()});
+ _hrt=new THREE.MeshLambertMaterial({map:tex(c),transparent:true,alphaTest:0.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});return _hrt}
+let _stk=null;function stickMat(){if(_stk)return _stk;const c=cvs(294,84,(x,w,h)=>{x.clearRect(0,0,w,h);x.font='italic 700 58px "Brush Script MT","Segoe Script","Snell Roundhand",cursive';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=9;x.strokeStyle='rgba(10,10,14,.9)';x.strokeText('Betül',w/2,h/2+2);x.fillStyle='#ffffff';x.fillText('Betül',w/2,h/2+2)});_stk=new THREE.MeshLambertMaterial({map:tex(c),transparent:true,alphaTest:0.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});return _stk}
 
 shinyMat.envMap=envCube;shinyMat.combine=THREE.MixOperation;shinyMat.reflectivity=0.08;
 // player cars
@@ -1395,7 +1401,8 @@ function makePlayerMesh(g){const grp=new THREE.Group();
  let lever=null,hbl=null;if(!g.noLever){lever=new THREE.Mesh(leverGeo,intMat);lever.position.set(g.lever.x,g.lever.y,-g.lever.F);inner.add(lever);hbl=new THREE.Mesh(hbGeo,intMat);hbl.position.set(g.hbr.x,g.hbr.y,-g.hbr.F);inner.add(hbl)}
  fitPlates(g);
  for(const p of g.plates){const m=new THREE.Mesh(plateGeo,plateMat(g.plateTxt));m.position.set(0,p.y,-p.F);m.rotation.y=p.r;grp.add(m)}
- if(g.stick){const m=new THREE.Mesh(stickGeo,stickMat());m.position.set(g.stick.x,g.stick.y,g.stick.z);grp.add(m)}
+ if(g.stick){const m=new THREE.Mesh(stickGeo,stickMat());m.position.set(g.stick.x,g.stick.y,g.stick.z);m.rotation.x=g.stick.rx||0;grp.add(m)}
+ if(g.heart){const m=new THREE.Mesh(heartGeo,heartMat());m.position.set(g.heart.x,g.heart.y,g.heart.z);grp.add(m)}
  grp.userData={tail,L,R,g,wheels,brakes,inner,sw,arms,drv,pas,clu,mir,sms,lever,hbl,body,apil,spin:0,player:true};scene.add(grp);return grp}
 function makeVehMesh(g){if(g.player)return makePlayerMesh(g);const grp=new THREE.Group();const body=new THREE.Mesh(g.body,g.matte?shinyMat:vcMat);body.castShadow=true;body.receiveShadow=true;grp.add(body);
  if(g.matte){const mt=new THREE.Mesh(g.matte,vcMat);mt.castShadow=true;grp.add(mt)}
