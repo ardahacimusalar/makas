@@ -1761,7 +1761,7 @@ function drawHUD(){
  stx('Trafik: '+LV[dens].n+' · '+CAMS[CM()].split(' ')[0],W-36*k,80*k,13*k,'#8fa2c4','right');
  if(online.on){const n=online.peers.filter(p=>p.presence&&p.presence.v===1).length;stx('Online '+online.code+' · '+n+'/4'+(online.isHost?' · trafik sende':''),W-36*k,102*k,13*k,'#19e3c8','right')}
  // pops
- let py=H*0.36;for(const p of pops){const a=clamp(p.life/0.4,0,1),rise=(1.4-p.life)*30*k,inS=p.big?1+0.35*clamp((p.life-1.15)/0.25,0,1):1;hx.globalAlpha=a;txt(p.t,W/2,py-rise,(p.big?36:26)*k*inS,p.col,'center');if(p.sub){hx.globalAlpha=a*0.85;stx(p.sub,W/2,py-rise+20*k,15*k,'#e9f1ff','center',600);py+=18*k}hx.globalAlpha=1;py+=(p.big?44:38)*k}
+ let py=H*0.34;const ps=isTouch?0.85:1;for(const p of pops){const a=clamp(p.life/0.4,0,1),rise=(1.4-p.life)*20*k,inS=p.big?1+0.15*clamp((p.life-1.2)/0.2,0,1):1;hx.globalAlpha=a;txt(p.t,W/2,py-rise,(p.big?21:18)*k*ps*inS,p.col,'center');if(p.sub){hx.globalAlpha=a*0.8;stx(p.sub,W/2,py-rise+14*k*ps,11*k*ps,'#e9f1ff','center',600);py+=12*k*ps}hx.globalAlpha=1;py+=(p.big?28:25)*k*ps}
  // notes
  let ny=150*k;for(const n of notes){const a=clamp(n.life/0.5,0,1)*clamp((3.2-n.life)/0.25,0,1);hx.globalAlpha=a;hx.font=`600 ${17*k}px "Space Grotesk",sans-serif`;const w=hx.measureText(n.t).width+36*k;hx.fillStyle='rgba(6,12,26,.82)';rr(W/2-w/2,ny-26*k,w,38*k,19*k);hx.fill();stx(n.t,W/2,ny,17*k,n.col,'center',600);hx.globalAlpha=1;ny+=46*k}
  // mouse steer bar
