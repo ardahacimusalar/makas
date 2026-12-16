@@ -101,6 +101,7 @@ body.touch.ingame:not(.ui) #tc{display:block}
 #tc .top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
 #tc .top .tb{position:static;width:46px;height:38px;border-radius:11px;font-size:11px}
 #tc .top .tb.sig{font-size:17px}
+#tc .top .tb.sm{font-size:8.5px;letter-spacing:0}
 #tc.ride .drv{display:none!important}
 #tc:not(.ride) .rdo{display:none!important}
 #tSteer{position:absolute;left:0;bottom:0;width:46%;height:76%;pointer-events:auto;touch-action:none}
@@ -119,7 +120,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="tc"><div id="tSteer"></div>
- <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb drv" data-h="KeyH">KORNA</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
+ <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb drv" data-h="KeyH">KORNA</button><button class="tb drv sm" data-h="KeyF">SELEKTÖR</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv bst" data-h="ShiftLeft">+100 HP</button>
  <button class="tb drv gup" data-a="up"><b>+</b>vites</button><button class="tb drv gdn" data-a="dn"><b>−</b>vites</button>
 </div>
@@ -135,7 +136,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <button class="big" id="goOnline">Online<small>Oda kur ya da arkadaşının koduyla katıl. En fazla 4 kişi.</small></button>
   </div>
   <div class="row"><button id="openSet">Ayarlar</button><button id="install">Uygulama olarak kur</button><span class="mut" id="bestTxt"></span></div>
-  <div class="tOnly"><h3>Dokunmatik</h3><p class="mut" style="font-size:14px">Sol yarıda parmağını sağa sola kaydırarak direksiyon çevirirsin (ya da ayarlardan telefonu eğerek). Sağda gaz, fren, el freni ve +100 HP. Üstte sinyal, korna, kamera, puan tablosu ve menü. Telefonu yan çevir.</p></div>
+  <div class="tOnly"><h3>Dokunmatik</h3><p class="mut" style="font-size:14px">Sol yarıda parmağını sağa sola kaydırarak direksiyon çevirirsin (ya da ayarlardan telefonu eğerek). Sağda gaz, fren, el freni ve +100 HP. Üstte sinyal, korna, selektör, kamera, puan tablosu ve menü. Telefonu yan çevir.</p></div>
   <h3 class="dOnly">Tuşlar</h3>
   <div class="keys dOnly">
    <div><kbd>W</kbd><kbd>S</kbd>Gaz / fren, durunca geri</div>
@@ -146,7 +147,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <div><kbd>Sağ tık</kbd><kbd>Sol tık</kbd>Manuel vites yukarı / aşağı</div>
    <div><kbd>Q</kbd><kbd>E</kbd>Sol / sağ sinyal</div>
    <div><kbd>Caps</kbd>Dörtlü</div>
-   <div><kbd>H</kbd>Korna</div>
+   <div><kbd>H</kbd>Korna</div><div><kbd>F</kbd>Selektör (basılı tut)</div>
    <div><kbd>V</kbd>Kamera</div>
    <div><kbd>Tab</kbd>Puan tablosu</div>
    <div><kbd>P</kbd>Duraklat (tek kişilik)</div>
@@ -565,7 +566,7 @@ let state='load',mode='solo',paused=false,uiOpen=true;
 let car=newCar(cfg.car);
 let clockT=0,simT=0;
 const SC={total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0};
-let crashT=0,crashInfo=null,sig=0,sigT=0,hazard=false,horn=false,camMode=cfg.cam,pops=[],notes=[];
+let crashT=0,crashInfo=null,sig=0,sigT=0,hazard=false,horn=false,flash=false,spotBase=0,camMode=cfg.cam,pops=[],notes=[];
 const CAMS=['Takip kamerası','Uzak takip','İç kamera','Kaput kamerası','Üstten'];let camKick=0,FDT=0,meMesh=null;
 let rideCam=2;const ride={peer:null,name:''};const CM=()=>state==='ride'?rideCam:camMode;let ckT=0,infT=0,mirF=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0;
 function notify(t,col){notes.push({t,col:col||'#e9f1ff',life:3.2})}
@@ -719,7 +720,7 @@ function netUpdate(dt,now){
    {const pv=r.ride;r.ride=pr.st==='ride'&&pr.ps?String(pr.ps):null;if(state==='run'||state==='crash'){if(r.ride===online.me&&pv!==online.me)notify(r.n+' yanına oturdu','#19e3c8');else if(pv===online.me&&r.ride!==online.me)notify(r.n+' arabadan indi')}}
    if(q&&q.length>=5&&q.every(isFinite)){const jump=Math.hypot(q[0]-r.x,q[1]-r.y)>40;r.tx=q[0];r.ty=q[1];r.ta=q[2];r.vx=q[3];r.vy=q[4];if(jump||!r.seen){r.x=r.tx;r.y=r.ty;r.a=r.ta;r.seen=1}
     if(q.length>=10){r.st=clamp(+q[5],-1,1);r.rpm=clamp(+q[6],0,9000);r.thr=clamp(+q[7],0,1);r.gear=clamp(q[8]|0,-1,6);r.hb=!!q[9]}}
-   const hn=pr.hn?1:0;if(hn&&!r.horn){if(online.isHost)hornAt(r.x,r.y);r.hornOn=1}r.horn=hn;
+   r.fl=!!pr.fl;const hn=pr.hn?1:0;if(hn&&!r.horn){if(online.isHost)hornAt(r.x,r.y);r.hornOn=1}r.horn=hn;
    if(online.isHost&&Array.isArray(pr.hit)&&pr.hit.length===4){const seq=pr.hit[3]|0;if(seq!==online.seenHit.get(p.peer)){online.seenHit.set(p.peer,seq);const n=npcs.find(o=>o.id===pr.hit[0]);if(n){n.v=Math.max(0,n.v+clamp(+pr.hit[1]||0,-30,30));n.bvd+=clamp(+pr.hit[2]||0,-8,8);n.hz=8;if(n.st)abortLC(n)}}}
    if(p.peer===online.hostPeer&&!online.isHost){if(Array.isArray(pr.npc))applyNPCs(pr.npc);if(isFinite(pr.t))clockT=+pr.t;if(isFinite(pr.dn))dens=clamp(pr.dn|0,0,2)}
   }
@@ -728,7 +729,7 @@ function netUpdate(dt,now){
  for(const[k]of online.rp)if(!online.peers.some(p=>p.peer===k))online.rp.delete(k);
  if(now-online.lastSend>66){
   online.lastSend=now;
-  const pr={v:1,n:(cfg.name||'Oyuncu').slice(0,16),c:car.si,st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0],sg:hazard?2:sig,hn:horn&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
+  const pr={v:1,n:(cfg.name||'Oyuncu').slice(0,16),c:car.si,st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0],sg:hazard?2:sig,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
   if(online.isHost&&(state==='run'||state==='crash')){pr.npc=encodeNPCs();pr.t=r1(clockT);pr.dn=dens}else{pr.npc=null;pr.t=null;pr.dn=null}
   online.nr.presence(pr).catch(()=>{});
  }
@@ -833,10 +834,11 @@ addEventListener('keydown',e=>{
  if(c==='KeyQ'){sig=sig===-1?0:-1;sigT=0;AU.tick(true)}
  if(c==='KeyE'){sig=sig===1?0:1;sigT=0;AU.tick(true)}
  if(c==='KeyH'){horn=true;if(!online.on||online.isHost)hornAt(car.x,car.y)}
+ if(c==='KeyF'&&!e.repeat){flash=true;AU.tick(true)}
  if(c==='KeyV'){camMode=(camMode+1)%CAMS.length;cfg.cam=camMode;saveCfg();notify(CAMS[camMode])}
 });
-addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyH')horn=false;if(e.code==='Tab')e.preventDefault();if(e.code==='CapsLock'&&isMac&&(state==='run'||state==='crash')){hazard=!hazard;AU.tick(false)}});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;horn=false});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyH')horn=false;if(e.code==='KeyF'&&flash){flash=false;AU.tick(false)}if(e.code==='Tab')e.preventDefault();if(e.code==='CapsLock'&&isMac&&(state==='run'||state==='crash')){hazard=!hazard;AU.tick(false)}});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;horn=false;flash=false});
 addEventListener('mousemove',e=>{if(performance.now()-lastTouch<1500)return;mouseX=e.clientX;mouseIn=true});
 const gl=$('gl');
 let lastTouch=-1e9;addEventListener('touchstart',()=>{lastTouch=performance.now()},{passive:true,capture:true});
@@ -1423,6 +1425,7 @@ function qDone(q){q.g.attributes.position.needsUpdate=true;q.g.setDrawRange(0,q.
 const shadowQ=quadBuf(220,new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,fog:false}));
 const beamMat=new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xfff0c8,opacity:0,fog:false});
 const beamQ=quadBuf(200,beamMat);beamQ.m.renderOrder=2;
+const flashQ=quadBuf(8,new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xfff6dc,opacity:0.55,fog:false}));flashQ.m.renderOrder=2;
 // glow points
 const glowMat=new THREE.PointsMaterial({size:1.6,map:radTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,sizeAttenuation:true,opacity:1,fog:false});
 const GCAP=900,glowG=new THREE.BufferGeometry(),glowP=new Float32Array(GCAP*3),glowC=new Float32Array(GCAP*3);glowG.setAttribute('position',new THREE.BufferAttribute(glowP,3));glowG.setAttribute('color',new THREE.BufferAttribute(glowC,3));const glowPts=new THREE.Points(glowG,glowMat);glowPts.frustumCulled=false;glowPts.renderOrder=3;scene.add(glowPts);let glowN=0;
@@ -1554,6 +1557,7 @@ function placeVeh(id,key,g,x,y,ang,o){
  qAdd(shadowQ,X+0.25,Z+0.25,fx,fz,L+0.9,Wd+0.9,0.02);
  if(NIGHT>0.05){qAdd(beamQ,X+fx*L/2,Z+fz*L/2,fx,fz,o.me?46:30,o.me?13:10,0.05,0);
   const rxx=-fz,rzz=fx,hy=0.75;for(const s of[-1,1])glow(X+fx*(L/2+0.1)+rxx*s*(Wd/2-0.32),hy,Z+fz*(L/2+0.1)+rzz*s*(Wd/2-0.32),0.9*NIGHT,0.85*NIGHT,0.7*NIGHT)}
+ if(o.fl){qAdd(flashQ,X+fx*L/2,Z+fz*L/2,fx,fz,o.me?80:60,o.me?17:15,0.06,0);const rx2=-fz,rz2=fx;for(const s of[-1,1])for(let i=0;i<3;i++)glow(X+fx*(L/2+0.12)+rx2*s*(Wd/2-0.32),0.75,Z+fz*(L/2+0.12)+rz2*s*(Wd/2-0.32),1,0.97,0.85)}
  const rxx=-fz,rzz=fx;const tb=o.brk?1:NIGHT*0.55;if(tb>0.05)for(const s of[-1,1])glow(X-fx*(L/2+0.1)+rxx*s*(Wd/2-0.3),0.75,Z-fz*(L/2+0.1)+rzz*s*(Wd/2-0.3),tb,0.05*tb,0.05*tb);
  if((sL||sR)&&blink)for(const s of[-1,1]){if(s<0&&!sL||s>0&&!sR)continue;for(const e of[1,-1])glow(X+fx*e*(L/2+0.1)+rxx*s*(Wd/2-0.05),0.7,Z+fz*e*(L/2+0.1)+rzz*s*(Wd/2-0.05),1,0.55,0.05)}
  return m;
@@ -1578,7 +1582,7 @@ function applyLight(){
  scene.fog.near=lerp(170,70,n);scene.fog.far=lerp(760,420,n);
  hemi.intensity=lerp(1.35,0.22,n);hemi.color.setHex(n>0.5?0x41558c:0xcfe6ff);hemi.groundColor.setHex(n>0.5?0x1a2216:0x4a5a3a);
  sun.intensity=lerp(2.3,0.28,n);sun.color.setHex(dk>0.3?0xffa05a:n>0.5?0x8fa6ff:0xfff2dc);
- spot.intensity=n*95;
+ spotBase=n*95;
  lampMat.color.setRGB(lerp(0.85,1,n),lerp(0.85,0.82,n),lerp(0.85,0.55,n));
  poolMat.opacity=n*0.5;beamMat.opacity=n*0.5;stars.material.opacity=n*0.9;
  winMat.color.setHex(n>0.4?0xffd78a:0x2a3340);
@@ -1636,7 +1640,7 @@ function updCamera(dt){
  if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
  camFov+=(fov-camFov)*Math.min(1,dt*(camKick>0.05?9:4));camera.fov=camFov;camera.updateProjectionMatrix();
  // headlight spot
- const cf=Math.sin(c.a),cz=-Math.cos(c.a);spot.position.set(X+cf*1.5,1.1,Z+cz*1.5);spot.target.position.set(X+cf*30,0,Z+cz*30);
+ const cf=Math.sin(c.a),cz=-Math.cos(c.a);{const fo=flash&&state!=='ride';spot.intensity=spotBase+(fo?150:0);spot.distance=fo?190:110}spot.position.set(X+cf*1.5,1.1,Z+cz*1.5);spot.target.position.set(X+cf*30,0,Z+cz*30);
  {const sd=skyU.sunDir.value,el=Math.max(0.42,sd.y),tx=X+Math.sin(c.a)*14,tz=Z-Math.cos(c.a)*14;sun.position.set(tx+sd.x*160,el*240,tz+sd.z*160);sun.target.position.set(tx,0,tz)}
  ground.position.x=Math.round(camPos.x/16)*16;ground.position.z=Math.round(camPos.z/16)*16;grassTex.offset.set(0,0);
  hills.position.set(camPos.x,0,camPos.z);stars.position.set(camPos.x,0,camPos.z);sky.position.copy(camPos);clouds.position.set(camPos.x,0,camPos.z);
@@ -1807,25 +1811,25 @@ function render(dt){
  applyLight();
  updChunks(car.y,state==='load'?60:2);
  for(const[k,g]of chunks)g.position.z=-(g.userData.y0-originY);
- qReset(shadowQ);qReset(beamQ);glowN=0;
+ qReset(shadowQ);qReset(beamQ);qReset(flashQ);glowN=0;
  for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
- const pk=car.si;const pm=placeVeh('me','p'+pk,playerGeo(pk),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,spd:car.u||0,steer:car.steer,cockpit:cmv===2,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb});meMesh=pm;pm.visible=cmv!==3;
+ const pk=car.si;const pm=placeVeh('me','p'+pk,playerGeo(pk),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,spd:car.u||0,steer:car.steer,cockpit:cmv===2,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:flash&&!riding});meMesh=pm;pm.visible=cmv!==3;
  odo+=Math.hypot(car.vx,car.vy)*dt/1000;
  const ckOn=cmv===2&&pm.userData.player&&(state==='run'||state==='crash'||riding);
- if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{rpm:car.rpm,max:car.spec.rpmMax,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:car.in.boost,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
+ if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{rpm:car.rpm,max:car.spec.rpmMax,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:car.in.boost,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
   infT-=dt;if(infT<=0){infT=1;drawInfo(st,{clock:clockStr(clockT),thr:car.in.thr,t:simT})}}
  // npcs
  for(const n of npcs){const g=npcGeo(n.ti,n.ci),x=rx(n.s)+n.d+n.bd,vx=rdx(n.s)*n.v+n.vd+n.bvd,ang=n.v>1?Math.atan2(vx,n.v):Math.atan(rdx(n.s));if(Math.abs(n.s-car.y)>700)continue;placeVeh('n'+n.id,'n'+n.ti+'_'+n.ci,g,x,n.s,ang,{brk:n.brk,sig:n.hz>0?2:n.sig})}
  for(const o of opp){const g=npcGeo(o.ti,o.ci),x=rx(o.s)+o.d,ang=Math.PI+Math.atan(rdx(o.s));placeVeh('o'+o.id,'n'+o.ti+'_'+o.ci,g,x,o.s,ang,{brk:false,sig:0})}
  // remote
- if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}placeVeh('r'+peer,'p'+r.c,playerGeo(r.c),r.x,r.y,r.a,{brk:r.bk,sig:r.sg,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb});let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
+ if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}placeVeh('r'+peer,'p'+r.c,playerGeo(r.c),r.x,r.y,r.a,{brk:r.bk,sig:r.sg,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl});let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
  for(const[peer,lb]of labels){const r=online.rp.get(peer);if(!r||!r.inGame||!online.on||(riding&&peer===ride.peer)){lb.visible=false}}
  for(const[id,m]of vm)if(!m.userData.alive){freeMesh(m);vm.delete(id)}
  // lamp glows
  if(NIGHT>0.05)for(const[,g]of chunks){const zo=g.position.z;for(const[x,z]of g.userData.lamps)glow(x,9.6,z+zo,NIGHT*1.0,NIGHT*0.75,NIGHT*0.45)}
- qDone(shadowQ);qDone(beamQ);glowG.attributes.position.needsUpdate=true;glowG.attributes.color.needsUpdate=true;glowG.setDrawRange(0,glowN);
+ qDone(shadowQ);qDone(beamQ);qDone(flashQ);glowG.attributes.position.needsUpdate=true;glowG.attributes.color.needsUpdate=true;glowG.setDrawRange(0,glowN);
  updCamera(dt);
  if(ckOn&&cfg.pix<2){const ud=pm.userData,ph=(++mirF)%3;pm.updateMatrixWorld(true);let cam,rt,hide;
   if(ph===0||!ud.g.sideMir){const mp=ud.g.mirror;cam=mirCam;rt=mirRT;hide=ud.mir;mirCam.position.set(mp.x,mp.y,-mp.F).applyMatrix4(pm.matrixWorld);tmpV3.set(mp.x,mp.y-0.12,-mp.F+12).applyMatrix4(pm.matrixWorld)}
