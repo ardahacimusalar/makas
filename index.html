@@ -128,8 +128,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.41</div>
-<script>window.MAKAS_BUILD='202612171937'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.42</div>
+<script>window.MAKAS_BUILD='202612171939'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1329,9 +1329,10 @@ function drawCluster(style,s){const x=clusterCv.getContext('2d'),W=512,H=200;x.s
  const SP=style==='f458'?{...DS,face:'#0b0b0d',tick:'#ececec',num:'#f4f4f4'}:DS,a0=Math.PI*0.75,a1=Math.PI*2.25,kmax=Math.ceil(s.max/1000);
  dial(x,112,120,60,a0,a1,s.kmh,320,8,4,i=>i%2?'':String(i*40),null,SP);ctxt(x,'km/h',112,150,10,SP.tick);
  dial(x,400,120,60,a0,a1,s.rpm/1000,kmax,kmax,2,i=>String(i),(s.max-600)/1000,DS);ctxt(x,'x1000',400,150,10,DS.tick);
- ctxt(x,s.clock||'',256,20,13,'#9aa5b5');ctxt(x,String(kmh),256,52,40,'#ffffff');ctxt(x,'km/h',256,78,11,'#8fa0b4');
- x.fillStyle='#0c0f13';x.fillRect(230,88,52,42);x.strokeStyle=s.shift?'#ff2d3c':AC;x.lineWidth=3;x.strokeRect(231.5,89.5,49,39);ctxt(x,gtx,256,110,34,s.shift?'#ff2d3c':'#ffffff');
- arrow(26,190,-1,s.sL);arrow(486,190,1,s.sR);lamp('ABS',62,190,s.abs,'#ffb02e');lamp('TCS',104,190,s.tcs,'#ffb02e');lamp('ESP',146,190,s.esp,'#ffb02e');lamp('(P)',370,190,s.hb,'#ff3b3b');lamp('≡D',412,190,s.beam,'#3d8bff');
+ // gear on top, speed under it: the hub hides the bottom middle of the cluster, so nothing important sits there
+ x.fillStyle='#0c0f13';x.fillRect(230,6,52,44);x.strokeStyle=s.shift?'#ff2d3c':AC;x.lineWidth=3;x.strokeRect(231.5,7.5,49,41);ctxt(x,gtx,256,29,34,s.shift?'#ff2d3c':'#ffffff');
+ ctxt(x,String(kmh),256,78,38,'#ffffff');ctxt(x,'km/h',256,103,11,'#8fa0b4');
+ arrow(30,22,-1,s.sL);arrow(482,22,1,s.sR);lamp('ABS',68,22,s.abs,'#ffb02e');lamp('TCS',110,22,s.tcs,'#ffb02e');lamp('ESP',152,22,s.esp,'#ffb02e');lamp('(P)',360,22,s.hb,'#ff3b3b');lamp('≡D',402,22,s.beam,'#3d8bff');lamp('B',440,22,s.boost,'#3dd2ff');
  clusterTex.needsUpdate=true}
 function drawInfo(style,s){const x=infoCv.getContext('2d');
  if(style==='sahin'){x.fillStyle='#16130f';x.fillRect(0,0,256,128);x.fillStyle='#2a2620';x.fillRect(10,14,236,100);x.fillStyle='#090909';x.fillRect(56,30,144,40);x.fillStyle='#3a332a';for(let i=0;i<5;i++)x.fillRect(30+i*42,84,30,16);ctxt(x,'FM 98.4',128,50,18,'#ff9b3b');ctxt(x,s.clock,128,108,12,'#c9b79a')}
@@ -1444,7 +1445,7 @@ function playerModel(o){let sideMir=null,tubR=null;
  const clYs=mkShape(o,L,W,belt,roof)(eyeX,clY,clF)[1];// where the cluster really ends up once the body is sculpted
  const swY=eyeY-clamp(0.145+((eyeY-clYs-0.07)/(clF-eyeF)-0.012)*(swF+0.058-eyeF),0.26,0.46);
  const QP_=new URLSearchParams(location.search),hoodY=clY+(+QP_.get('hood')||0.132);if(!QP_.get('nohood'))I.push(extr([[dF-0.12,dy-0.01],[dF-0.2,Math.max(dy,hoodY)],[clF+0.01,hoodY+0.004],[clF-0.03,hoodY-0.008],[clF-0.018,hoodY-0.022],[clF+0.04,hoodY-0.024],[clF+0.045,dy-0.05]],0.44,dash,0.02,eyeX,6));
- const clPull=QP_.get('clf')!==null?+QP_.get('clf'):0.04,cluster={x:eyeX,y:clY-0.016,F:clF-clPull,w:0.44,h:0.172,tilt:-0.18};
+ const clPull=QP_.get('clf')!==null?+QP_.get('clf'):0.022,cluster={x:eyeX,y:clY-0.016,F:clF-clPull,w:0.44,h:0.172,tilt:-0.18};
  // column + paddles
  {const cF=dF-0.27;I.push(seg3([eyeX,swY-0.03,-(swF+0.03)],[eyeX,eyeY+(swY-eyeY)*(cF-eyeF)/(swF-eyeF)-0.1,-cF],0.045,'#121315'))}
  if(o.paddles)for(const s of[-1,1])I.push(bxS(0.05,0.13,0.012,eyeX+s*0.22,swY+0.03,swF+0.06,o.paddles));
