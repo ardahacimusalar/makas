@@ -128,8 +128,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.29</div>
-<script>window.MAKAS_BUILD='202612171503'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.30</div>
+<script>window.MAKAS_BUILD='202612171808'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1434,12 +1434,15 @@ function playerModel(o){let sideMir=null;
  I.push(extr([[dF+0.02,dy-0.03],[dF-0.24,dy+0.01],[dF-0.31,dy-0.05],[dF-0.3,dy-0.4],[dF+0.1,dy-0.42]],W-0.2,dash,0.03,0,10));
  I.push(bxS(W-0.3,0.02,0.05,0,dy-0.14,dF-0.305,acc,10));
  // binnacle over the cluster
- const swY=eyeY-0.32,swF=eyeF+0.48;
- const clF=Math.max(dF-0.335,swF+0.13),clY=clamp(eyeY+(swY+0.1-eyeY)*(clF-eyeF)/(swF-eyeF),dy-0.2,dy-0.02);
+ // the cluster sits in its binnacle just under the dash top; the wheel is placed so the driver's sight line to the cluster
+ // passes over the hub and just under the rim top
+ const swF=Math.min(eyeF+(o.swFwd??0.52),dF-0.49),clF=Math.max(dF-0.335,swF+0.13),clY=dy-(o.clDrop??0.09);
+ const clYs=mkShape(o,L,W,belt,roof)(eyeX,clY,clF)[1];// where the cluster really ends up once the body is sculpted
+ const swY=eyeY-clamp(0.145+((eyeY-clYs-0.07)/(clF-eyeF)-0.012)*(swF+0.058-eyeF),0.26,0.46);
  const hoodY=clY+0.085;I.push(extr([[dF-0.12,dy-0.01],[dF-0.2,Math.max(dy,hoodY)],[clF+0.025,hoodY+0.004],[clF-0.025,hoodY-0.012],[clF-0.005,hoodY-0.03],[clF+0.035,dy-0.05]],0.44,dash,0.02,eyeX,6));
  const cluster={x:eyeX,y:clY,F:clF,w:0.36,h:0.14,tilt:-0.18};
  // column + paddles
- I.push(seg3([eyeX,swY-0.03,-(swF+0.03)],[eyeX,dy-0.18,-(dF-0.27)],0.055,'#121315'));
+ {const cF=dF-0.27;I.push(seg3([eyeX,swY-0.02,-(swF+0.03)],[eyeX,eyeY+(swY-eyeY)*(cF-eyeF)/(swF-eyeF)-0.04,-cF],0.05,'#121315'))}
  if(o.paddles)for(const s of[-1,1])I.push(bxS(0.05,0.13,0.012,eyeX+s*0.22,swY+0.03,swF+0.06,o.paddles));
  // center stack, screen, vents
  I.push(bxS(0.34,0.36,0.08,0,dy-0.2,dF-0.29,trim));
@@ -1449,7 +1452,7 @@ function playerModel(o){let sideMir=null;
  for(const s of[-1,1]){I.push(cyl(0.05,0.03,14,s*(W/2-0.2),dy-0.06,dF-0.29,'#0b0c0d'))}
  // finer interior: stitched dash pad, defrost slot, stalks, climate knobs, hazard button, door switches and speaker grilles
  {const stc=ic.stitch||acc;I.push(bxS(W-0.36,0.008,0.012,0,dy+0.012,dF-0.235,stc,10));I.push(bxS(W-0.5,0.006,0.05,0,dy-0.005,dF-0.06,'#08090a',10));
-  for(const s of[-1,1]){I.push(seg3([eyeX+s*0.06,swY-0.02,-(swF+0.12)],[eyeX+s*0.2,swY-0.005,-(swF+0.1)],0.009,'#151619'));I.push(bxS(0.03,0.02,0.03,eyeX+s*0.205,swY-0.005,swF+0.1,'#202226'))}
+  for(const s of[-1,1]){I.push(seg3([eyeX+s*0.06,swY-0.075,-(swF+0.1)],[eyeX+s*0.2,swY-0.06,-(swF+0.08)],0.009,'#151619'));I.push(bxS(0.03,0.02,0.03,eyeX+s*0.205,swY-0.06,swF+0.08,'#202226'))}
   for(const kx of[-0.1,0,0.1]){I.push(cylZ(0.024,0.03,16,kx,dy-0.29,dF-0.335,kx===0?'#2a2d33':'#1a1c20'));I.push(bxS(0.004,0.016,0.004,kx,dy-0.282,dF-0.35,'#d8dde3'))}
   I.push(bxS(0.05,0.03,0.02,0,dy-0.24,dF-0.335,'#7a1418'));I.push(bxS(0.022,0.012,0.005,0,dy-0.24,dF-0.346,'#ff4a4a'));
   for(const s of[-1,1]){const x=s*(W/2-0.17);I.push(bxS(0.07,0.015,0.13,x,belt-0.255,eyeF+0.2,'#101114'));for(let i=0;i<2;i++)I.push(bxS(0.024,0.01,0.03,x,belt-0.246,eyeF+0.16+i*0.07,'#3c3f45'));
@@ -1636,7 +1639,7 @@ const PDEF=[
   gh:[[0.165,1.06],[0.405,1.355],[0.6,1.36],[0.795,0.955]],arc:0.05,wg:0.82,doors:4,rear:true,bp:0.5,cowl:0.12,
   ly:0.77,hx:0.62,hw:0.42,hh:0.07,ty:0.92,tx:0.62,tw:0.36,th:0.1,ry:0.86,rpy:0.72,fpy:0.42,exh:[[-0.52]],eyeBack:0.9,fuel:1,
   pf:1.0,cf:0.24,pr:0.85,cr:0.17,tumb:0.22,crown:0.08,hoodIn:0.28,handle:'#4b4f55',skirt:'#141518',scrW:0.22,scrH:0.13,
-  rim:{n:5,dbl:true,c:'#2a2d32',lip:'#b9c0c8',cal:'#b5121b',cap:'#16171a'},sw:{r:0.182,badge:'#d6dade',grip:'#151619',btn:'#9aa0a8',mark:'#c8102e'},eyeDrop:0.08,paddles:'#3a3e44',
+  rim:{n:5,dbl:true,c:'#2a2d32',lip:'#b9c0c8',cal:'#b5121b',cap:'#16171a'},sw:{r:0.182,badge:'#d6dade',grip:'#151619',btn:'#9aa0a8',mark:'#c8102e'},eyeDrop:0.08,clDrop:0.18,paddles:'#3a3e44',
   int:{dash:'#121316',acc:'#8f969f',seat:'#141518',seat2:'#6e1218',door:'#17181b',trim:'#1c1d21',stitch:'#c8102e',liner:'#1b1c1f',pillar:'#1b1c1f'},shirt:'#1d2633',
   lamps:g=>{const{H,Tl,C,M,W}=g;
    for(const s of[-1,1]){
