@@ -1624,8 +1624,9 @@ function mainRender(){
 function updCamera(dt){
  const camMode=CM();
  const c=car,spd=Math.hypot(c.vx,c.vy);const[X,Z]=W3(c.x,c.y);
- const vdir=spd>4?Math.atan2(c.vx,c.vy):c.a;const tgt=c.a+angWrap(vdir-c.a)*0.55;
- camYaw+=angWrap(tgt-camYaw)*(1-Math.exp(-dt*(camMode>=2?14:4.5)));
+ // chase cameras stay locked behind the car: follow its heading, not its sliding direction
+ const tgt=c.a;
+ camYaw+=angWrap(tgt-camYaw)*(1-Math.exp(-dt*(camMode>=2?14:22)));
  const fx=Math.sin(camYaw),fz=-Math.cos(camYaw);
  camKick=Math.max(0,camKick-dt*1.6);const kick=camKick*camKick*7;
  let px,py,pz,lx,ly,lz,fov=64,near=0.3;
@@ -1641,7 +1642,7 @@ function updCamera(dt){
  else if(camMode===3){const cf=Math.sin(c.a),cz=-Math.cos(c.a);px=X+cf*0.4;py=1.2;pz=Z+cz*0.4;lx=X+cf*30;ly=1;lz=Z+cz*30;fov=70+spd*0.12+kick}
  else{const hh=34+spd*0.45;px=X;py=hh;pz=Z+hh*0.32;lx=X+c.vx*0.25;ly=0;lz=Z-c.vy*0.25-6;fov=50}
  if(state==='crash'&&crashT<0.6){const sh=(0.6-crashT)*0.6;px+=(Math.random()-0.5)*sh;py+=(Math.random()-0.5)*sh}
- const k=camMode>=2&&camMode<=3?1:1-Math.exp(-dt*10);
+ const k=camMode<=3?1:1-Math.exp(-dt*10);
  camPos.lerp(new THREE.Vector3(px,py,pz),k);camLook.set(lx,ly,lz);
  if(camMode===4){camPos.set(px,py,pz)}
  camera.position.copy(camPos);camera.lookAt(camLook);
