@@ -307,7 +307,11 @@ function tyXY(Fm,sy,dem){
  const s=Math.hypot(k,sy),f=s<1e-6?19.6:tyre(s)/s;
  TY.fx=Math.sign(dem)*Fm*f*k;TY.fy=-Fm*f*sy;TY.sp=sp;
 }
-const TUNE={hsS:22,stT:0.07,dfz:0.55,dfz2:1.3,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.95,kbc:0.85,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15,hsB:0.6,axB:1.1,rzMin:0.5,cA:0.33,cMax:1.2,recMax:4.5};
+// steering targets: full-input sideways pull (g) by km/h, and wheel angle needed per unit of turn, per car (measured in the sim)
+const STA=[[0,.85],[40,.88],[80,.98],[120,1.15],[160,1.4],[200,1.6],[250,1.8],[320,1.95]];
+const STG=[[30,60,100,150,200,250,300],[1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.05,1.13,1.25,1.40,1.56,1.74,1.95],[1.06,1.20,1.29,1.45,1.58,1.72,1.91],[1.07,1.21,1.35,1.46,1.43,1.34,1.30],[1.08,1.19,1.19,1.28,1.36,1.38,1.44],[1.3,1.6,1.48,1.70,1.86,2.02,2.26],[1.02,1.09,1.10,1.14,1.27,1.33,1.40]].map((r,i,A)=>i?A[0].map((k,j)=>[k,r[j]]):null).slice(1);
+function tabL(T,x){if(x<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(x<=T[i][0]){const p=T[i-1],q=T[i];return p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0])}return T[T.length-1][1]}
+const TUNE={hsS:22,stT:0.04,dfz:0.55,dfz2:1.3,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.95,kbc:0.85,stI:0.22,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15,hsB:0.6,axB:1.1,rzMin:0.5,cA:0.33,cMax:1.2,recMax:4.5};
 function stepCar(c,h){
  const s=c.spec,I=c.in,m=s.m,g=9.81;
  const sn=Math.sin(c.a),cs=Math.cos(c.a);
@@ -337,11 +341,23 @@ function stepCar(c,h){
  const hsF=spd<22?1:1/(1+Math.pow((spd-22)/TUNE.hsS,1.5)),hsK=spd<30?1:1/(1+Math.pow((spd-30)/40,1.5));
  // a full input at speed asks for more lock than a small one, so a hard swerve still turns at 250 km/h
  const big=1+TUNE.hsB*smooth((spd-42)/22);
- if(I.mouse){const n=clamp(I.steerN,-1,1),fN=(0.32+0.68/(1+Math.pow(spd/26,1.5)))*hsF*(1+(big-1)*n*n);delta=n*maxL*lerp(fN,1,dk)}
- else{const kbMax=maxL*lerp((0.075+0.925/(1+Math.pow(spd/12.5,1.4)))*hsK*(1+(big-1)*I.kb*I.kb),0.3+0.7/(1+spd/17),dk);let ctr=0;if(I.assist&&u>4){ctr=clamp(beta,-maxL,maxL)*TUNE.kbc*smooth((ab-0.05)/0.12)}delta=clamp(ctr+I.kb*kbMax,-maxL,maxL)}
+ // drift steering (unchanged): big lock and counter-steer while the car is sideways
+ const dDr=I.mouse?clamp(I.steerN,-1,1)*maxL:I.kb*maxL*(0.3+0.7/(1+spd/17));
+ let ctr=0;if(!I.mouse&&I.assist&&u>4){ctr=clamp(beta,-maxL,maxL)*TUNE.kbc*smooth((ab-0.05)/0.12)}
+ // grip steering: every input (keys, finger, tilt) asks for a turn rate. Full input asks for the same sideways pull at every speed band
+ // (about 0.85 g in town, 1.4 g at 160, 1.8 g at 250), half input for about half, so the car turns the same amount each time.
+ // The wheel angle comes from a per-car table, and a small trim keeps the real turn rate on target
+ const n=clamp(I.mouse?I.steerN:I.kb,-1,1),ns=n*(0.75+0.25*Math.abs(n)),kmh0=spd*3.6,uu=Math.max(Math.abs(u),1);
+ const At=tabL(STA,kmh0)*(s.stA||1),rKin=uu*Math.tan(maxL*0.92)/s.L,rT=ns*Math.min(At*g/uu,rKin);c.rT=rT;
+ const Gk=tabL(STG[c.si]||STG[0],kmh0),ff=Math.atan(s.L*rT/uu)*Gk;
+ if(!drifting&&u>6&&ab<0.12&&!I.hb){const kI=s.L*Gk/uu/TUNE.stI,lim=0.35*Math.abs(ff)+0.006;c.yi=clamp((c.yi||0)+kI*(rT-c.w)*h,-lim,lim)}
+ else c.yi=(c.yi||0)*Math.max(0,1-h*6);
+ let dN=lerp(ns*maxL,ff+c.yi,smooth((u-3)/4));
+ delta=clamp(lerp(dN,dDr,dk)+ctr,-maxL,maxL);
+ if(I.dOv!=null)delta=I.dOv;
  // the wheels turn at a finite rate: smooth at speed, quick when catching a slide or drifting
  {const cs=drifting||delta*beta>0&&ab>0.06,tau=cs?0.025:I.mouse?0.03+TUNE.stT*smooth((spd-15)/40):0.03;c.sd=(c.sd??delta)+(delta-(c.sd??delta))*Math.min(1,h/tau);delta=c.sd}
- c.steer=delta;
+ c.steer=delta;c.swv=Math.abs(delta*5.5)>Math.abs(ns*1.7)?delta*5.5:ns*1.7;
  const L=s.L,a=L*(1-s.fw),b=L*s.fw,hc=s.hc||0.46;
  const dfz=(TUNE.dfz+TUNE.dfz2*smooth((u-35)/40))*u*u*(s.dfk||1);
  // weight shifts forward under braking, but only as far as a real car's suspension lets it: the rear always keeps some load, so it stays planted
@@ -435,7 +451,7 @@ function stepCar(c,h){
  let Mhelp=0;
  const espOn=(I.esp&&!drifting)||(c.rec>0&&I.assist&&!I.hb&&thr<0.6);
  if(espOn&&u>8){
-  const rMax=mu*g*0.95/u,rd=clamp(u*delta/(L*(1+0.0011*u*u)),-rMax,rMax),err=c.w-rd;
+  const rMax=mu*g*0.95/u,rd=clamp(drifting?u*delta/(L*(1+0.0011*u*u)):c.rT,-rMax,rMax),err=c.w-rd;
   const over=err*Math.sign(c.w||rd)>0;
   const e=Math.max(0,Math.abs(err)-TUNE.espDb)*(over?1:0.3);
   if(e>0){Mhelp=-Math.sign(err)*Math.min(e*s.I*TUNE.espK,s.I*(c.rec>0&&!I.hb&&thr<0.6?TUNE.recMax:TUNE.espMax))*smooth((u-8)/8);if(over)c.espT=0.3}
@@ -962,10 +978,10 @@ function readInput(dt){
  if(cfg.steer==='touch'||cfg.steer==='tilt'){
   // tilt is straight-line (as before); the finger gets a light curve. The filter only takes sensor jitter out:
   // a small wobble is smoothed, a real move goes straight through, so there is no lag to fight
-  const tl=cfg.steer==='tilt',raw=tl?T.tilt*(cfg.tinv?-1:1):T.sx,v=clamp(raw*cfg.sens,-1,1),tg=live?(tl?v:v*(0.8+0.2*Math.abs(v))):0;
+  const tl=cfg.steer==='tilt',raw=tl?T.tilt*(cfg.tinv?-1:1):T.sx,v=clamp(raw*cfg.sens,-1,1),tg=live?v:0;
   const df=Math.abs(tg-I.steerN),tau=(tl?0.05:0.03)/(1+df*40);I.steerN+=(tg-I.steerN)*Math.min(1,dt/tau);if(Math.abs(I.steerN)<0.002&&tg===0)I.steerN=0}
  else if(I.mouse){I.steerN=live?clamp((mouseX-innerWidth/2)/(innerWidth*0.36)*cfg.sens,-1,1):0}
- else{const t=live?((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0):0;const rate=t===0?6:(I.kb*t<0?9:4.5);I.kb=approach(I.kb,t,dt*rate)}
+ else{const t=live?((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0):0;const rate=t===0?7:(I.kb*t<0?10:6);I.kb=approach(I.kb,t,dt*rate)}
  if(state==='crash'){I.thr=0;I.brk=1;I.hb=false;I.boost=false}
 }
 
@@ -1838,7 +1854,7 @@ function placeVeh(id,key,g,x,y,ang,o){
  const blink=(simT%0.8)<0.42;const sL=o.sig===-1||o.sig===2,sR=o.sig===1||o.sig===2;ud.L.visible=sL&&blink;ud.R.visible=sR&&blink;
  if(ud.wheels.length){ud.spin-=(o.spd||0)*FDT/(g.wheels[0].y||0.33);for(const w of ud.wheels)w.rotation.set(ud.spin,w.userData.front?-(o.steer||0):0,0)}
  if(ud.player){const st=o.steer||0,ck=!!o.cockpit;for(const b of ud.brakes)b.rotation.set(0,b.userData.front?-st:0,0);
-  ud.drv.visible=ud.arms.visible=!ck||!!o.ride;const sr=-st*5.5;ud.sw.rotation.set(-0.38,0,sr);ud.arms.rotation.set(-0.38,0,clamp(sr,-1.2,1.2));ud.pas.visible=!!o.pass;ud.mir.visible=ck;for(const m of ud.sms)m.visible=ck;if(ud.apil)ud.apil.visible=!ck;
+  ud.drv.visible=ud.arms.visible=!ck||!!o.ride;const sr=-(o.sw??st*5.5);ud.sw.rotation.set(-0.38,0,sr);ud.arms.rotation.set(-0.38,0,clamp(sr,-1.2,1.2));ud.pas.visible=!!o.pass;ud.mir.visible=ck;for(const m of ud.sms)m.visible=ck;if(ud.apil)ud.apil.visible=!ck;
   if(ud.lever){const gp=GPOS(o.gear,o.man);ud.lever.rotation.set(gp[0],0,gp[1]);ud.hbl.rotation.x=o.hb?-0.42:0}}
  else if(ud.inner){ud.inner.visible=!!o.cockpit;if(o.cockpit)ud.sw.rotation.set(-0.38,0,(o.steer||0)*5.5)}
  const fx=Math.sin(ang),fz=-Math.cos(ang),L=g.len,Wd=g.wid;
@@ -1907,7 +1923,7 @@ function updCamera(dt){
  const tgt=c.a;
  camYaw+=angWrap(tgt-camYaw)*(1-Math.exp(-dt*(camMode>=2?14:22)));
  const lk=camMode<=1?LK.cur:0,fx=Math.sin(camYaw+lk),fz=-Math.cos(camYaw+lk);
- camKick=Math.max(0,camKick-dt*1.6);const kick=camKick*camKick*7;
+ camKick=Math.max(0,camKick-dt*1.6);const kick=camKick*camKick*3;
  let px,py,pz,lx,ly,lz,fov=64,near=0.3;
  if(camMode===0){const d=6.8+spd*0.03;px=X-fx*d;py=2.6+spd*0.012;pz=Z-fz*d;lx=X+fx*7;ly=1.1;lz=Z+fz*7;fov=62+spd*0.16+kick}
  else if(camMode===1){const d=11+spd*0.05;px=X-fx*d;py=4.6+spd*0.02;pz=Z-fz*d;lx=X+fx*10;ly=1;lz=Z+fz*10;fov=58+spd*0.12+kick}
@@ -1927,7 +1943,7 @@ function updCamera(dt){
  camera.position.copy(camPos);camera.lookAt(camLook);
  {const d=camera.getWorldDirection(tmpV3),cy=Math.atan2(d.x,d.z)+LK.cur;yawRate=lerp(yawRate,angWrap(cy-prevYaw)/Math.max(dt,1e-3),0.35);prevYaw=cy}
  if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
- camFov+=(fov-camFov)*Math.min(1,dt*(camKick>0.05?9:4));camera.fov=camFov;camera.updateProjectionMatrix();
+ camFov+=(fov-camFov)*Math.min(1,dt*(camKick>0.05?5:4));camera.fov=camFov;camera.updateProjectionMatrix();
  // headlight spot
  const cf=Math.sin(c.a),cz=-Math.cos(c.a);{const fo=flash&&state!=='ride';spot.intensity=spotBase+(fo?150:0);spot.distance=fo?190:110}spot.position.set(X+cf*1.5,1.1,Z+cz*1.5);spot.target.position.set(X+cf*30,0,Z+cz*30);
  {const sd=skyU.sunDir.value,el=Math.max(0.42,sd.y),tx=X+Math.sin(c.a)*14,tz=Z-Math.cos(c.a)*14;sun.position.set(tx+sd.x*160,el*240,tz+sd.z*160);sun.target.position.set(tx,0,tz)}
@@ -1968,11 +1984,11 @@ function update(dt){
 function passPts(n,kmh,spd,pd){
  const g=n.mg,dv=clamp((spd-n.v)/20,0,1),sp=kmh/100*(1+dv*0.5);
  const side=Math.sign(pd-(n.d+n.bd))||1;
- if(SC.lp&&simT-SC.lp.t<0.7&&SC.lp.side!==side&&Math.abs(SC.lp.s-n.s)<9){SC.lp=null;addPts(80*sp,'ARADAN GEÇTİN','#ffd84a',true);camKick=Math.min(1,camKick+0.5)}else SC.lp={t:simT,side,s:n.s};
+ if(SC.lp&&simT-SC.lp.t<0.7&&SC.lp.side!==side&&Math.abs(SC.lp.s-n.s)<9){SC.lp=null;addPts(80*sp,'ARADAN GEÇTİN','#ffd84a',true);camKick=Math.min(1,camKick+0.25)}else SC.lp={t:simT,side,s:n.s};
  let base,lab,col,kk;
- if(g<0.35){base=100+(0.35-g)*200;lab='KIL PAYI';col='#ff6a13';kk=0.9}
- else if(g<0.9){base=50+(0.9-g)*100;lab='YAKIN MAKAS';col='#ff9f1c';kk=0.65}
- else{base=10+(2.2-g)*15;lab='GEÇİŞ';col='#19e3c8';kk=0.3}
+ if(g<0.35){base=100+(0.35-g)*200;lab='KIL PAYI';col='#ff6a13';kk=0.6}
+ else if(g<0.9){base=50+(0.9-g)*100;lab='YAKIN MAKAS';col='#ff9f1c';kk=0.45}
+ else{base=10+(2.2-g)*15;lab='GEÇİŞ';col='#19e3c8';kk=0.2}
  SC.mk++;addPts(base*sp,lab,col,g<0.9,Math.max(1,Math.round(g*100))+' cm');AU.whoosh();camKick=Math.min(1,camKick+kk);
  if(simT-SC.lcT<1.6)SC.lcHit=true;
 }
@@ -1990,7 +2006,7 @@ function weave(kmh,pd){
  if(best){best.cut=true;const close=clamp((12-Math.max(0,bg))/12,0,1);const p=(25+close*close*100)*kmh/100;
   const lab=bg<4?'BURUNDAN MAKAS':'MAKAS';SC.mk++;
   SC.wv=chained?(SC.wv||0)+1:1;
-  addPts(p,lab,bg<4?'#ff6a13':'#19e3c8',bg<4,Math.max(0,bg).toFixed(1)+' m');AU.whoosh();camKick=Math.min(1,camKick+0.35+close*0.4);
+  addPts(p,lab,bg<4?'#ff6a13':'#19e3c8',bg<4,Math.max(0,bg).toFixed(1)+' m');AU.whoosh();camKick=Math.min(1,camKick+0.15+close*0.2);
   if(SC.wv>=2)addPts(20*SC.wv*kmh/100,'MAKAS SERİSİ x'+SC.wv,'#ffd84a',SC.wv>=4,'',true);
  }else if(!chained||!SC.lcHit)SC.wv=0;
  SC.lcHit=false;
@@ -2106,7 +2122,7 @@ function render(dt){
  for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
- const pk=car.si;const pm=placeVeh('me','p'+pk,playerGeo(pk),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,spd:car.u||0,steer:car.steer,cockpit:cmv===2,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:flash&&!riding});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,riding?null:car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
+ const pk=car.si;const pm=placeVeh('me','p'+pk,playerGeo(pk),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:flash&&!riding});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,riding?null:car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
  odo+=Math.hypot(car.vx,car.vy)*dt/1000;
  const ckOn=cmv===2&&pm.userData.player&&(state==='run'||state==='crash'||riding);
  if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{rpm:car.rpm,max:car.spec.rpmMax,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:car.in.boost,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
