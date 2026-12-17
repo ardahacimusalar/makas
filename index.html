@@ -127,8 +127,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.26</div>
-<script>window.MAKAS_BUILD='202612171316'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.27</div>
+<script>window.MAKAS_BUILD='202612171322'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -316,9 +316,9 @@ const STA=[[0,.85],[40,.88],[80,.98],[120,1.15],[160,1.4],[200,1.6],[250,1.8],[3
 const STG=[[30,60,100,150,200,250,300],[1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.05,1.13,1.25,1.40,1.56,1.74,1.95],[1.06,1.20,1.29,1.45,1.58,1.72,1.91],[1.07,1.21,1.35,1.46,1.43,1.34,1.30],[1.08,1.19,1.19,1.28,1.36,1.38,1.44],[1.3,1.6,1.48,1.70,1.86,2.02,2.26],[1.02,1.09,1.10,1.14,1.27,1.33,1.40]].map((r,i,A)=>i?A[0].map((k,j)=>[k,r[j]]):null).slice(1);
 const STC=[[0,1.0],[60,1.05],[100,1.3],[150,1.75],[200,2.1],[250,2.6],[320,3]];
 // keyboard and mouse on a computer get an arcade target: a clearly tighter turn at every speed
-const STAD=[[0,1.5],[40,1.5],[80,1.55],[120,1.65],[160,1.78],[200,1.92],[250,2.05],[320,2.15]],STCD=[[0,2.2],[100,2.4],[200,2.8],[320,3.2]];
+const STAD=[[0,2.0],[40,2.0],[80,2.15],[120,2.35],[160,2.6],[200,2.85],[250,3.05],[320,3.2]],STCD=[[0,3],[100,3.3],[200,3.6],[320,4]];
 function tabL(T,x){if(x<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(x<=T[i][0]){const p=T[i-1],q=T[i];return p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0])}return T[T.length-1][1]}
-const TUNE={hsS:22,stT:0.04,dfz:0.55,dfz2:1.3,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.95,kbc:0.85,stI:0.22,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15,hsB:0.6,axB:1.1,rzMin:0.5,cA:0.33,cMax:1.2,recMax:4.5,arK:8,arM:5,arL:6,arC:0.9};
+const TUNE={hsS:22,stT:0.04,dfz:0.55,dfz2:1.3,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.95,kbc:0.85,stI:0.22,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15,hsB:0.6,axB:1.1,rzMin:0.5,cA:0.33,cMax:1.2,recMax:4.5,arK:10,arM:7,arL:8,arC:1.4};
 function stepCar(c,h){
  const s=c.spec,I=c.in,m=s.m,g=9.81;
  const sn=Math.sin(c.a),cs=Math.cos(c.a);
@@ -1001,10 +1001,10 @@ function readInput(dt){
  else if(I.mouse){I.steerN=live?clamp((mouseX-innerWidth/2)/(innerWidth*0.26)*cfg.sens,-1,1):0}
  else{const t=live?((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0):0;
   // A/D build up like a real wheel: a quick tap gives a small correction, holding keeps turning the wheel further
-  // (full lock after about a third of a second), letting go brings it back to centre fast, the other key swings through centre quickly
-  if(t===0){I.kbH=0;I.kb=approach(I.kb,0,dt*7)}
-  else if(I.kb*t<0){I.kbH=0;I.kb=approach(I.kb,0,dt*14)}
-  else{I.kbH=(I.kbH||0)+dt;I.kb=approach(I.kb,t,dt*(1.4+7*I.kbH))}}
+  // (full lock after about 0.3 s), letting go brings it back to centre fast, the other key swings through centre quickly
+  if(t===0){I.kbH=0;I.kb=approach(I.kb,0,dt*8)}
+  else if(I.kb*t<0){I.kbH=0.12;I.kb=approach(I.kb,0,dt*16)}
+  else{I.kbH=(I.kbH||0)+dt;I.kb=approach(I.kb,t,dt*(2+9*I.kbH))}}
  if(state==='crash'){I.thr=0;I.brk=1;I.hb=false;I.boost=false}
 }
 
