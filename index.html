@@ -276,12 +276,12 @@ const PS=[
  {id:'f458',name:'Ferrari 458',hp:300,m:1480,L:2.65,fw:0.42,mu:1.34,cda:0.6,drv:'R',len:4.53,wid:1.94,col:'#d0101c',cyl:8,note:'Orta motor, keskin ve çevik'},
  {id:'sahin',name:'Tofaş Şahin',hp:500,m:1000,L:2.45,fw:0.53,mu:1.46,cda:0.6,fd:3.3,dfk:1.7,gx:0.45,drv:'R',len:4.4,wid:1.7,col:'#f1eee4',cyl:4,note:'Civic’ten sonra en iyisi: 500 beygir, 1 ton, yola yapışır'},
  {id:'egea',name:'Fiat Egea 1.6 Multijet',hp:400,m:1300,L:2.64,fw:0.61,mu:1.3,cda:0.64,drv:'F',dsl:1,rpmMax:5000,rpmUp:4600,rpmDn:2000,pkR:3900,fd:2.45,tq:1.9,len:4.53,wid:1.79,col:'#9aa0a6',cyl:4,note:'1.6 Multijet dizel, 400 beygir, 5000 devir'},
- {id:'civic',name:'Honda Civic FC5',hp:600,m:1100,L:2.7,fw:0.64,mu:1.62,cda:0.5,hc:0.38,lx:1.3,lr:1.22,drv:'F',fd:3.1,dfk:2.1,gx:0.6,rpmMax:7400,rpmUp:7000,rpmDn:3600,len:4.65,wid:1.8,col:'#4b4f55',cyl:4,vt:5800,note:'En iyisi: 600 beygir, en güçlü, en çok yol tutan, en iyi fren'},
+ {id:'civic',name:'Honda Civic FC5',hp:600,m:1100,L:2.7,fw:0.64,mu:1.62,cda:0.5,hc:0.38,lx:1.3,lr:1.22,drv:'F',fd:3.1,dfk:2.1,gx:0.6,rpmMax:8500,rpmUp:8250,rpmDn:4300,pkR:7600,len:4.65,wid:1.8,col:'#4b4f55',cyl:4,vt:5000,note:'En iyisi: 600 beygir, en güçlü, en çok yol tutan, en iyi fren'},
 ];
 for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300}
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};
 
-function torqueF(r,s){if(s.dsl)return r<3000?0.6+0.4*smooth((r-1100)/900):1-0.55*(r-3000)/(s.rpmMax-3000);return r<6200?0.62+0.38*smooth((r-1200)/3300):1-0.22*(r-6200)/(s.rpmMax-6200)}
+function torqueF(r,s){if(s.vt){const lo=0.5+0.22*smooth((r-1200)/3200),hi=1.18-0.2*smooth((r-7700)/800);return lo+(hi-lo)*smooth((r-s.vt+120)/240)}if(s.dsl)return r<3000?0.6+0.4*smooth((r-1100)/900):1-0.55*(r-3000)/(s.rpmMax-3000);return r<6200?0.62+0.38*smooth((r-1200)/3300):1-0.22*(r-6200)/(s.rpmMax-6200)}
 // one tyre curve for both axles: peak near 8.5 degrees of slip, then a gentle fall to about 85% when fully sideways
 function tyre(a){return Math.sin(1.4*Math.atan(14*a))}
 function newCar(i){return{spec:PS[i],si:i,x:0,y:0,a:0,vx:0,vy:0,w:0,steer:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,ck:0,kick:0,ax:0,dl:0,fyf:0,fyr:0,espT:0,tcsT:0,absT:0,spin:0,u:0,wl:0,ar:0,hb:false,in:{thr:0,brk:0,kb:0,steerN:0,mouse:false,assist:true,tcs:false,esp:true,hb:false,boost:false,clutch:false,manual:false}}}
@@ -762,7 +762,7 @@ const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2
  f458:{h:{8:1,16:0.75,24:0.45,4:0.15,32:0.3,12:0.2},lp:1.5,turbo:0,grit:0.5},
  sahin:{h:{4:1,8:0.6,2:0.25,12:0.35,16:0.2,6:0.15},lp:1.05,turbo:0,grit:1},
  egea:{h:{4:1,2:0.45,8:0.5,1:0.2,6:0.25,12:0.2},lp:0.85,turbo:1,grit:0.9},
- civic:{h:{4:1,8:0.75,2:0.2,12:0.45,16:0.3,6:0.12},lp:1.2,turbo:1,grit:0.6,vt:5800}};
+ civic:{h:{4:1,8:0.75,2:0.2,12:0.45,16:0.3,6:0.12},lp:1.2,turbo:0.4,grit:0.6,vt:5000,vh:{4:0.7,8:1,12:0.85,16:0.6,20:0.35,24:0.25,6:0.2}}};
 const AU={
  init(){if(this.ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let ac;try{ac=this.ac=new AC()}catch(e){return}
   const m=this.m=ac.createGain();m.gain.value=cfg.vol*0.55;
@@ -789,12 +789,15 @@ const AU={
   const wn=noise(),wf=filt('bandpass',500,0.5);this.wg=gain(0);wn.connect(wf);wf.connect(this.wg);this.wg.connect(m);this.wf=wf;
   const sn=noise(),sf=filt('bandpass',1900,6);this.sq=osc('sawtooth',820);const sqf=filt('bandpass',1500,4);this.sqg=gain(0);sn.connect(sf);sf.connect(this.sqg);this.sq.connect(sqf);sqf.connect(this.sqg);this.sqg.connect(m);
   const h1=osc('square',415),h2o=osc('square',497),hf=filt('lowpass',1700,1);this.hg=gain(0);h1.connect(hf);h2o.connect(hf);hf.connect(this.hg);this.hg.connect(m);
+  // VTEC layer: a hard intake howl rich in high harmonics that only opens above the cam changeover
+  this.v1=osc('sine',8);this.vf=filt('highpass',600,0.7);this.vf2=filt('peaking',2400,2);this.vf2.gain.value=7;this.vg=gain(0);this.v1.connect(this.vf);this.vf.connect(this.vf2);this.vf2.connect(this.vg);this.vg.connect(m);this.vOn=0;
   this.si=-1;this.cuts=0;this.lt=0;this.lg=1;this.crk=0;this.np=0;this.boost=0;
  },
  drive(k){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*k)/Math.tanh(k)}this.sh.curve=c},
  voice(i){const ac=this.ac,p=SND[PS[i].id]||SND.supra;this.snd=p;const N=40,re=new Float32Array(N+1),im=new Float32Array(N+1);let seed=i*977+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   for(let k=1;k<=N;k++){im[k]=(p.h[k]||0)+0.05*rnd()/Math.sqrt(k)*3;re[k]=0.02*rnd()}
-  const w=ac.createPeriodicWave(re,im);this.e1.setPeriodicWave(w);this.e2.setPeriodicWave(w);this.si=i},
+  const w=ac.createPeriodicWave(re,im);this.e1.setPeriodicWave(w);this.e2.setPeriodicWave(w);
+  if(p.vh){const r2=new Float32Array(N+1),i2=new Float32Array(N+1);for(let k=1;k<=N;k++)i2[k]=p.vh[k]||0;this.v1.setPeriodicWave(ac.createPeriodicWave(r2,i2))}this.si=i},
  pop(v,dl){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0),nb=this.nb;v*=0.8+Math.random()*0.4;
   const s=ac.createBufferSource();s.buffer=nb;const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=700+Math.random()*900;b.Q.value=1.5;const g=ac.createGain();
   const dur=0.05+Math.random()*0.07;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.003);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(b);b.connect(g);g.connect(this.m);s.start(t,Math.random()*1.5);s.stop(t+dur+0.03);
@@ -814,6 +817,11 @@ const AU={
   const cut=c.cutT>0||c.shT>0;const load=cut?0:thr;
   this.ef.frequency.setTargetAtTime((260+load*1700+rpm*0.16)*p.lp*(p.vt?1+0.5*smooth((rpm-p.vt)/350)*(0.4+0.6*load):1),t,0.03);this.ef2.frequency.setTargetAtTime(ff*1.0,t,0.03);
   this.inf.frequency.setTargetAtTime(ff*2.6,t,0.03);this.ing.gain.setTargetAtTime(load*(0.25+rn*0.5),t,0.03);
+  {// VTEC: above the changeover the high cam opens, the intake howls and the note turns hard and metallic
+   const vt=p.vt?smooth((rpm-p.vt+60)/120)*(load>0.25?1:0):0;this.v1.frequency.setTargetAtTime(fc,t,0.012);this.vf2.frequency.setTargetAtTime(ff*3.2,t,0.03);
+   this.vg.gain.setTargetAtTime(live&&!cut?vt*(0.05+0.07*rn):0,t,vt>this.vOn?0.02:0.05);
+   if(p.vt){if(this.vOn<0.5&&vt>=0.5&&live)this.burst(0.16,1400,1.6,0.22,3800);this.vOn=vt}
+   if(vt>0)this.ing.gain.setTargetAtTime(load*(0.25+rn*0.5)*(1+0.9*vt),t,0.03)}
   this.gf.frequency.setTargetAtTime(ff*3,t,0.03);{const ga=p.grit*(0.05+load*0.14)*(0.4+rn);this.pmg.gain.setTargetAtTime(ga,t,0.03);this.gg.gain.setTargetAtTime(ga,t,0.03)}
   this.eg.gain.setTargetAtTime(live?(cut?0.035:0.075+load*0.12+rn*0.05):0,t,cut?0.006:0.03);
   // rev limiter cuts
@@ -1175,19 +1183,19 @@ function drawCluster(style,s){const x=clusterCv.getContext('2d'),W=512,H=200;x.s
  const kmh=Math.round(s.kmh),gtx=s.gear===-1?'R':s.gear===0?'N':s.shT?'–':String(s.gear),fr=clamp(s.rpm/s.max,0,1);
  x.fillStyle='#000';x.fillRect(0,0,W,H);
  if(style==='civic'){// FC5 TFT: big round tachometer in the middle with the digital speed inside, gear on the right
-  const cx=256,cy=106,r=86,a0=Math.PI*0.75,a1=Math.PI*2.25,kmax=Math.ceil(s.max/1000),red=7000/s.max;
+  const cx=256,cy=106,r=86,a0=Math.PI*0.75,a1=Math.PI*2.25,kmax=Math.ceil(s.max/1000),red=8000/s.max;
   x.lineCap='butt';x.lineWidth=13;x.strokeStyle='#15181c';x.beginPath();x.arc(cx,cy,r,a0,a1);x.stroke();
   x.strokeStyle='#5a0d12';x.beginPath();x.arc(cx,cy,r,a0+(a1-a0)*Math.min(1,red),a1);x.stroke();
   const ae=a0+(a1-a0)*fr,gr=x.createLinearGradient(cx-r,0,cx+r,0);gr.addColorStop(0,'#cfe8ff');gr.addColorStop(0.75,'#ffffff');gr.addColorStop(1,'#ff4a4a');
   x.strokeStyle=fr>red?'#ff2d3c':gr;x.beginPath();x.arc(cx,cy,r,a0,ae);x.stroke();
-  for(let i=0;i<=kmax;i++){const t=Math.min(1,i*1000/s.max),a=a0+(a1-a0)*t;x.strokeStyle=i*1000>=7000?'#ff4a4a':'#d8dee6';x.lineWidth=3;x.beginPath();x.moveTo(cx+Math.cos(a)*(r-20),cy+Math.sin(a)*(r-20));x.lineTo(cx+Math.cos(a)*(r-10),cy+Math.sin(a)*(r-10));x.stroke();
-   ctxt(x,String(i),cx+Math.cos(a)*(r-32),cy+Math.sin(a)*(r-32),14,i*1000>=7000?'#ff6a6a':'#c8d0da')}
+  for(let i=0;i<=kmax;i++){const t=Math.min(1,i*1000/s.max),a=a0+(a1-a0)*t;x.strokeStyle=i*1000>=8000?'#ff4a4a':'#d8dee6';x.lineWidth=3;x.beginPath();x.moveTo(cx+Math.cos(a)*(r-20),cy+Math.sin(a)*(r-20));x.lineTo(cx+Math.cos(a)*(r-10),cy+Math.sin(a)*(r-10));x.stroke();
+   ctxt(x,String(i),cx+Math.cos(a)*(r-32),cy+Math.sin(a)*(r-32),14,i*1000>=8000?'#ff6a6a':'#c8d0da')}
   x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.moveTo(cx+Math.cos(ae)*(r-22),cy+Math.sin(ae)*(r-22));x.lineTo(cx+Math.cos(ae)*(r+8),cy+Math.sin(ae)*(r+8));x.stroke();
   ctxt(x,String(kmh),cx,cy+2,56,'#ffffff');ctxt(x,'km/h',cx,cy+36,14,'#8fa0b4');ctxt(x,'x1000 r/min',cx,cy+60,11,'#6d7a8a');
   // gear box and shift light on the right, VTEC and clock on the left
   x.strokeStyle=s.shift?'#ff2d3c':'#3c4654';x.lineWidth=3;x.strokeRect(396,58,78,82);ctxt(x,gtx,435,102,64,s.shift?'#ff2d3c':'#ffffff');
   ctxt(x,s.manual===false?'':'',435,150,12,'#8fa0b4');
-  const vt=s.rpm>5800&&s.thr>0.3;ctxt(x,'VTEC',78,82,24,vt?'#ff3b3b':'#2a2f36','center',900);ctxt(x,s.clock||'',78,122,22,'#e9f1ff');
+  const vt=s.rpm>4980&&s.thr>0.25;ctxt(x,'VTEC',78,82,24,vt?'#ff3b3b':'#2a2f36','center',900);ctxt(x,s.clock||'',78,122,22,'#e9f1ff');
   x.fillStyle=s.boost?'#3dd2ff':'#14202a';x.fillRect(40,142,76,6);
   const lamp=(t,px,on,col)=>{x.fillStyle=on?col:'#1a1c20';x.font='800 15px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,px,188)};
   const blink=s.blink;const arrow=(px,d,on)=>{x.fillStyle=on&&blink?'#3dff7a':'#16301d';x.beginPath();x.moveTo(px+d*10,188);x.lineTo(px-d*4,180);x.lineTo(px-d*4,196);x.fill()};
@@ -1292,7 +1300,7 @@ function playerModel(o){let sideMir=null;
  if(!o.noBadge){C.push(bxS(0.14,0.05,0.02,0,cl+0.36,L/2-0.0,o.badge||'#d0d4da'));C.push(bxS(0.14,0.04,0.02,0,(o.rpy??cl+0.32)+0.16,-L/2+0.005,o.badge||'#d0d4da'))}
  if(o.more)o.more(ctx);
  // ---------- interior ----------
- const eyeF=Math.min(fb[0]-1.0,rr1[0]-0.3),eyeY=Math.min(rr0[1]-0.12,fb[1]+0.36),eyeX=-0.37;
+ const eyeF=Math.min(fb[0]-1.0,rr1[0]-0.3),eyeY=Math.min(rr0[1]-0.12,fb[1]+0.36)-(o.eyeDrop||0),eyeX=-0.37;
  const dF=fb[0],dy=fb[1],ic=o.int||{},dash=ic.dash||'#17181b',trim=ic.trim||'#2a2c31',acc=ic.acc||'#3a3d43',seat=ic.seat||'#1c1d20',seat2=ic.seat2||'#2b2c30',door=ic.door||'#1d1e21';
  const fl=cl+0.14;
  I.push(bxS(W-0.24,0.04,dF-Fr-0.2,0,fl,(dF+Fr+0.2)/2,'#141416'));
@@ -1497,8 +1505,8 @@ const PDEF=[
   gh:[[0.165,1.06],[0.405,1.355],[0.6,1.36],[0.795,0.955]],arc:0.05,wg:0.82,doors:4,rear:true,bp:0.5,cowl:0.12,
   ly:0.77,hx:0.62,hw:0.42,hh:0.07,ty:0.92,tx:0.62,tw:0.36,th:0.1,ry:0.86,rpy:0.72,fpy:0.42,exh:[[-0.52]],eyeBack:0.9,fuel:1,
   pf:1.0,cf:0.24,pr:0.85,cr:0.17,tumb:0.22,crown:0.08,hoodIn:0.28,handle:'#4b4f55',skirt:'#141518',scrW:0.22,scrH:0.13,
-  rim:{n:5,dbl:true,c:'#2a2d32',lip:'#b9c0c8',cal:'#b5121b',cap:'#16171a'},sw:{r:0.182,badge:'#d6dade',grip:'#151619',btn:'#9aa0a8'},
-  int:{dash:'#121316',acc:'#8f969f',seat:'#18191c',seat2:'#2c2e33',door:'#191a1d',trim:'#1f2024',stitch:'#5a5f66'},shirt:'#1d2633',
+  rim:{n:5,dbl:true,c:'#2a2d32',lip:'#b9c0c8',cal:'#b5121b',cap:'#16171a'},sw:{r:0.182,badge:'#d6dade',grip:'#151619',btn:'#9aa0a8',mark:'#c8102e'},eyeDrop:0.08,paddles:'#3a3e44',
+  int:{dash:'#121316',acc:'#8f969f',seat:'#141518',seat2:'#6e1218',door:'#17181b',trim:'#1c1d21',stitch:'#c8102e',liner:'#1b1c1f',pillar:'#1b1c1f'},shirt:'#1d2633',
   lamps:g=>{const{H,Tl,C,M,W}=g;
    for(const s of[-1,1]){
     // long, thin, sharply swept headlight running back up the wing, with an LED light-guide along its lower edge
@@ -1536,7 +1544,25 @@ const PDEF=[
    Object.assign(screen,{x:0,y:dy+0.055,F:dF-0.284});
    const x0=0.17,x1=W/2-0.22;I.push(bxS(x1-x0,0.05,0.02,(x0+x1)/2,dy-0.09,dF-0.3,'#8f969f'));
    for(let r=0;r<2;r++)for(let x=x0+0.02;x<x1-0.01;x+=0.03)I.push(bxS(0.018,0.014,0.02,x+(r?0.015:0),dy-0.101+r*0.022,dF-0.305,'#202226'));
-   for(const vx of[-0.09,0.09])I.push(bxS(0.15,0.012,0.02,vx,dy-0.14,dF-0.342,'#9aa1a9'))}},
+   for(const vx of[-0.09,0.09])I.push(bxS(0.15,0.012,0.02,vx,dy-0.14,dF-0.342,'#9aa1a9'));
+   const{C,eyeX,eyeF,swY,swF,fl,belt}=k;
+   // FC5 two-tier dash: a soft upper shelf runs the full width, a thin silver line under it and red stitching along its edge
+   I.push(bxS(W-0.34,0.03,0.12,0,dy-0.035,dF-0.27,'#16171a',10));C.push(bxS(W-0.4,0.006,0.008,0,dy-0.052,dF-0.332,'#c4cad1',10));
+   I.push(bxS(W-0.42,0.004,0.006,0,dy-0.02,dF-0.335,'#c8102e',10));
+   // driver-side vent with silver slats next to the binnacle, and one on the passenger end
+   for(const vx of[eyeX-0.27,-eyeX+0.27]){I.push(bxS(0.11,0.07,0.02,vx,dy-0.12,dF-0.33,'#0a0b0c'));for(let i=0;i<3;i++)C.push(bxS(0.1,0.006,0.012,vx,dy-0.142+i*0.022,dF-0.342,'#b3b9c0'))}
+   // climate panel: three silver-ringed dials under the vents
+   for(const kx of[-0.09,0,0.09]){C.push(cylZ(0.03,0.012,20,kx,dy-0.235,dF-0.33,'#c4cad1'))}
+   // tall centre console with a wide armrest, red stitched; gear lever with a round silver knob and a leather boot
+   const lv={x:-0.02,y:fl+0.38,F:eyeF+0.32};
+   I.push(bxS(0.22,0.05,0.34,0,fl+0.42,eyeF-0.12,'#1a1b1e',4));I.push(bxS(0.2,0.004,0.33,0,fl+0.446,eyeF-0.12,'#c8102e'));
+   I.push(bxS(0.09,0.05,0.09,lv.x,lv.y+0.02,lv.F,'#101113',4));I.push(seg3([lv.x,lv.y+0.04,-lv.F],[lv.x,lv.y+0.14,-(lv.F-0.01)],0.012,'#2a2c30'));
+   C.push(prim(new THREE.SphereGeometry(0.026,16,12),lv.x,lv.y+0.16,-(lv.F-0.012),'#aeb4bc'));
+   C.push(bxS(0.12,0.004,0.18,0,fl+0.39,eyeF+0.3,'#9aa1a9'));
+   // aluminium sport pedals
+   for(const[px,pw]of[[eyeX-0.1,0.06],[eyeX+0.02,0.09],[eyeX+0.15,0.05]])C.push(bxS(pw*0.9,0.085,0.006,px,fl+0.12,dF-0.13,'#c9ced4'));
+   // door cards: silver strip and red stitched armrest
+   for(const sd of[-1,1]){const x=sd*(W/2-0.12);C.push(bxS(0.01,0.012,0.5,sd*(W/2-0.142),belt-0.06,eyeF+0.2,'#b3b9c0'));I.push(bxS(0.012,0.004,0.48,x-sd*0.1,belt-0.245,eyeF+0.12,'#c8102e'))}}},
 ];
 const geoCache=new Map();
 function vehGeo(key,def){if(geoCache.has(key))return geoCache.get(key);let g;
