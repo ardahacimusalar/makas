@@ -273,12 +273,12 @@ const PS=[
  {id:'mustang',name:'Ford Mustang',hp:300,m:1700,L:2.72,fw:0.53,mu:1.24,cda:0.7,drv:'R',len:4.79,wid:1.92,col:'#30343c',cyl:8,note:'Ağır gövde, uzun ve yumuşak driftler'},
  {id:'f458',name:'Ferrari 458',hp:300,m:1480,L:2.65,fw:0.42,mu:1.34,cda:0.6,drv:'R',len:4.53,wid:1.94,col:'#d0101c',cyl:8,note:'Orta motor, keskin ve çevik'},
  {id:'sahin',name:'Tofaş Şahin',hp:500,m:1000,L:2.45,fw:0.53,mu:1.46,cda:0.6,fd:3.3,dfk:1.7,drv:'R',len:4.4,wid:1.7,col:'#f1eee4',cyl:4,note:'En iyisi: 500 beygir, 1 ton, yola yapışır, 300+ km/h'},
- {id:'egea',name:'Fiat Egea 1.6 Multijet',hp:400,m:1300,L:2.64,fw:0.56,mu:1.3,cda:0.64,drv:'R',len:4.53,wid:1.79,col:'#9aa0a6',cyl:4,note:'1.6 Multijet, 400 beygir, arkadan itişe çevrilmiş'},
+ {id:'egea',name:'Fiat Egea 1.6 Multijet',hp:400,m:1300,L:2.64,fw:0.61,mu:1.3,cda:0.64,drv:'F',dsl:1,rpmMax:5000,rpmUp:4600,rpmDn:2000,pkR:3900,fd:2.45,len:4.53,wid:1.79,col:'#9aa0a6',cyl:4,note:'1.6 Multijet dizel, 400 beygir, 5000 devir'},
 ];
-for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=7600;s.rpmUp=7150;s.rpmDn=3300}
-const DRV={R:'Arkadan itiş',A:'Dört çeker'};
+for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300}
+const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};
 
-function torqueF(r,s){return r<6200?0.62+0.38*smooth((r-1200)/3300):1-0.22*(r-6200)/(s.rpmMax-6200)}
+function torqueF(r,s){if(s.dsl)return r<3800?0.6+0.4*smooth((r-1100)/900):1-0.3*(r-3800)/(s.rpmMax-3800);return r<6200?0.62+0.38*smooth((r-1200)/3300):1-0.22*(r-6200)/(s.rpmMax-6200)}
 // one tyre curve for both axles: peak near 8.5 degrees of slip, then a gentle fall to about 85% when fully sideways
 function tyre(a){return Math.sin(1.4*Math.atan(14*a))}
 function newCar(i){return{spec:PS[i],si:i,x:0,y:0,a:0,vx:0,vy:0,w:0,steer:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,ck:0,kick:0,ax:0,dl:0,fyf:0,fyr:0,espT:0,tcsT:0,absT:0,spin:0,u:0,wl:0,ar:0,hb:false,in:{thr:0,brk:0,kb:0,steerN:0,mouse:false,assist:true,tcs:false,esp:true,hb:false,boost:false,clutch:false,manual:false}}}
@@ -345,7 +345,7 @@ function stepCar(c,h){
  if(c.shT>0)c.shT-=h;
  const clutchIn=I.clutch||c.shT>0;
  const hpNow=s.hp+(I.boost?100:0);
- const Tpk=hpNow*745.7*0.88/(6200*TAU/60);
+ const Tpk=hpNow*745.7*0.88/((s.pkR||6200)*TAU/60);
  // stability control: cuts power when the tail steps out at speed (not while drifting)
  let espCut=0;
  if(I.esp&&!drifting&&u>12){espCut=0.6*smooth((ab-0.12)/0.14);if(espCut>0.02)c.espT=0.3}
@@ -368,7 +368,7 @@ function stepCar(c,h){
   if(up&&c.gear<6){c.gear++;c.shT=0.12;c.limN=0}
   else if(c.gear>1){const rd=Math.abs(u)/s.rw*G[c.gear-2]*fd*60/TAU;if(wRpm<s.rpmDn&&rd<s.rpmUp*0.88){c.gear--;c.shT=0.08}}
  }
- const fr=s.drv==='A'?0.38:0;
+ const fr=s.drv==='A'?0.38:s.drv==='F'?1:0;
  let Fxf=Fd*fr,Fxr=Fd*(1-fr);
  // sideways weight transfer: the loaded outer tyres give less grip per kilo, the front takes more of it (a little understeer at the limit)
  const ayl=c.ay||0,dT=m*Math.abs(ayl)*hc/1.56,qF=Math.min(1,dT*TUNE.rollF/(Fzf*0.5)),qR=Math.min(1,dT*(1-TUNE.rollF)/(Fzr*0.5));
@@ -400,7 +400,7 @@ function stepCar(c,h){
  }
  // combined slip: push and cornering share one grip budget. A wheel that spins up under power turns its grip
  // toward pushing, so the tail steps out on throttle and comes back when you lift
- tyXY(fmF,syF,Fxf);let Fyf=TY.fy;Fxf=TY.fx;
+ tyXY(fmF,syF,Fxf);let Fyf=TY.fy;Fxf=TY.fx;const spF=TY.sp;
  let Fyr,spin=0;
  if(I.hb){
   const vm=Math.hypot(u,vrl),k=s.mu*0.7*Fzr;
@@ -408,6 +408,7 @@ function stepCar(c,h){
  }else{
   tyXY(fmR,syR,Fxr);Fyr=TY.fy;Fxr=TY.fx;spin=TY.sp;
  }
+ if(s.drv==='F')spin=spF;
  c.fyf=Fyf;c.fyr=Fyr;
  c.spin=spin;c.ar=ar;c.u=u;c.wl=wl;c.hb=I.hb;
  // stability control: light and capped. It only steps in when the car rotates well past what the steering asks for,
@@ -1382,13 +1383,37 @@ const PDEF=[
    for(const sx of[-1,1]){C.push(beam(gh[0][0],gh[0][1]+0.02,gh[1][0],gh[1][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));C.push(beam(gh[1][0],gh[1][1]+0.02,gh[2][0],gh[2][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));C.push(beam(gh[2][0],gh[2][1]+0.02,gh[3][0],gh[3][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));
     M.push(bxS(0.03,0.16,0.2,sx*(W/2-0.2),0.22,g.Fr-0.45,'#111'))}
    C.push(seg3([-0.62,g.at(T(0.86))+0.02,-T(0.86)],[-0.72,g.at(T(0.86))+0.85,-(T(0.86)-0.2)],0.005,'#222'))}},
- {player:1,style:'egea',plate:'50 ABH 0405',L:4.53,W:1.79,col:'#9aa0a6',cl:0.15,wr:0.32,fa:4.53/2-0.88,wb:2.64,top:[[0,0.66],[0.012,0.97],[0.06,1.03],[0.2,1.05],[0.26,1.04],[0.68,0.99],[0.86,0.93],[0.975,0.8],[1,0.6]],gh:[[0.26,1.04],[0.41,1.46],[0.6,1.47],[0.71,0.98]],wg:0.84,doors:4,rear:true,chromeTrim:true,
-  ly:0.74,hx:0.6,hw:0.4,hh:0.1,ty:0.88,tx:0.6,tw:0.42,th:0.13,ry:0.86,rpy:0.52,exh:[[-0.5]],eyeBack:0.85,fuel:1,pf:0.75,cf:0.12,pr:0.6,cr:0.08,tumb:0.15,crown:0.05,
-  rim:{n:5,dbl:true,c:'#c4c9cf',lip:'#8a9098',cal:'#3a3c40',cap:'#c4c9cf'},sw:{r:0.185,badge:'#c9ced4',grip:'#1e1e21',btn:'#bbbbbb'},
+ {player:1,style:'egea',plate:'50 ABH 0405',L:4.53,W:1.79,col:'#9aa0a6',cl:0.15,wr:0.32,fa:4.53/2-0.9,wb:2.64,top:[[0,0.62],[0.01,0.95],[0.05,1.02],[0.19,1.05],[0.26,1.04],[0.68,0.99],[0.85,0.93],[0.96,0.84],[0.99,0.72],[1,0.56]],gh:[[0.24,1.04],[0.39,1.47],[0.59,1.49],[0.77,0.96]],wg:0.84,doors:4,rear:true,chromeTrim:true,bp:0.5,cowl:0.12,
+  ly:0.76,hx:0.6,hw:0.44,hh:0.09,ty:0.88,tx:0.6,tw:0.4,th:0.14,ry:0.86,rpy:0.72,exh:[[-0.5]],eyeBack:0.85,fuel:1,pf:0.75,cf:0.12,pr:0.6,cr:0.08,tumb:0.15,crown:0.05,hoodIn:0.26,
+  rim:{n:5,dbl:true,c:'#c4c9cf',lip:'#8a9098',cal:'#3a3c40',cap:'#c4c9cf'},sw:{r:0.185,badge:'#b5121b',grip:'#1e1e21',btn:'#bbbbbb'},
   int:{dash:'#1e1f22',acc:'#7a7f86',seat:'#232427',seat2:'#3a3c41',door:'#27282b',trim:'#323438'},shirt:'#2b3a4a',
-  lamps:g=>{for(const s of[-1,1]){g.head(s*0.6,0.74,0.4,'proj1');g.tail(s*0.6,0.88,0.42,0.13,'bar')}g.C.push(bxS(0.62,0.03,0.03,0,0.88,g.rearF(0.88)+0.005,'#d6dade'))},
-  more:g=>{const{M,C,L,W,T}=g;M.push(bxS(W*0.56,0.1,0.05,0,0.66,L/2-0.02,'#0c0d0f',8));C.push(bxS(W*0.56,0.015,0.055,0,0.715,L/2-0.015,'#d6dade',8));C.push(bxS(0.12,0.06,0.02,0,0.66,L/2+0.01,'#b5121b'));
-   M.push(bxS(W-0.3,0.03,0.16,0,g.cl-0.015,L/2-0.21,'#0e0f11',8));for(const sx of[-1,1])M.push(bxS(0.012,0.06,L*0.55,sx*(W/2+0.004),0.5,T(0.5),'#0b0c0d'))}},
+  lamps:g=>{const{H,Tl,C,M,W}=g;
+   for(const s of[-1,1]){
+    // long swept-back headlight that climbs onto the wing, a chrome bar inside and an LED strip on top
+    g.head(s*0.58,0.77,0.46,'proj2');const Fh=g.frontF(0.77);
+    C.push(beam(Fh-0.03,0.78,Fh-0.32,0.82,s*(W/2-0.06),0.12,0.07,'#181c22'));H.push(beam(Fh-0.02,0.805,Fh-0.3,0.835,s*(W/2-0.06),0.08,0.014,'#fff'));
+    C.push(bxS(0.38,0.012,0.02,s*0.6,0.738,Fh+0.004,'#d6dade'));H.push(bxS(0.34,0.012,0.02,s*0.58,0.812,Fh-0.004,'#fff'));
+    // wide tail light split between the wing and the boot lid, wrapping round the corner
+    g.tail(s*0.6,0.87,0.42,0.14,'bar');const Ft=g.rearF(0.87);Tl.push(bxS(0.3,0.03,0.03,s*0.62,0.835,Ft,'#fff'));
+    C.push(bxS(0.05,0.14,0.26,s*(W/2-0.03),0.87,Ft+0.13,'#300a0c'));Tl.push(bxS(0.02,0.06,0.22,s*(W/2-0.005),0.885,Ft+0.13,'#fff'));
+    M.push(bxS(0.12,0.05,0.03,s*0.5,0.85,Ft-0.004,'#e8e8e8'))}
+   // chrome strip across the boot lid joining the lamps
+   C.push(bxS(0.74,0.035,0.03,0,0.87,g.rearF(0.87)+0.006,'#d6dade'))},
+  more:g=>{const{S,M,C,L,W,T,gh,Wg,roof}=g;const Ff=L/2;
+   // grille: wide black mouth between the lamps, chrome upper bar and the red badge
+   M.push(bxS(W*0.5,0.11,0.05,0,0.69,g.frontF(0.69)-0.025,'#0c0d0f',8));for(let i=0;i<3;i++)M.push(bxS(W*0.48,0.01,0.055,0,0.655+i*0.03,g.frontF(0.69)-0.02,'#24272b',8));
+   C.push(bxS(W*0.52,0.018,0.06,0,0.75,g.frontF(0.75)-0.02,'#d6dade',8));C.push(cylZ(0.05,0.025,20,0,0.7,g.frontF(0.7)+0.005,'#c9ced4'));M.push(cylZ(0.038,0.028,20,0,0.7,g.frontF(0.7)+0.007,'#b5121b'));
+   // lower bumper: trapezoid intake and round fog lamps in chrome rings
+   M.push(bxS(W*0.56,0.14,0.05,0,0.33,g.frontF(0.33)-0.02,'#0c0d0f',8));
+   for(const s of[-1,1]){const Fq=g.frontF(0.34);M.push(bxS(0.22,0.12,0.05,s*0.6,0.34,Fq-0.02,'#0c0d0f',4));C.push(cylZ(0.055,0.03,20,s*0.6,0.34,Fq-0.005,'#d6dade'));g.H.push(cylZ(0.042,0.032,20,s*0.6,0.34,Fq-0.003,'#fff'))}
+   // shoulder crease rising toward the tail, and the black lower sill
+   for(const sx of[-1,1]){C.push(beam(T(0.88),0.8,T(0.12),0.86,sx*(W/2+0.002),0.008,0.012,'#b4b9bf'));M.push(beam(T(0.82),0.42,T(0.2),0.44,sx*(W/2+0.001),0.006,0.01,'#6f747a'));
+    // rear quarter window divider (six-light side glass)
+    M.push(beam(gh[0][0]+0.2,gh[0][1]+0.02,gh[1][0]+0.07,gh[1][1]-0.04,sx*(Wg/2-0.005),0.07,0.035,'#0e0f11'))}
+   // rear bumper: black lower diffuser line with reflectors
+   M.push(bxS(W-0.3,0.05,0.04,0,0.3,-L/2+0.02,'#0e0f11',8));for(const s of[-1,1])M.push(bxS(0.14,0.03,0.02,s*0.68,0.42,-L/2+0.02,'#8a1016'));
+   // shark-fin antenna and the front undertray
+   S.push(bxS(0.06,0.05,0.16,0,roof+0.03,T(0.44),'#111'));M.push(bxS(W-0.3,0.03,0.16,0,g.cl-0.015,L/2-0.21,'#0e0f11',8))}},
 ];
 const geoCache=new Map();
 function vehGeo(key,def){if(geoCache.has(key))return geoCache.get(key);let g;
