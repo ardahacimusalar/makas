@@ -319,17 +319,19 @@ function stepCar(c,h){
  // steering: lock shrinks with speed so a lane change at 200 km/h stays calm
  const maxL=33*D2R;let delta;
  // above about 80 km/h the lock shrinks further (speed-sensitive steering), so a tap at 200 km/h is a lane change, not a spin
- const hsF=drifting||spd<22?1:1/(1+Math.pow((spd-22)/TUNE.hsS,1.5));
+ const hsF=drifting||spd<22?1:1/(1+Math.pow((spd-22)/TUNE.hsS,1.5)),hsK=drifting||spd<30?1:1/(1+Math.pow((spd-30)/40,1.5));
  if(I.mouse){delta=clamp(I.steerN,-1,1)*maxL*(drifting?1:(0.32+0.68/(1+Math.pow(spd/26,1.5)))*hsF)}
- else{const kbMax=maxL*(drifting?0.3+0.7/(1+spd/17):(0.075+0.925/(1+Math.pow(spd/10.5,1.45)))*hsF);let ctr=0;if(I.assist&&u>4){ctr=clamp(beta,-maxL,maxL)*TUNE.kbc*smooth((ab-0.05)/0.12)}delta=clamp(ctr+I.kb*kbMax,-maxL,maxL)}
+ else{const kbMax=maxL*(drifting?0.3+0.7/(1+spd/17):(0.075+0.925/(1+Math.pow(spd/12.5,1.4)))*hsK);let ctr=0;if(I.assist&&u>4){ctr=clamp(beta,-maxL,maxL)*TUNE.kbc*smooth((ab-0.05)/0.12)}delta=clamp(ctr+I.kb*kbMax,-maxL,maxL)}
  // the wheels turn at a finite rate: smooth at speed, quick when catching a slide or drifting
- {const cs=drifting||delta*beta>0&&ab>0.06,tau=cs?0.025:0.03+TUNE.stT*smooth((spd-15)/40);c.sd=(c.sd??delta)+(delta-(c.sd??delta))*Math.min(1,h/tau);delta=c.sd}
+ {const cs=drifting||delta*beta>0&&ab>0.06,tau=cs?0.025:I.mouse?0.03+TUNE.stT*smooth((spd-15)/40):0.03;c.sd=(c.sd??delta)+(delta-(c.sd??delta))*Math.min(1,h/tau);delta=c.sd}
  c.steer=delta;
  const L=s.L,a=L*(1-s.fw),b=L*s.fw,hc=0.46;
  const dfz=(TUNE.dfz+TUNE.dfz2*smooth((u-35)/40))*u*u;
  let Fzf=m*g*b/L-m*c.ax*hc/L+dfz*(1-TUNE.dfR),Fzr=m*g*a/L+m*c.ax*hc/L+dfz*TUNE.dfR;
  Fzf=Math.max(Fzf,m*g*0.12);Fzr=Math.max(Fzr,m*g*0.12);
- const mu=s.mu;
+ // grip builds with speed: about +30% above 100 km/h, +50% above 150, double above 200, so the car sits like a train at speed but still slides at low speed
+ const kmhS=spd*3.6,gm=1+0.3*smooth((kmhS-90)/20)+0.2*smooth((kmhS-140)/20)+0.5*smooth((kmhS-190)/20);c.gm=gm;
+ const mu=s.mu*gm;
  // gearbox + engine
  const G=s.gears,fd=s.fd;
  const ratio=c.gear===-1?3.3:G[c.gear-1];
@@ -400,7 +402,7 @@ function stepCar(c,h){
  tyXY(fmF,syF,Fxf);let Fyf=TY.fy;Fxf=TY.fx;
  let Fyr,spin=0;
  if(I.hb){
-  const vm=Math.hypot(u,vrl),k=mu*0.7*Fzr;
+  const vm=Math.hypot(u,vrl),k=s.mu*0.7*Fzr;
   if(vm>0.5){Fxr=-k*u/vm;Fyr=-k*vrl/vm}else{Fxr=-u*m*0.4;Fyr=-vrl*m*0.4}
  }else{
   tyXY(fmR,syR,Fxr);Fyr=TY.fy;Fxr=TY.fx;spin=TY.sp;
@@ -898,7 +900,7 @@ function readInput(dt){
  if(cfg.steer==='touch'){const v=clamp(T.sx*cfg.sens,-1,1);I.steerN=live?Math.sign(v)*Math.pow(Math.abs(v),1.3):0}
  else if(cfg.steer==='tilt'){I.steerN=live?clamp(T.tilt*(cfg.tinv?-1:1)*cfg.sens,-1,1):0}
  else if(I.mouse){I.steerN=live?clamp((mouseX-innerWidth/2)/(innerWidth*0.36)*cfg.sens,-1,1):0}
- else{const t=live?((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0):0;const rate=t===0?5.5:(I.kb*t<0?8:3.2);I.kb=approach(I.kb,t,dt*rate)}
+ else{const t=live?((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0):0;const rate=t===0?6:(I.kb*t<0?9:4.5);I.kb=approach(I.kb,t,dt*rate)}
  if(state==='crash'){I.thr=0;I.brk=1;I.hb=false;I.boost=false}
 }
 
