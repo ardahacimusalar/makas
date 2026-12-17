@@ -127,6 +127,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.26</div>
+<script>window.MAKAS_BUILD='202612171316'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -313,8 +315,10 @@ function tyXY(Fm,sy,dem){
 const STA=[[0,.85],[40,.88],[80,.98],[120,1.15],[160,1.4],[200,1.6],[250,1.8],[320,1.95]];
 const STG=[[30,60,100,150,200,250,300],[1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.05,1.13,1.25,1.40,1.56,1.74,1.95],[1.06,1.20,1.29,1.45,1.58,1.72,1.91],[1.07,1.21,1.35,1.46,1.43,1.34,1.30],[1.08,1.19,1.19,1.28,1.36,1.38,1.44],[1.3,1.6,1.48,1.70,1.86,2.02,2.26],[1.02,1.09,1.10,1.14,1.27,1.33,1.40]].map((r,i,A)=>i?A[0].map((k,j)=>[k,r[j]]):null).slice(1);
 const STC=[[0,1.0],[60,1.05],[100,1.3],[150,1.75],[200,2.1],[250,2.6],[320,3]];
+// keyboard and mouse on a computer get an arcade target: a clearly tighter turn at every speed
+const STAD=[[0,1.5],[40,1.5],[80,1.55],[120,1.65],[160,1.78],[200,1.92],[250,2.05],[320,2.15]],STCD=[[0,2.2],[100,2.4],[200,2.8],[320,3.2]];
 function tabL(T,x){if(x<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(x<=T[i][0]){const p=T[i-1],q=T[i];return p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0])}return T[T.length-1][1]}
-const TUNE={hsS:22,stT:0.04,dfz:0.55,dfz2:1.3,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.95,kbc:0.85,stI:0.22,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15,hsB:0.6,axB:1.1,rzMin:0.5,cA:0.33,cMax:1.2,recMax:4.5};
+const TUNE={hsS:22,stT:0.04,dfz:0.55,dfz2:1.3,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.95,kbc:0.85,stI:0.22,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15,hsB:0.6,axB:1.1,rzMin:0.5,cA:0.33,cMax:1.2,recMax:4.5,arK:8,arM:5,arL:6,arC:0.9};
 function stepCar(c,h){
  const s=c.spec,I=c.in,m=s.m,g=9.81;
  const sn=Math.sin(c.a),cs=Math.cos(c.a);
@@ -351,7 +355,7 @@ function stepCar(c,h){
  // (about 0.85 g in town, 1.4 g at 160, 1.8 g at 250), half input for about half, so the car turns the same amount each time.
  // The wheel angle comes from a per-car table, and a small trim keeps the real turn rate on target
  const n=clamp(I.mouse?I.steerN:I.kb,-1,1),ns=I.lfs?n:n*(0.75+0.25*Math.abs(n)),kmh0=spd*3.6,uu=Math.max(Math.abs(u),1);
- const At=Math.min(tabL(STA,kmh0)*(s.stA||1)*(I.sg||1),tabL(STC,kmh0)),rKin=uu*Math.tan(maxL*0.92)/s.L,rT=ns*Math.min(At*g/uu,rKin);c.rT=rT;
+ const At=Math.min(tabL(I.arc?STAD:STA,kmh0)*(s.stA||1)*(I.sg||1),tabL(I.arc?STCD:STC,kmh0)),rKin=uu*Math.tan(maxL*0.92)/s.L,rT=ns*Math.min(At*g/uu,rKin);c.rT=rT;
  const Gk=tabL(STG[c.si]||STG[0],kmh0),ff=Math.atan(s.L*rT/uu)*Gk;
  if(I.lfs)c.yi=0;
  else if(!drifting&&u>6&&ab<0.12&&!I.hb){const kI=s.L*Gk/uu/TUNE.stI,lim=0.35*Math.abs(ff)+0.006;c.yi=clamp((c.yi||0)+kI*(rT-c.w)*h,-lim,lim)}
@@ -466,12 +470,21 @@ function stepCar(c,h){
   const over=c.w*beta<0;
   if(over){Mhelp=-Math.sign(c.w)*Math.min(Math.abs(c.w)*s.I*2,s.I*TUNE.cMax)*smooth((ab-TUNE.cA)/0.15)*smooth((u-8)/8)}
  }
+ // computer arcade help: when the car turns less than the steering asks, push the nose round and pull its sideways slide back
+ // toward where it points, so the asked turn really happens. Off in a drift, with the handbrake, and on phones
+ let arFy=0;
+ if(I.arc&&u>5){const on=(1-dk)*(I.hb?0:1)*smooth((u-5)/5)*(1-smooth((ab-0.2)/0.15));
+  const e=c.rT-c.w,on2=(1-dk)*(I.hb?0:1)*smooth((u-5)/5);
+  // turning less than asked: help it round. Turning more than asked (a slide you did not start): calm it, so it never swaps ends
+  if(e*c.rT>0&&on>0)Mhelp+=clamp(e*s.I*TUNE.arK,-s.I*TUNE.arM,s.I*TUNE.arM)*on*(1-0.8*clamp(I.brk||0,0,1));
+  else if(e*c.rT<=0&&on2>0)Mhelp+=clamp(e*s.I*TUNE.arK*1.0,-s.I*TUNE.arM,s.I*TUNE.arM)*on2;
+  if(on>0)arFy=clamp(-m*wl*TUNE.arL,-m*g*TUNE.arC,m*g*TUNE.arC)*on}
  if(c.espT>0)c.espT-=h;if(c.tcsT>0)c.tcsT-=h;if(c.absT>0)c.absT-=h;
  const drag=-0.6*s.cda*u*Math.abs(u);
  const rr=-m*g*0.012*Math.tanh(u*2);
  const eb=(thr<0.05&&c.gear>0&&!clutchIn)?-m*(0.22+0.3*ratio/3.4)*Math.tanh(u/4):0;
  const Fx=Fxr+Fxf*cd-Fyf*sd+drag+rr+eb;
- const Fy=Fyr+Fyf*cd+Fxf*sd-0.4*wl*Math.abs(wl);
+ const Fy=Fyr+Fyf*cd+Fxf*sd-0.4*wl*Math.abs(wl)+arFy;
  const Mz=a*(Fyf*cd+Fxf*sd)-b*Fyr+Mhelp;
  c.ax+=(Fx/m-c.ax)*Math.min(1,h*8);c.ay=(c.ay||0)+(Fy/m-(c.ay||0))*Math.min(1,h*8);
  c.vx+=(Fx*sn+Fy*cs)/m*h;c.vy+=(Fx*cs-Fy*sn)/m*h;c.w+=Mz/s.I*h;
@@ -942,7 +955,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
 {
  const tc=$('tc'),zone=$('tSteer');
  const kd=(code,down)=>dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true}));
- const R=()=>clamp(innerWidth*0.2,100,230);
+ const R=()=>clamp(innerWidth*0.13,70,150);
  zone.addEventListener('pointerdown',e=>{if(T.id!==null)return;T.id=e.pointerId;T.x0=e.clientX;T.cx=e.clientX;T.cy=e.clientY;T.sx=0;try{zone.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
  zone.addEventListener('pointermove',e=>{if(e.pointerId!==T.id)return;const r=R();let d=e.clientX-T.x0;if(d>r){T.x0=e.clientX-r;d=r}else if(d<-r){T.x0=e.clientX+r;d=-r}T.sx=d/r;T.cx=e.clientX;T.cy=e.clientY;e.preventDefault()});
  const zEnd=e=>{if(e.pointerId!==T.id)return;T.id=null;T.sx=0};
@@ -965,7 +978,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
   // gravity along the screen's right axis: tipping the phone like a wheel
   let v=ang===90?Math.sin(b):(ang===270||ang===-90)?-Math.sin(b):Math.cos(b)*Math.sin(g);
   const deg=Math.asin(clamp(v,-1,1))/D2R;// small rest zone that fades in (no step), then straight-line: 28° of tilt is full lock, as before
-  const ad=Math.abs(deg),e2=ad<1.2?0:ad<2.4?(ad-1.2)*(ad-1.2)/2.4:ad-1.8;T.tilt=clamp(Math.sign(deg)*e2/26.2,-1,1)});
+  const ad=Math.abs(deg),e2=ad<1.2?0:ad<2.4?(ad-1.2)*(ad-1.2)/2.4:ad-1.8;T.tilt=clamp(Math.sign(deg)*e2/18.5,-1,1)});
 }
 function reqTilt(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r!=='granted')notify('Eğim izni verilmedi, parmakla direksiyona geçtim','#ffb36b'),cfg.steer='touch',saveCfg(),syncAll()}).catch(()=>{})}catch(e){}}
 function goFull(){if(!isTouch)return;try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(e){}}
@@ -979,14 +992,19 @@ function readInput(dt){
  const thrK=live&&(k.KeyW||k.ArrowUp||k.MGas||(isTouch&&k.ShiftLeft))?1:0,brkK=live&&(k.KeyS||k.ArrowDown||k.MBrk)?1:0;
  I.thr=approach(I.thr,thrK,dt*(thrK?5:8));I.brk=approach(I.brk,brkK,dt*8);
  I.boost=live&&!!(k.ShiftLeft||k.ShiftRight);I.hb=live&&!!k.Space;I.clutch=live&&!!(k.KeyC||(isTouch&&k.Space));
- I.mouse=cfg.steer!=='kb';I.lfs=cfg.steer==='mouse';I.sg=cfg.steer==='kb'?1.2*(cfg.ksens??1):cfg.steer==='mouse'?1.25:1;I.assist=cfg.assist;I.tcs=cfg.tcs;I.esp=cfg.esp;I.manual=cfg.gbx==='manual';
+ I.mouse=cfg.steer!=='kb';I.lfs=cfg.steer==='mouse';I.arc=true;I.sg=cfg.steer==='kb'?(cfg.ksens??1):1;I.assist=cfg.assist;I.tcs=cfg.tcs;I.esp=cfg.esp;I.manual=cfg.gbx==='manual';
  if(cfg.steer==='touch'||cfg.steer==='tilt'){
   // tilt is straight-line (as before); the finger gets a light curve. The filter only takes sensor jitter out:
   // a small wobble is smoothed, a real move goes straight through, so there is no lag to fight
-  const tl=cfg.steer==='tilt',raw=tl?T.tilt*(cfg.tinv?-1:1):T.sx,v=clamp(raw*cfg.sens,-1,1),tg=live?v:0;
+  const tl=cfg.steer==='tilt',raw=tl?T.tilt*(cfg.tinv?-1:1):(Math.abs(T.sx)<0.04?0:Math.sign(T.sx)*(Math.abs(T.sx)-0.04)/0.96),v=clamp(raw*cfg.sens,-1,1),tg=live?v:0;
   const df=Math.abs(tg-I.steerN),tau=(tl?0.05:0.03)/(1+df*40);I.steerN+=(tg-I.steerN)*Math.min(1,dt/tau);if(Math.abs(I.steerN)<0.002&&tg===0)I.steerN=0}
- else if(I.mouse){I.steerN=live?clamp((mouseX-innerWidth/2)/(innerWidth*0.36)*cfg.sens,-1,1):0}
- else{const t=live?((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0):0;const rate=t===0?8:(I.kb*t<0?12:8);I.kb=approach(I.kb,t,dt*rate)}
+ else if(I.mouse){I.steerN=live?clamp((mouseX-innerWidth/2)/(innerWidth*0.26)*cfg.sens,-1,1):0}
+ else{const t=live?((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0):0;
+  // A/D build up like a real wheel: a quick tap gives a small correction, holding keeps turning the wheel further
+  // (full lock after about a third of a second), letting go brings it back to centre fast, the other key swings through centre quickly
+  if(t===0){I.kbH=0;I.kb=approach(I.kb,0,dt*7)}
+  else if(I.kb*t<0){I.kbH=0;I.kb=approach(I.kb,0,dt*14)}
+  else{I.kbH=(I.kbH||0)+dt;I.kb=approach(I.kb,t,dt*(1.4+7*I.kbH))}}
  if(state==='crash'){I.thr=0;I.brk=1;I.hb=false;I.boost=false}
 }
 
@@ -1926,7 +1944,8 @@ function updCamera(dt){
  const c=car,spd=Math.hypot(c.vx,c.vy);const[X,Z]=W3(c.x,c.y);
  // chase cameras stay locked behind the car: follow its heading, not its sliding direction
  const tgt=c.a;
- camYaw+=angWrap(tgt-camYaw)*(1-Math.exp(-dt*(camMode>=2?14:22)));
+ // on a computer the chase camera trails the turn a little, so you see the car swing into it
+ camYaw+=angWrap(tgt-camYaw)*(1-Math.exp(-dt*(camMode>=2?14:isTouch?22:9)));
  const lk=camMode<=1?LK.cur:0,fx=Math.sin(camYaw+lk),fz=-Math.cos(camYaw+lk);
  camKick=Math.max(0,camKick-dt*1.6);const kick=camKick*camKick*3;
  let px,py,pz,lx,ly,lz,fov=64,near=0.3;
@@ -2082,7 +2101,7 @@ function drawHUD(){
  if(cfg.steer!=='kb'){const bw=(tm?150:300)*k,bh=(tm?5:7)*k,bxp=W/2-bw/2,by=tm?sy-16*k:H-30*k;hx.fillStyle='rgba(6,12,26,.45)';rr(bxp,by,bw,bh,bh/2);hx.fill();hx.fillStyle='rgba(255,255,255,.35)';hx.fillRect(W/2-0.75*k,by-2*k,1.5*k,bh+4*k);const m=c.in.steerN;hx.fillStyle='rgba(25,227,200,.9)';hx.fillRect(W/2+m*bw/2-2.5*k,by-3*k,5*k,bh+6*k)}
  // pit hint
  const pd=c.x-rx(c.y);if(pd>RAIL+2&&spd<3&&state==='run')stx(tm?'Pittesin. GAZ ile çık, rampadan trafiğe karış.':'Pittesin. W ile çık, rampadan trafiğe karış.',W/2,tm?H*0.34:H-70*k,18*k,'#e9f1ff','center',600);
- if(tm&&T.id!==null&&state==='run'){const q=hud.width/innerWidth,r=clamp(innerWidth*0.2,100,230)*q,x0=T.x0*q,yy=T.cy*q;hx.strokeStyle='rgba(233,241,255,.35)';hx.lineWidth=3*q;hx.beginPath();hx.moveTo(x0-r,yy);hx.lineTo(x0+r,yy);hx.stroke();hx.fillStyle='rgba(233,241,255,.5)';hx.fillRect(x0-1.5*q,yy-10*q,3*q,20*q);hx.fillStyle='rgba(25,227,200,.8)';hx.beginPath();hx.arc(x0+T.sx*r,yy,16*q,0,TAU);hx.fill()}
+ if(tm&&T.id!==null&&state==='run'){const q=hud.width/innerWidth,r=clamp(innerWidth*0.13,70,150)*q,x0=T.x0*q,yy=T.cy*q;hx.strokeStyle='rgba(233,241,255,.35)';hx.lineWidth=3*q;hx.beginPath();hx.moveTo(x0-r,yy);hx.lineTo(x0+r,yy);hx.stroke();hx.fillStyle='rgba(233,241,255,.5)';hx.fillRect(x0-1.5*q,yy-10*q,3*q,20*q);hx.fillStyle='rgba(25,227,200,.8)';hx.beginPath();hx.arc(x0+T.sx*r,yy,16*q,0,TAU);hx.fill()}
  drawMinimap(k);
  // crash overlay
  if(state==='crash'){
@@ -2267,6 +2286,10 @@ requestAnimationFrame(t=>{last=t;frame(t)});
  const h=(location.hash||'').slice(1).toUpperCase();if(/^[A-Z0-9]{4,6}$/.test(h)){setTimeout(()=>{if(state==='menu'&&!online.on){mode='online';show('online');renderOnlineUI();$('code').value=h;$('onStat').textContent='Arkadaşının odasına davet edildin. Katıl\'a bas.'}},200)}}
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{
+ // new build check: if the server has a newer build than this page, fetch it once while still on the menu, no hard reset needed
+ fetch('ver.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.v||j.v===window.MAKAS_BUILD)return;const k='makasRl';if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);
+  let done=false;const go=()=>{if(done)return;done=true;if(performance.now()<20000||document.getElementById('home')&&!document.getElementById('home').classList.contains('hide'))location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',go);reg.update().catch(()=>{});setTimeout(go,4000)}).catch(()=>{})}).catch(()=>{})});</script>
 </body>
 </html>
