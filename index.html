@@ -272,7 +272,8 @@ const PS=[
  {id:'r34',name:'Nissan Skyline R34',hp:300,m:1560,L:2.665,fw:0.55,mu:1.32,cda:0.66,drv:'A',len:4.6,wid:1.79,col:'#2457d6',cyl:6,note:'Dört çeker, yola yapışır'},
  {id:'mustang',name:'Ford Mustang',hp:300,m:1700,L:2.72,fw:0.53,mu:1.24,cda:0.7,drv:'R',len:4.79,wid:1.92,col:'#30343c',cyl:8,note:'Ağır gövde, uzun ve yumuşak driftler'},
  {id:'f458',name:'Ferrari 458',hp:300,m:1480,L:2.65,fw:0.42,mu:1.34,cda:0.6,drv:'R',len:4.53,wid:1.94,col:'#d0101c',cyl:8,note:'Orta motor, keskin ve çevik'},
- {id:'sahin',name:'Tofaş Şahin',hp:400,m:1000,L:2.45,fw:0.53,mu:1.36,cda:0.6,fd:3.45,drv:'R',len:4.4,wid:1.7,col:'#f1eee4',cyl:4,note:'En iyisi: 400 beygir, 1 ton, 300+ km/h'},
+ {id:'sahin',name:'Tofaş Şahin',hp:500,m:1000,L:2.45,fw:0.53,mu:1.46,cda:0.6,fd:3.3,dfk:1.7,drv:'R',len:4.4,wid:1.7,col:'#f1eee4',cyl:4,note:'En iyisi: 500 beygir, 1 ton, yola yapışır, 300+ km/h'},
+ {id:'egea',name:'Fiat Egea 1.6 Multijet',hp:400,m:1300,L:2.64,fw:0.56,mu:1.3,cda:0.64,drv:'R',len:4.53,wid:1.79,col:'#9aa0a6',cyl:4,note:'1.6 Multijet, 400 beygir, arkadan itişe çevrilmiş'},
 ];
 for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=7600;s.rpmUp=7150;s.rpmDn=3300}
 const DRV={R:'Arkadan itiş',A:'Dört çeker'};
@@ -326,7 +327,7 @@ function stepCar(c,h){
  {const cs=drifting||delta*beta>0&&ab>0.06,tau=cs?0.025:I.mouse?0.03+TUNE.stT*smooth((spd-15)/40):0.03;c.sd=(c.sd??delta)+(delta-(c.sd??delta))*Math.min(1,h/tau);delta=c.sd}
  c.steer=delta;
  const L=s.L,a=L*(1-s.fw),b=L*s.fw,hc=0.46;
- const dfz=(TUNE.dfz+TUNE.dfz2*smooth((u-35)/40))*u*u;
+ const dfz=(TUNE.dfz+TUNE.dfz2*smooth((u-35)/40))*u*u*(s.dfk||1);
  let Fzf=m*g*b/L-m*c.ax*hc/L+dfz*(1-TUNE.dfR),Fzr=m*g*a/L+m*c.ax*hc/L+dfz*TUNE.dfR;
  Fzf=Math.max(Fzf,m*g*0.12);Fzr=Math.max(Fzr,m*g*0.12);
  // grip builds with speed: about +30% above 100 km/h, +50% above 150, double above 200, so the car sits like a train at speed but still slides at low speed
@@ -750,7 +751,8 @@ const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2
  r34:{h:{6:1,12:0.6,18:0.35,3:0.2,9:0.25,24:0.15},lp:1.1,turbo:1,grit:0.7},
  mustang:{h:{4:0.75,8:1,2:0.4,6:0.3,12:0.3,16:0.25,1:0.15},lp:0.75,turbo:0,grit:0.9},
  f458:{h:{8:1,16:0.75,24:0.45,4:0.15,32:0.3,12:0.2},lp:1.5,turbo:0,grit:0.5},
- sahin:{h:{4:1,8:0.6,2:0.25,12:0.35,16:0.2,6:0.15},lp:1.05,turbo:0,grit:1}};
+ sahin:{h:{4:1,8:0.6,2:0.25,12:0.35,16:0.2,6:0.15},lp:1.05,turbo:0,grit:1},
+ egea:{h:{4:1,2:0.45,8:0.5,1:0.2,6:0.25,12:0.2},lp:0.85,turbo:1,grit:0.9}};
 const AU={
  init(){if(this.ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let ac;try{ac=this.ac=new AC()}catch(e){return}
   const m=this.m=ac.createGain();m.gain.value=cfg.vol*0.55;
@@ -1143,7 +1145,7 @@ function dial(x,cx,cy,r,a0,a1,v,vmax,nMaj,nMin,lab,red,C){
 function ctxt(x,t,px,py,sz,col,al,wt){x.fillStyle=col;x.font=`${wt||700} ${sz}px sans-serif`;x.textAlign=al||'center';x.textBaseline='middle';x.fillText(t,px,py)}
 function drawCluster(style,s){const x=clusterCv.getContext('2d'),W=512,H=200;x.setTransform(2,0,0,2,0,0);
  // one clean, high-contrast digital layout for every car; each car keeps its own accent colour
- const AC={supra:'#ff6a13',r34:'#ffc23a',mustang:'#4fb4ff',f458:'#f2c200',sahin:'#ff8a1a'}[style]||'#19e3c8';
+ const AC={supra:'#ff6a13',r34:'#ffc23a',mustang:'#4fb4ff',f458:'#f2c200',sahin:'#ff8a1a',egea:'#e0262e'}[style]||'#19e3c8';
  const kmh=Math.round(s.kmh),gtx=s.gear===-1?'R':s.gear===0?'N':s.shT?'–':String(s.gear),fr=clamp(s.rpm/s.max,0,1);
  x.fillStyle='#000';x.fillRect(0,0,W,H);
  // rpm bar across the top
@@ -1380,6 +1382,13 @@ const PDEF=[
    for(const sx of[-1,1]){C.push(beam(gh[0][0],gh[0][1]+0.02,gh[1][0],gh[1][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));C.push(beam(gh[1][0],gh[1][1]+0.02,gh[2][0],gh[2][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));C.push(beam(gh[2][0],gh[2][1]+0.02,gh[3][0],gh[3][1]+0.02,sx*(Wg/2+0.02),0.02,0.02,'#d6dade'));
     M.push(bxS(0.03,0.16,0.2,sx*(W/2-0.2),0.22,g.Fr-0.45,'#111'))}
    C.push(seg3([-0.62,g.at(T(0.86))+0.02,-T(0.86)],[-0.72,g.at(T(0.86))+0.85,-(T(0.86)-0.2)],0.005,'#222'))}},
+ {player:1,style:'egea',plate:'50 ABH 0405',L:4.53,W:1.79,col:'#9aa0a6',cl:0.15,wr:0.32,fa:4.53/2-0.88,wb:2.64,top:[[0,0.66],[0.012,0.97],[0.06,1.03],[0.2,1.05],[0.26,1.04],[0.68,0.99],[0.86,0.93],[0.975,0.8],[1,0.6]],gh:[[0.26,1.04],[0.41,1.46],[0.6,1.47],[0.71,0.98]],wg:0.84,doors:4,rear:true,chromeTrim:true,
+  ly:0.74,hx:0.6,hw:0.4,hh:0.1,ty:0.88,tx:0.6,tw:0.42,th:0.13,ry:0.86,rpy:0.52,exh:[[-0.5]],eyeBack:0.85,fuel:1,pf:0.75,cf:0.12,pr:0.6,cr:0.08,tumb:0.15,crown:0.05,
+  rim:{n:5,dbl:true,c:'#c4c9cf',lip:'#8a9098',cal:'#3a3c40',cap:'#c4c9cf'},sw:{r:0.185,badge:'#c9ced4',grip:'#1e1e21',btn:'#bbbbbb'},
+  int:{dash:'#1e1f22',acc:'#7a7f86',seat:'#232427',seat2:'#3a3c41',door:'#27282b',trim:'#323438'},shirt:'#2b3a4a',
+  lamps:g=>{for(const s of[-1,1]){g.head(s*0.6,0.74,0.4,'proj1');g.tail(s*0.6,0.88,0.42,0.13,'bar')}g.C.push(bxS(0.62,0.03,0.03,0,0.88,g.rearF(0.88)+0.005,'#d6dade'))},
+  more:g=>{const{M,C,L,W,T}=g;M.push(bxS(W*0.56,0.1,0.05,0,0.66,L/2-0.02,'#0c0d0f',8));C.push(bxS(W*0.56,0.015,0.055,0,0.715,L/2-0.015,'#d6dade',8));C.push(bxS(0.12,0.06,0.02,0,0.66,L/2+0.01,'#b5121b'));
+   M.push(bxS(W-0.3,0.03,0.16,0,g.cl-0.015,L/2-0.21,'#0e0f11',8));for(const sx of[-1,1])M.push(bxS(0.012,0.06,L*0.55,sx*(W/2+0.004),0.5,T(0.5),'#0b0c0d'))}},
 ];
 const geoCache=new Map();
 function vehGeo(key,def){if(geoCache.has(key))return geoCache.get(key);let g;
