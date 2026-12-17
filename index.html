@@ -128,8 +128,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.45</div>
-<script>window.MAKAS_BUILD='202612172020'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.46</div>
+<script>window.MAKAS_BUILD='202612172023'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1051,11 +1051,11 @@ function readInput(dt){
  else if(I.mouse){I.steerN=live?clamp((mouseX-innerWidth/2)/(innerWidth*0.26)*cfg.sens,-1,1):0}
  else{const t=live?((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0):0;
   // A/D build up like a real wheel: a quick tap gives a small correction, holding keeps turning the wheel further
-  // (v3.45: 20% softer, the turn keeps growing the longer the key is held, full lock after about 0.55 s),
+  // (v3.46: even build-up to 60% of lock in about 0.4 s, the last 40% only comes with a long hold, full lock after about 1.2 s),
   // letting go brings it back to centre fast, the other key swings through centre quickly
   if(t===0){I.kbH=0;I.kb=approach(I.kb,0,dt*8)}
   else if(I.kb*t<0){I.kbH=0.12;I.kb=approach(I.kb,0,dt*16)}
-  else{I.kbH=(I.kbH||0)+dt;I.kb=approach(I.kb,t,dt*(0.6+5*I.kbH))}}
+  else{I.kbH=(I.kbH||0)+dt;I.kb=approach(I.kb,t,dt*(Math.abs(I.kb)<0.6?1.6:0.5))}}
  if(state==='crash'){I.thr=0;I.brk=1;I.hb=false;I.boost=false}
 }
 
