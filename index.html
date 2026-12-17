@@ -128,8 +128,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.33</div>
-<script>window.MAKAS_BUILD='202612171901'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.34</div>
+<script>window.MAKAS_BUILD='202612171903'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1443,7 +1443,7 @@ function playerModel(o){let sideMir=null;
  const swF=Math.min(eyeF+(o.swFwd??0.52),dF-0.49),clF=Math.max(dF-0.335,swF+0.13),clY=dy-(o.clDrop??0.09);
  const clYs=mkShape(o,L,W,belt,roof)(eyeX,clY,clF)[1];// where the cluster really ends up once the body is sculpted
  const swY=eyeY-clamp(0.145+((eyeY-clYs-0.07)/(clF-eyeF)-0.012)*(swF+0.058-eyeF),0.26,0.46);
- const hoodY=clY+0.112;I.push(extr([[dF-0.12,dy-0.01],[dF-0.2,Math.max(dy,hoodY)],[clF+0.01,hoodY+0.004],[clF-0.03,hoodY-0.008],[clF-0.018,hoodY-0.022],[clF+0.04,hoodY-0.024],[clF+0.045,dy-0.05]],0.44,dash,0.02,eyeX,6));
+ const hoodY=clY+0.132;I.push(extr([[dF-0.12,dy-0.01],[dF-0.2,Math.max(dy,hoodY)],[clF+0.01,hoodY+0.004],[clF-0.03,hoodY-0.008],[clF-0.018,hoodY-0.022],[clF+0.04,hoodY-0.024],[clF+0.045,dy-0.05]],0.44,dash,0.02,eyeX,6));
  const cluster={x:eyeX,y:clY-0.016,F:clF,w:0.44,h:0.172,tilt:-0.18};
  // column + paddles
  {const cF=dF-0.27;I.push(seg3([eyeX,swY-0.03,-(swF+0.03)],[eyeX,eyeY+(swY-eyeY)*(cF-eyeF)/(swF-eyeF)-0.1,-cF],0.045,'#121315'))}
@@ -2117,7 +2117,7 @@ function scoring(dt){
 
 // ================= HUD =================
 function rr(x,y,w,h,r){hx.beginPath();hx.roundRect(x,y,w,h,r)}
-function txt(t,x,y,size,col,align,font){hx.font=`${font||700} ${size}px ${font==='px'?'Silkscreen':'"Silkscreen"'},monospace`;hx.fillStyle=col;hx.textAlign=align||'left';hx.fillText(t,x,y)}
+function txt(t,x,y,size,col,align,font){hx.font=font==='px'?`700 ${size}px Silkscreen,monospace`:`${font||700} ${Math.round(size*1.12)}px "Space Grotesk",system-ui,sans-serif`;hx.fillStyle=col;hx.textAlign=align||'left';hx.fillText(t,x,y)}
 function stx(t,x,y,size,col,align,w){hx.font=`${w||500} ${size}px "Space Grotesk",sans-serif`;hx.fillStyle=col;hx.textAlign=align||'left';hx.fillText(t,x,y)}
 function drawHUD(){
  const W=hud.width,H=hud.height,k=clamp(Math.min(W/1280,H/760),0.55,2.2);
