@@ -207,6 +207,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <label>Vites<div class="seg" id="sGbx"><button data-v="auto">Otomatik</button><button data-v="manual">Manuel</button></div></label>
    <label>Grafik<div class="seg" id="sPix"><button data-v="0">Yüksek</button><button data-v="1">Orta</button><button data-v="2">Retro piksel</button></div></label>
    <label>Ses <input type="range" id="vol" min="0" max="1" step="0.05"></label>
+   <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><button id="hardReset">Hard reset</button><span style="opacity:.7;font-size:.9em">Oyunu en son sürümle yeniden yükler (Ctrl+F5 gibi). Ayarların ve rekorların silinmez.</span></div>
   </div>
   <div class="foot"><span></span><button class="pri" id="setClose">Tamam</button></div>
  </div>
@@ -2052,6 +2053,12 @@ const syncs=[];
 function syncAll(){for(const f of syncs)f();$('densHint').textContent=LV[cfg.dens].hint;$('sens').value=cfg.sens;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;for(const b of document.querySelectorAll('.carc'))b.classList.toggle('on',+b.dataset.i===cfg.car)}
 syncs.push(segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('gbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('steer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sSteer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));
 $('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;saveCfg()});
+// hard reset: drop the offline copy (service worker + caches) and reload from the network; saved settings and records stay
+$('hardReset').addEventListener('click',async()=>{const b=$('hardReset');b.disabled=true;b.textContent='Yenileniyor…';
+ try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(e){}
+ try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+ try{saveCfg()}catch(e){}
+ const u=new URL(location.href);u.searchParams.set('r',Date.now().toString(36));location.replace(u.toString())});
 $('assist').addEventListener('change',e=>{cfg.assist=e.target.checked;saveCfg()});
 $('tinv').addEventListener('change',e=>{cfg.tinv=e.target.checked;saveCfg()});
 $('tcs').addEventListener('change',e=>{cfg.tcs=e.target.checked;saveCfg()});
