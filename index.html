@@ -128,8 +128,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.43</div>
-<script>window.MAKAS_BUILD='202612171942'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.44</div>
+<script>window.MAKAS_BUILD='202612171950'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1313,10 +1313,11 @@ function drawCluster(style,s){const x=clusterCv.getContext('2d'),W=512,H=200;x.s
   x.strokeStyle=fr>red?'#ff2d3c':gr;x.beginPath();x.arc(cx,cy,r,a0,ae);x.stroke();
   for(let i=0;i<=kmax;i++){const t=Math.min(1,i*1000/s.max),a=a0+(a1-a0)*t,hot=i*1000>=8000;x.strokeStyle=hot?'#ff4a4a':'#d8dee6';x.lineWidth=3;x.beginPath();x.moveTo(cx+Math.cos(a)*(r-21),cy+Math.sin(a)*(r-21));x.lineTo(cx+Math.cos(a)*(r-10),cy+Math.sin(a)*(r-10));x.stroke();
    ctxt(x,String(i),cx+Math.cos(a)*(r-31),cy+Math.sin(a)*(r-31),13,hot?'#ff6a6a':'#c8d0da')}
-  ctxt(x,String(kmh),cx,cy-62,50,'#ffffff');ctxt(x,'km/h',cx,cy-30,13,'#8fa0b4');
+  // digital speed sits low on the left, where nothing covers it at any speed
+  ctxt(x,String(kmh),96,100,44,'#ffffff');ctxt(x,'km/h',96,128,12,'#8fa0b4');
   x.strokeStyle=s.shift?'#ff2d3c':'#3c4654';x.lineWidth=3;x.strokeRect(396,104,64,66);ctxt(x,gtx,428,139,50,s.shift?'#ff2d3c':'#ffffff');
   x.fillStyle=s.boost?'#3dd2ff':'#14202a';x.fillRect(400,176,56,4);
-  const vt=s.rpm>4980&&s.thr>0.25;ctxt(x,'VTEC',96,124,22,vt?'#ff3b3b':'#2a2f36','center',900);ctxt(x,s.clock||'',96,152,17,'#e9f1ff');
+  const vt=s.rpm>4980&&s.thr>0.25;ctxt(x,'VTEC',96,158,22,vt?'#ff3b3b':'#2a2f36','center',900);
   arrow(26,190,-1,s.sL);arrow(486,190,1,s.sR);lamp('ABS',66,190,s.abs,'#ffb02e');lamp('TCS',108,190,s.tcs,'#ffb02e');lamp('VSA',150,190,s.esp,'#ffb02e');lamp('(P)',372,190,s.hb,'#ff3b3b');lamp('≡D',414,190,s.beam,'#3d8bff');
   clusterTex.needsUpdate=true;return}
  // two analog dials for every car, each in that car's own colours: speedometer on the left, rev counter on the right, speed and gear in the middle
