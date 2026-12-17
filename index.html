@@ -128,8 +128,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.36</div>
-<script>window.MAKAS_BUILD='202612171920'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.37</div>
+<script>window.MAKAS_BUILD='202612171921'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -2024,9 +2024,9 @@ function updCamera(dt){
   const ex=(state==='ride'?-e.x:e.x)+sh+lean,ey=e.y+sh*0.6-Math.abs(hfwd)*0.35;
   const ca=Math.cos(c.a),sa=Math.sin(c.a);
   // local (right = +x, forward = -z) to world
-  const toW=(x,z)=>[X+x*ca-z*sa,Z+x*sa+z*ca];[px,pz]=toW(ex,-e.F-hfwd);py=ey;const lzl=-e.F-30;[lx,lz]=toW(ex+Math.sin(look)*30,lzl);{// look down just enough that the gauges sit in the lower half of the screen in every car
-   const hf=clamp(Math.atan(1.09/Math.max(0.5,camera.aspect)),0.471,0.646),cl=g.cluster,clA=Math.atan2(e.y-cl.y,Math.max(0.2,cl.F-e.F)),pit=clamp(clA-Math.atan(0.5*Math.tan(hf)),0.14,0.25),hf2=Math.max(hf,Math.atan(Math.tan(clA-pit)/0.62));
-   ly=ey-30*Math.tan(pit)-hfwd*6;fov=Math.min(80,2*hf2*57.3)+spd*0.05+kick*0.6}}
+  const toW=(x,z)=>[X+x*ca-z*sa,Z+x*sa+z*ca];[px,pz]=toW(ex,-e.F-hfwd);py=ey;const lzl=-e.F-30;[lx,lz]=toW(ex+Math.sin(look)*30,lzl);{// v3.30 seating (fov 74), tilted just enough that the gauges stay in frame
+   const cl=g.cluster,clA=Math.atan2(e.y-cl.y,Math.max(0.2,cl.F-e.F)),pit=clamp(clA-0.4,0.14,0.25);
+   ly=ey-30*Math.tan(pit)-hfwd*6;fov=74+spd*0.05+kick*0.6}}
  else if(camMode===3){const cf=Math.sin(c.a+LK.cur),cz=-Math.cos(c.a+LK.cur);px=X+cf*0.4;py=1.2;pz=Z+cz*0.4;lx=X+cf*30;ly=1;lz=Z+cz*30;fov=70+spd*0.12+kick}
  else{const hh=34+spd*0.45;px=X;py=hh;pz=Z+hh*0.32;lx=X+c.vx*0.25;ly=0;lz=Z-c.vy*0.25-6;fov=50}
  if(state==='crash'&&crashT<0.6){const sh=(0.6-crashT)*0.6;px+=(Math.random()-0.5)*sh;py+=(Math.random()-0.5)*sh}
