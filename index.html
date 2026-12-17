@@ -299,7 +299,7 @@ function tyXY(Fm,sy,dem){
  const s=Math.hypot(k,sy),f=s<1e-6?19.6:tyre(s)/s;
  TY.fx=Math.sign(dem)*Fm*f*k;TY.fy=-Fm*f*sy;TY.sp=sp;
 }
-const TUNE={hsS:22,stT:0.07,dfz:0.55,dfz2:1.3,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.95,kbc:0.85,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15};
+const TUNE={hsS:22,stT:0.07,dfz:0.55,dfz2:1.3,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.95,kbc:0.85,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15,hsB:0.6};
 function stepCar(c,h){
  const s=c.spec,I=c.in,m=s.m,g=9.81;
  const sn=Math.sin(c.a),cs=Math.cos(c.a);
@@ -320,13 +320,15 @@ function stepCar(c,h){
  }
  // handbrake released: unless the driver holds the slide on throttle, the car gathers itself up again
  if(c.phb&&!I.hb){c.rec=1.3;if(thr<0.6)c.dl=Math.min(c.dl,0.18)}c.phb=I.hb;if(c.rec>0)c.rec-=h;
- const drifting=c.dl>0;
+ const drifting=c.dl>0;c.dk=approach(c.dk||0,drifting?1:0,h*(drifting?5:2.5));const dk=c.dk;
  // steering: lock shrinks with speed so a lane change at 200 km/h stays calm
  const maxL=33*D2R;let delta;
  // above about 80 km/h the lock shrinks further (speed-sensitive steering), so a tap at 200 km/h is a lane change, not a spin
- const hsF=drifting||spd<22?1:1/(1+Math.pow((spd-22)/TUNE.hsS,1.5)),hsK=drifting||spd<30?1:1/(1+Math.pow((spd-30)/40,1.5));
- if(I.mouse){delta=clamp(I.steerN,-1,1)*maxL*(drifting?1:(0.32+0.68/(1+Math.pow(spd/26,1.5)))*hsF)}
- else{const kbMax=maxL*(drifting?0.3+0.7/(1+spd/17):(0.075+0.925/(1+Math.pow(spd/12.5,1.4)))*hsK);let ctr=0;if(I.assist&&u>4){ctr=clamp(beta,-maxL,maxL)*TUNE.kbc*smooth((ab-0.05)/0.12)}delta=clamp(ctr+I.kb*kbMax,-maxL,maxL)}
+ const hsF=spd<22?1:1/(1+Math.pow((spd-22)/TUNE.hsS,1.5)),hsK=spd<30?1:1/(1+Math.pow((spd-30)/40,1.5));
+ // a full input at speed asks for more lock than a small one, so a hard swerve still turns at 250 km/h
+ const big=1+TUNE.hsB*smooth((spd-42)/22);
+ if(I.mouse){const n=clamp(I.steerN,-1,1),fN=(0.32+0.68/(1+Math.pow(spd/26,1.5)))*hsF*(1+(big-1)*n*n);delta=n*maxL*lerp(fN,1,dk)}
+ else{const kbMax=maxL*lerp((0.075+0.925/(1+Math.pow(spd/12.5,1.4)))*hsK*(1+(big-1)*I.kb*I.kb),0.3+0.7/(1+spd/17),dk);let ctr=0;if(I.assist&&u>4){ctr=clamp(beta,-maxL,maxL)*TUNE.kbc*smooth((ab-0.05)/0.12)}delta=clamp(ctr+I.kb*kbMax,-maxL,maxL)}
  // the wheels turn at a finite rate: smooth at speed, quick when catching a slide or drifting
  {const cs=drifting||delta*beta>0&&ab>0.06,tau=cs?0.025:I.mouse?0.03+TUNE.stT*smooth((spd-15)/40):0.03;c.sd=(c.sd??delta)+(delta-(c.sd??delta))*Math.min(1,h/tau);delta=c.sd}
  c.steer=delta;
@@ -882,7 +884,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
 {
  const tc=$('tc'),zone=$('tSteer');
  const kd=(code,down)=>dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true}));
- const R=()=>clamp(innerWidth*0.17,80,190);
+ const R=()=>clamp(innerWidth*0.2,100,230);
  zone.addEventListener('pointerdown',e=>{if(T.id!==null)return;T.id=e.pointerId;T.x0=e.clientX;T.cx=e.clientX;T.cy=e.clientY;T.sx=0;try{zone.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
  zone.addEventListener('pointermove',e=>{if(e.pointerId!==T.id)return;const r=R();let d=e.clientX-T.x0;if(d>r){T.x0=e.clientX-r;d=r}else if(d<-r){T.x0=e.clientX+r;d=-r}T.sx=d/r;T.cx=e.clientX;T.cy=e.clientY;e.preventDefault()});
  const zEnd=e=>{if(e.pointerId!==T.id)return;T.id=null;T.sx=0};
@@ -904,7 +906,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
  addEventListener('deviceorientation',e=>{if(e.beta==null)return;T.tiltOK=true;const ang=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0);const b=e.beta*D2R,g=(e.gamma||0)*D2R;
   // gravity along the screen's right axis: tipping the phone like a wheel
   let v=ang===90?Math.sin(b):(ang===270||ang===-90)?-Math.sin(b):Math.cos(b)*Math.sin(g);
-  const deg=Math.asin(clamp(v,-1,1))/D2R;T.tilt=Math.abs(deg)<1.5?0:clamp((deg-Math.sign(deg)*1.5)/28,-1,1)});
+  const deg=Math.asin(clamp(v,-1,1))/D2R;T.tilt=Math.abs(deg)<1.2?0:clamp((deg-Math.sign(deg)*1.2)/24,-1,1)});
 }
 function reqTilt(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r!=='granted')notify('Eğim izni verilmedi, parmakla direksiyona geçtim','#ffb36b'),cfg.steer='touch',saveCfg(),syncAll()}).catch(()=>{})}catch(e){}}
 function goFull(){if(!isTouch)return;try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(e){}}
@@ -919,8 +921,10 @@ function readInput(dt){
  I.thr=approach(I.thr,thrK,dt*(thrK?5:8));I.brk=approach(I.brk,brkK,dt*8);
  I.boost=live&&!!(k.ShiftLeft||k.ShiftRight);I.hb=live&&!!k.Space;I.clutch=live&&!!(k.KeyC||(isTouch&&k.Space));
  I.mouse=cfg.steer!=='kb';I.assist=cfg.assist;I.tcs=cfg.tcs;I.esp=cfg.esp;I.manual=cfg.gbx==='manual';
- if(cfg.steer==='touch'){const v=clamp(T.sx*cfg.sens,-1,1);I.steerN=live?Math.sign(v)*Math.pow(Math.abs(v),1.3):0}
- else if(cfg.steer==='tilt'){I.steerN=live?clamp(T.tilt*(cfg.tinv?-1:1)*cfg.sens,-1,1):0}
+ if(cfg.steer==='touch'||cfg.steer==='tilt'){
+  // near-linear: a small move turns a little, a full move turns fully; a short filter takes the jitter out
+  const raw=cfg.steer==='touch'?T.sx:T.tilt*(cfg.tinv?-1:1),v=clamp(raw*cfg.sens,-1,1),tg=live?v*(0.78+0.22*Math.abs(v)):0;
+  const tau=cfg.steer==='tilt'?0.09:0.045;I.steerN+=(tg-I.steerN)*Math.min(1,dt/tau);if(Math.abs(I.steerN)<0.002&&tg===0)I.steerN=0}
  else if(I.mouse){I.steerN=live?clamp((mouseX-innerWidth/2)/(innerWidth*0.36)*cfg.sens,-1,1):0}
  else{const t=live?((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0):0;const rate=t===0?6:(I.kb*t<0?9:4.5);I.kb=approach(I.kb,t,dt*rate)}
  if(state==='crash'){I.thr=0;I.brk=1;I.hb=false;I.boost=false}
