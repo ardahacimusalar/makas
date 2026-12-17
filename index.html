@@ -103,6 +103,7 @@ body.touch.ingame:not(.ui) #tc{display:block}
 #tc .top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
 #tc .top .tb{position:static;width:52px;height:42px;border-radius:12px;font-size:12px}
 #tc .top .tb.sig{font-size:17px}
+#lbList table{width:100%;border-collapse:collapse;font-size:15px}#lbList th,#lbList td{padding:7px 8px;text-align:left;border-bottom:1px solid rgba(143,162,196,.18);white-space:nowrap}#lbList th{color:#8fa2c4;font-weight:600;font-size:13px}#lbList td.n{text-align:right;font-variant-numeric:tabular-nums}#lbList tr.me td{color:#19e3c8;font-weight:700}
 #tc .rstk{position:absolute;top:10px;left:calc(10px + env(safe-area-inset-left)*0.4);display:flex;flex-direction:row;gap:6px;pointer-events:none}
 #tc .rstk .tb{position:static;width:var(--w,96px);height:40px;border-radius:11px;font-size:12px}
 #tc.tilt .brk{right:auto;left:var(--l);bottom:var(--b);width:var(--g);height:calc(var(--g)*1.55)}
@@ -127,8 +128,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.28</div>
-<script>window.MAKAS_BUILD='202612171341'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.29</div>
+<script>window.MAKAS_BUILD='202612171503'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -142,12 +143,13 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
   <h1>MAKAS</h1>
   <p class="tag">Sonsuz otoyolda trafiğin arasından makas at, drift at, kombo topla. Sert çarparsan patlarsın, pitten tekrar çıkarsın.</p>
   <label class="set" style="max-width:360px"><span>Takma ad</span><input type="text" id="nick" maxlength="16" autocomplete="off"></label>
+  <p class="mut" id="nickSt" style="font-size:13px;margin:4px 0 0;min-height:16px"></p>
   <div class="homeBtns">
    <button class="big pri" id="goSolo">Tek kişilik<small>Kendi yolun, kendi trafiğin. Duraklatma var.</small></button>
    <button class="big" id="goOnline">Online<small>Oda kur ya da arkadaşının koduyla katıl. En fazla 4 kişi.</small></button>
   </div>
-  <div class="row"><button id="openSet">Ayarlar</button><button id="install">Uygulama olarak kur</button><span class="mut" id="bestTxt"></span></div>
-  <div class="tOnly"><h3>Dokunmatik</h3><p class="mut" style="font-size:14px">Sol yarıda parmağını sağa sola kaydırarak direksiyon çevirirsin (ya da ayarlardan telefonu eğerek). Sağda gaz, fren, el freni ve +100 HP. Üstte sinyal, kamera, puan tablosu ve menü; sağ üstte saatin altında selektör ve korna. Telefonu yan çevir.</p></div>
+  <div class="row"><button id="openLb">Liderlik tablosu</button><button id="openSet">Ayarlar</button><button id="install">Uygulama olarak kur</button><span class="mut" id="bestTxt"></span></div>
+  <div class="tOnly"><h3>Dokunmatik</h3><p class="mut" style="font-size:14px">Sol yarıda parmağını sağa sola kaydırarak direksiyon çevirirsin (ya da ayarlardan telefonu eğerek). Sağda gaz, fren, el freni ve +100 HP. Üstte sinyal, kamera, puan tablosu ve menü; sol üstte haritanın altında selektör ve korna. Telefonu yan çevir.</p></div>
   <h3 class="dOnly">Tuşlar</h3>
   <div class="keys dOnly">
    <div><kbd>W</kbd><kbd>S</kbd>Gaz / fren, durunca geri</div>
@@ -203,6 +205,14 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
  </div>
 </div>
 
+<div id="lb" class="ov hide">
+ <div class="card" style="max-width:680px">
+  <h2 style="margin-top:0">Liderlik tablosu</h2>
+  <p class="mut" id="lbMsg" style="font-size:14px"></p>
+  <div id="lbList" style="overflow-x:auto"></div>
+  <div class="row" style="margin-top:14px"><button id="lbBack">Geri</button><button id="lbRe">Yenile</button></div>
+ </div>
+</div>
 <div id="settings" class="ov hide">
  <div class="card sm">
   <h2>Ayarlar</h2>
@@ -663,7 +673,7 @@ function startRun(){
  Object.assign(SC,{total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0});
  spawnAtPit(0);
  if(!online.on||online.isHost){npcs=[];clockT=0}
- opp=[];sig=0;hazard=false;state='run';paused=false;
+ opp=[];sig=0;hazard=false;state='run';paused=false;lbRunStart();
  if(!online.on||online.isHost)manageTraffic(true);
  notify('Pitten çık, trafiğe karış. Bol makas!','#19e3c8');
  if(cfg.gbx==='manual')notify('Manuel vites: sağ tık yukarı, sol tık aşağı');
@@ -687,6 +697,44 @@ function rideSync(dt){const r=online.on?online.rp.get(ride.peer):null;if(!r||!r.
 function bank(){if(SC.pend>0){SC.total+=SC.pend;pop('KASAYA','#19e3c8');if(SC.total>best){best=SC.total;store.set('best',best)}}SC.pend=0;SC.combo=0;SC.comboT=0}
 function addPts(p,label,col,big,sub,keep){if(!keep)SC.combo++;SC.comboT=4.2;SC.bestCombo=Math.max(SC.bestCombo,SC.combo);const mult=Math.min(4,1+(SC.combo-1)*0.25);const v=Math.round(p*mult);SC.pend+=v;pop(label,col)}
 const fmt=n=>Math.round(n).toLocaleString('tr-TR');
+// ================= leaderboard =================
+// Scores live in a Firebase Realtime Database, reached over plain REST (no sign-in, no key). Each name is one row;
+// the first device that uses a name owns it, so another player has to pick a different one. Empty LB_URL = not connected yet
+const LB_URL='';
+const LB={dev:store.get('dev',null),st:store.get('lbst',{games:0,time:0}),runT:0,cnt:false,ok:null,chk:0,rows:null};
+if(!LB.dev){LB.dev=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>(b%36).toString(36)).join('');store.set('dev',LB.dev)}
+const lbName=()=>(cfg.name||'').trim().replace(/\s+/g,' ').slice(0,16);
+const lbKey=n=>n.toLocaleLowerCase('tr').replace(/[.#$\[\]\/\u0000-\u001f\u007f]/g,'_');
+const lbDefault=n=>!n||n.length<2||lbKey(n)==='oyuncu';
+const lbUrl=p=>LB_URL.replace(/\/+$/,'')+p+'.json';
+function lbStatus(){const el=$('nickSt');if(!el)return;const n=lbName();
+ el.style.color=LB.ok===false?'#ff6b7a':'';
+ el.textContent=!LB_URL?'':lbDefault(n)?'Liderlik tablosunda görünmek için kendine bir isim yaz.':LB.ok===false?'Bu isim başka bir oyuncunun. Lütfen başka bir isim seç.':LB.ok===true?'Bu isim senin, skorların bu isimle kaydedilir.':''}
+async function lbCheck(){const n=lbName(),id=++LB.chk;if(!LB_URL||lbDefault(n)){LB.ok=null;lbStatus();return null}
+ try{const r=await fetch(lbUrl('/board/'+encodeURIComponent(lbKey(n))),{cache:'no-store'});if(!r.ok)throw 0;const v=await r.json();if(id!==LB.chk)return LB.ok;LB.ok=!v||v.d===LB.dev}catch(e){if(id===LB.chk)LB.ok=null}
+ lbStatus();return LB.ok}
+async function lbPush(keep){const n=lbName();if(!LB_URL||lbDefault(n)||LB.ok===false)return;
+ const body={name:n,d:LB.dev,best:Math.max(0,Math.round(best)),games:LB.st.games,time:Math.round(LB.st.time),t:Date.now()};
+ try{const r=await fetch(lbUrl('/board/'+encodeURIComponent(lbKey(n))),{method:'PUT',body:JSON.stringify(body),keepalive:!!keep});
+  if(r.status===401||r.status===403){LB.ok=false;lbStatus();notify('Bu isim başka bir oyuncunun, menüden isim değiştir','#ff6b7a')}else if(r.ok){LB.ok=true;lbStatus()}}catch(e){}}
+// a game counts once it lasts 5 seconds; play time adds up until you go back to the menu or close the page
+function lbTick(end){if(!LB.runT)return;const now=performance.now(),dt=LB.pz?0:(now-LB.runT)/1000;LB.runT=end?0:now;
+ if(dt>0&&dt<6*3600){LB.st.time+=dt;LB.rd=(LB.rd||0)+dt}if(!LB.cnt&&LB.rd>=5){LB.cnt=true;LB.st.games++}store.set('lbst',LB.st)}
+function lbRunStart(){LB.runT=performance.now();LB.cnt=false;LB.rd=0;LB.pz=0}
+function lbRunEnd(){if(!LB.runT)return;lbTick(true);LB.pz=0;lbPush()}
+addEventListener('pagehide',()=>{if(LB.runT){lbTick(false);lbPush(true)}});
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden&&LB.runT){lbTick(false);lbPush(true)}else if(!document.hidden&&LB.runT)LB.runT=performance.now()});
+const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' sa '+m+' dk':m?m+' dk':s+' sn'};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function lbOpen(){show('lb');const msg=$('lbMsg'),list=$('lbList');
+ const mine=`Senin cihazında: rekor ${fmt(best)}, ${LB.st.games} oyun, ${fmtT(LB.st.time)}.`;
+ if(!LB_URL){msg.textContent='Ortak liderlik tablosu henüz bağlanmadı. '+mine;list.innerHTML='';return}
+ msg.textContent='Yükleniyor…';
+ try{const r=await fetch(lbUrl('/board'),{cache:'no-store'});if(!r.ok)throw 0;const v=await r.json()||{};
+  const rows=Object.values(v).filter(x=>x&&typeof x.name==='string'&&isFinite(x.best)).sort((a,b)=>b.best-a.best||b.time-a.time).slice(0,100);
+  msg.textContent=rows.length?(lbDefault(lbName())?'Kendi skorunun görünmesi için menüde bir isim yaz. ':'')+mine:'Henüz kimse yok. İlk skoru sen koy! '+mine;
+  list.innerHTML=rows.length?'<table><tr><th>#</th><th>İsim</th><th class="n">Rekor</th><th class="n">Oyun</th><th class="n">Süre</th></tr>'+rows.map((x,i)=>`<tr class="${x.d===LB.dev?'me':''}"><td>${i+1}</td><td>${esc(x.name)}</td><td class="n">${fmt(x.best)}</td><td class="n">${Math.round(x.games||0)}</td><td class="n">${fmtT(x.time||0)}</td></tr>`).join('')+'</table>':''}
+ catch(e){msg.textContent='Liderlik tablosuna şu an ulaşılamadı. İnternet bağlantını kontrol edip Yenile\'ye bas. '+mine;list.innerHTML=''}}
 function crashHit(sev,what){
  if(SC.hitCD>0)return;
  if(sev>11.5){
@@ -2173,7 +2221,7 @@ function render(dt){
 }
 
 // ================= UI =================
-const screens=['home','online','garage','settings','pause'];
+const screens=['home','online','garage','settings','pause','lb'];
 function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);uiOpen=true;$('board').classList.add('hide')}
 function hideAll(){for(const s of screens)$(s).classList.add('hide');uiOpen=false}
 function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===String(get()))};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
@@ -2193,7 +2241,11 @@ $('tcs').addEventListener('change',e=>{cfg.tcs=e.target.checked;saveCfg()});
 $('mb').addEventListener('change',e=>{cfg.mb=e.target.checked;saveCfg()});
 $('esp').addEventListener('change',e=>{cfg.esp=e.target.checked;saveCfg();notify(cfg.esp?'ESP açık':'ESP kapalı')});
 $('vol').addEventListener('input',e=>{cfg.vol=+e.target.value;saveCfg();AU.vol()});
-$('nick').value=cfg.name;$('nick').addEventListener('input',e=>{cfg.name=e.target.value.slice(0,16);saveCfg()});
+$('nick').value=cfg.name;{let nt=0;$('nick').addEventListener('input',e=>{cfg.name=e.target.value.slice(0,16);saveCfg();LB.ok=null;lbStatus();clearTimeout(nt);nt=setTimeout(lbCheck,600)})}
+lbCheck().then(ok=>{if(ok)lbPush()});
+$('openLb').addEventListener('click',lbOpen);$('lbBack').addEventListener('click',()=>show('home'));$('lbRe').addEventListener('click',lbOpen);
+// a name that belongs to someone else keeps you on the menu until you change it
+const nameTaken=()=>{if(LB.ok!==false)return false;show('home');lbStatus();const el=$('nick');el&&el.focus();return true};
 function carIcon(i){const p=playerGeo(i).prof;return cvs(220,90,(x,w,h)=>{const sc=w*0.88/p.L,ox=w/2,oy=h-6;const Q=(F,y)=>[ox-F*sc,oy-y*sc];
  const poly=(pts,fill)=>{x.beginPath();let first=true;for(const q of pts){if(q.arc){const[cx,cy,r]=q.arc;for(let k=0;k<=12;k++){const t=k/12*Math.PI;const[a,b]=Q(cx+r*Math.cos(t),cy+r*Math.sin(t));x.lineTo(a,b)}continue}const[a,b]=Q(q[0],q[1]);first?x.moveTo(a,b):x.lineTo(a,b);first=false}x.closePath();x.fillStyle=fill;x.fill()};
  const[g0,g1]=[Q(0,1.4),Q(0,0.1)];const gr=x.createLinearGradient(0,g0[1],0,g1[1]);gr.addColorStop(0,'#fff');gr.addColorStop(0.12,p.col);gr.addColorStop(1,p.col);
@@ -2222,8 +2274,8 @@ function renderOnlineUI(){
   if(!p.sameTab&&inGamePeer(p)&&!taken.has(p.peer)){const bt=document.createElement('button');bt.className='ride';bt.textContent='Yanına otur';bt.dataset.peer=p.peer;li.appendChild(bt)}ul.appendChild(li)}
 }
 let garageMode='solo';
-$('goSolo').addEventListener('click',()=>{mode='solo';if(online.on)leaveRoom();garageMode='solo';openGarage()});
-$('goOnline').addEventListener('click',()=>{mode='online';show('online');renderOnlineUI();AU.init()});
+$('goSolo').addEventListener('click',()=>{if(nameTaken())return;mode='solo';if(online.on)leaveRoom();garageMode='solo';openGarage()});
+$('goOnline').addEventListener('click',()=>{if(nameTaken())return;mode='online';show('online');renderOnlineUI();AU.init()});
 function newCode(){const ch='ABCDEFGHJKLMNPRSTUVYZ23456789';let c='';for(let i=0;i<4;i++)c+=ch[Math.random()*ch.length|0];return c}
 $('mkRoom').addEventListener('click',()=>joinRoom(newCode(),true));
 $('joinRoom').addEventListener('click',()=>joinRoom($('code').value,false));
@@ -2235,17 +2287,17 @@ for(const sf of['','2'])$('rideGo'+sf).addEventListener('click',()=>{const pr=$(
 $('plist').addEventListener('click',e=>{const b=e.target.closest('button.ride');if(b&&online.on){goFull();startRide(b.dataset.peer)}});
 function openGarage(){show('garage');$('garTitle').textContent=garageMode==='online'?'Araba seç · Online oda '+online.code:'Araba seç';$('densBox').style.opacity=garageMode==='online'&&!online.isHost?0.5:1;$('densHint').textContent=garageMode==='online'?'Online\'da trafik yoğunluğunu yolda ilk olan oyuncu belirler. '+LV[cfg.dens].hint:LV[cfg.dens].hint;syncAll()}
 $('garBack').addEventListener('click',()=>show(garageMode==='online'?'online':'home'));
-$('go').addEventListener('click',()=>{if(!cfg.name)cfg.name='Oyuncu';saveCfg();goFull();if(cfg.steer==='tilt')reqTilt();startRun()});
+$('go').addEventListener('click',()=>{if(nameTaken())return;if(!cfg.name)cfg.name='Oyuncu';saveCfg();goFull();if(cfg.steer==='tilt')reqTilt();startRun()});
 $('openSet').addEventListener('click',()=>{setReturn='home';show('settings')});
 $('pSet').addEventListener('click',()=>{setReturn='pause';show('settings')});
 let setReturn='home';
 function closeSettings(){show(setReturn);syncAll()}
 $('setClose').addEventListener('click',closeSettings);
-function openPause(){paused=!online.on;$('pauseTitle').textContent=online.on?'Menü (online oyun devam ediyor)':'Duraklatıldı';show('pause');for(const k in keys)keys[k]=false}
-function resumeGame(){paused=false;hideAll()}
+function openPause(){paused=!online.on;if(paused&&LB.runT){lbTick(false);LB.pz=1}$('pauseTitle').textContent=online.on?'Menü (online oyun devam ediyor)':'Duraklatıldı';show('pause');for(const k in keys)keys[k]=false}
+function resumeGame(){paused=false;if(LB.pz&&LB.runT){LB.runT=performance.now();LB.pz=0}hideAll()}
 $('resume').addEventListener('click',resumeGame);
 $('pPit').addEventListener('click',()=>{resumeGame();toPit('Pite döndün')});
-$('pMenu').addEventListener('click',()=>{if(SC.total>best){best=SC.total;store.set('best',best)}state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');$('bestTxt').textContent=best?'Rekorun: '+fmt(best):''});
+$('pMenu').addEventListener('click',()=>{if(SC.total>best){best=SC.total;store.set('best',best)}lbRunEnd();state='menu';paused=false;if(online.on&&online.nr)online.nr.presence({st:'lobby',npc:null}).catch(()=>{});show('home');$('bestTxt').textContent=best?'Rekorun: '+fmt(best):''});
 // leaderboard
 function renderBoard(){
  const rows=[];rows.push({n:(cfg.name||'Oyuncu')+' (sen)',c:car.si,sc:SC.total+SC.pend,mk:SC.mk,bc:SC.bestCombo,me:true});
