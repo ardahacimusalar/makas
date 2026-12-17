@@ -84,7 +84,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
 body.touch{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.touch .ov{touch-action:pan-y}
 body.touch .dOnly,body:not(.touch) .tOnly{display:none!important}
-#tc{position:fixed;inset:0;z-index:3;pointer-events:none;display:none;--g:clamp(46px,18vh,96px);--r:calc(6px + env(safe-area-inset-right)*0.4);--l:calc(6px + env(safe-area-inset-left)*0.4);--b:calc(10px + env(safe-area-inset-bottom)*0.3)}
+#tc{position:fixed;inset:0;z-index:3;pointer-events:none;display:none;--g:clamp(50px,19.5vh,104px);--r:calc(6px + env(safe-area-inset-right)*0.4);--l:calc(6px + env(safe-area-inset-left)*0.4);--b:calc(10px + env(safe-area-inset-bottom)*0.3)}
 body.touch.ingame:not(.ui) #tc{display:block}
 #tc .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:16px;background:rgba(6,12,26,.5);border:1.5px solid rgba(143,162,196,.4);color:#e9f1ff;font:700 13px/1 'Space Grotesk',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;min-height:0;letter-spacing:.5px;-webkit-tap-highlight-color:transparent}
 #tc .tb b{font:700 15px/1 'Silkscreen',monospace}
@@ -98,13 +98,13 @@ body.touch.ingame:not(.ui) #tc{display:block}
 #tc .bst{right:var(--r);bottom:calc(var(--b) + 10px + var(--g)*1.55);width:var(--g);height:calc(var(--g)*.62)}
 #tc .gup,#tc .gdn{right:calc(var(--r) + 20px + var(--g)*2);width:calc(var(--g)*.62);height:calc(var(--g)*.62)}
 #tc .gup{bottom:calc(var(--b) + 10px + var(--g)*.62)}#tc .gdn{bottom:var(--b)}
-#tc .drv.gas,#tc .drv.brk,#tc .drv.hbk,#tc .drv.bst{font-size:11px}#tc .tb b{font-size:13px}
+#tc .drv.gas,#tc .drv.brk,#tc .drv.hbk,#tc .drv.bst{font-size:12px}#tc .tb b{font-size:14px}
 #tc:not(.man) .gup,#tc:not(.man) .gdn{display:none}
 #tc .top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
-#tc .top .tb{position:static;width:46px;height:38px;border-radius:11px;font-size:11px}
+#tc .top .tb{position:static;width:52px;height:42px;border-radius:12px;font-size:12px}
 #tc .top .tb.sig{font-size:17px}
 #tc .rstk{position:absolute;top:10px;left:calc(10px + env(safe-area-inset-left)*0.4);display:flex;flex-direction:row;gap:6px;pointer-events:none}
-#tc .rstk .tb{position:static;width:96px;height:36px;border-radius:11px;font-size:12px}
+#tc .rstk .tb{position:static;width:var(--w,96px);height:40px;border-radius:11px;font-size:12px}
 #tc.tilt .brk{right:auto;left:var(--l);bottom:var(--b);width:var(--g);height:calc(var(--g)*1.55)}
 #tc.tilt .hbk{right:auto;left:var(--l);bottom:calc(var(--b) + 10px + var(--g)*1.55);width:var(--g);height:calc(var(--g)*.62)}
 #tc.tilt .gup,#tc.tilt .gdn{right:calc(var(--r) + 10px + var(--g))}
@@ -127,8 +127,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.27</div>
-<script>window.MAKAS_BUILD='202612171322'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.28</div>
+<script>window.MAKAS_BUILD='202612171341'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -316,9 +316,11 @@ const STA=[[0,.85],[40,.88],[80,.98],[120,1.15],[160,1.4],[200,1.6],[250,1.8],[3
 const STG=[[30,60,100,150,200,250,300],[1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.05,1.13,1.25,1.40,1.56,1.74,1.95],[1.06,1.20,1.29,1.45,1.58,1.72,1.91],[1.07,1.21,1.35,1.46,1.43,1.34,1.30],[1.08,1.19,1.19,1.28,1.36,1.38,1.44],[1.3,1.6,1.48,1.70,1.86,2.02,2.26],[1.02,1.09,1.10,1.14,1.27,1.33,1.40]].map((r,i,A)=>i?A[0].map((k,j)=>[k,r[j]]):null).slice(1);
 const STC=[[0,1.0],[60,1.05],[100,1.3],[150,1.75],[200,2.1],[250,2.6],[320,3]];
 // keyboard and mouse on a computer get an arcade target: a clearly tighter turn at every speed
-const STAD=[[0,2.0],[40,2.0],[80,2.15],[120,2.35],[160,2.6],[200,2.85],[250,3.05],[320,3.2]],STCD=[[0,3],[100,3.3],[200,3.6],[320,4]];
+const STAD=[[0,2.0],[40,2.0],[80,2.15],[120,2.35],[160,2.6],[200,2.85],[250,3.05],[320,3.2]],STCD=[[0,3],[100,4.2],[150,5.5],[200,6.2],[250,6.6],[320,7]];
+// full lock turning circle on a computer or phone: 20 m up to 100 km/h, then it opens up gradually so high speed stays calm
+const RTD=[[0,20],[100,20],[150,35],[200,55],[250,80],[320,110]];
 function tabL(T,x){if(x<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(x<=T[i][0]){const p=T[i-1],q=T[i];return p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0])}return T[T.length-1][1]}
-const TUNE={hsS:22,stT:0.04,dfz:0.55,dfz2:1.3,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.95,kbc:0.85,stI:0.22,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15,hsB:0.6,axB:1.1,rzMin:0.5,cA:0.33,cMax:1.2,recMax:4.5,arK:10,arM:7,arL:8,arC:1.4};
+const TUNE={hsS:22,stT:0.04,dfz:0.55,dfz2:1.3,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.95,kbc:0.85,stI:0.22,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15,hsB:0.6,axB:1.1,rzMin:0.5,cA:0.33,cMax:1.2,recMax:4.5,arK:10,arM:7,arL:15,arC:4.5};
 function stepCar(c,h){
  const s=c.spec,I=c.in,m=s.m,g=9.81;
  const sn=Math.sin(c.a),cs=Math.cos(c.a);
@@ -355,7 +357,7 @@ function stepCar(c,h){
  // (about 0.85 g in town, 1.4 g at 160, 1.8 g at 250), half input for about half, so the car turns the same amount each time.
  // The wheel angle comes from a per-car table, and a small trim keeps the real turn rate on target
  const n=clamp(I.mouse?I.steerN:I.kb,-1,1),ns=I.lfs?n:n*(0.75+0.25*Math.abs(n)),kmh0=spd*3.6,uu=Math.max(Math.abs(u),1);
- const At=Math.min(tabL(I.arc?STAD:STA,kmh0)*(s.stA||1)*(I.sg||1),tabL(I.arc?STCD:STC,kmh0)),rKin=uu*Math.tan(maxL*0.92)/s.L,rT=ns*Math.min(At*g/uu,rKin);c.rT=rT;
+ const At=Math.min((I.arc?Math.max(tabL(STAD,kmh0),uu*uu/(tabL(RTD,kmh0)*g)):tabL(STA,kmh0))*(s.stA||1)*(I.sg||1),tabL(I.arc?STCD:STC,kmh0)),rKin=uu*Math.tan(maxL*0.92)/s.L,rT=ns*Math.min(At*g/uu,rKin);c.rT=rT;
  const Gk=tabL(STG[c.si]||STG[0],kmh0),ff=Math.atan(s.L*rT/uu)*Gk;
  if(I.lfs)c.yi=0;
  else if(!drifting&&u>6&&ab<0.12&&!I.hb){const kI=s.L*Gk/uu/TUNE.stI,lim=0.35*Math.abs(ff)+0.006;c.yi=clamp((c.yi||0)+kI*(rT-c.w)*h,-lim,lim)}
@@ -459,7 +461,7 @@ function stepCar(c,h){
  let Mhelp=0;
  const espOn=(I.esp&&!drifting)||(c.rec>0&&I.assist&&!I.hb&&thr<0.6);
  if(espOn&&u>8){
-  const rMax=mu*g*0.95/u,rd=clamp(drifting?u*delta/(L*(1+0.0011*u*u)):c.rT,-rMax,rMax),err=c.w-rd;
+  const rMax=Math.max(mu*g*0.95/u,I.arc&&!drifting&&!(c.rec>0)?Math.abs(c.rT)*1.08:0),rd=clamp(drifting?u*delta/(L*(1+0.0011*u*u)):c.rT,-rMax,rMax),err=c.w-rd;
   const over=err*Math.sign(c.w||rd)>0;
   const e=Math.max(0,Math.abs(err)-TUNE.espDb)*(over?1:0.3);
   if(e>0){Mhelp=-Math.sign(err)*Math.min(e*s.I*TUNE.espK,s.I*(c.rec>0&&!I.hb&&thr<0.6?TUNE.recMax:TUNE.espMax))*smooth((u-8)/8);if(over)c.espT=0.3}
@@ -473,7 +475,7 @@ function stepCar(c,h){
  // computer arcade help: when the car turns less than the steering asks, push the nose round and pull its sideways slide back
  // toward where it points, so the asked turn really happens. Off in a drift, with the handbrake, and on phones
  let arFy=0;
- if(I.arc&&u>5){const on=(1-dk)*(I.hb?0:1)*smooth((u-5)/5)*(1-smooth((ab-0.2)/0.15));
+ if(I.arc&&u>5){const on=(1-dk)*(I.hb||c.rec>0?0:1)*smooth((u-5)/5)*(1-smooth((ab-0.2)/0.15));
   const e=c.rT-c.w,on2=(1-dk)*(I.hb?0:1)*smooth((u-5)/5);
   // turning less than asked: help it round. Turning more than asked (a slide you did not start): calm it, so it never swaps ends
   if(e*c.rT>0&&on>0)Mhelp+=clamp(e*s.I*TUNE.arK,-s.I*TUNE.arM,s.I*TUNE.arM)*on*(1-0.8*clamp(I.brk||0,0,1));
@@ -982,7 +984,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
 }
 function reqTilt(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r!=='granted')notify('Eğim izni verilmedi, parmakla direksiyona geçtim','#ffb36b'),cfg.steer='touch',saveCfg(),syncAll()}).catch(()=>{})}catch(e){}}
 function goFull(){if(!isTouch)return;try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(e){}}
-function touchFrame(){if(!isTouch)return;const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);if(!ig)T.board=false;if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round(20*kc)+'px',lt='calc('+Math.round(20*kc)+'px + env(safe-area-inset-left) * 0.4)',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt){T.rsK=top+lt;rs.style.top=top;rs.style.left=lt}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
+function touchFrame(){if(!isTouch)return;const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);if(!ig)T.board=false;if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((128+170+8)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(64,Math.round((170*kc-6)/2))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
 // install as an app (only where the browser offers it)
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.add('show')});
 addEventListener('appinstalled',()=>{$('install').classList.remove('show');instEv=null});
