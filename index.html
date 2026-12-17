@@ -128,8 +128,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.37</div>
-<script>window.MAKAS_BUILD='202612171921'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.38</div>
+<script>window.MAKAS_BUILD='202612171923'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -2169,7 +2169,7 @@ function drawHUD(){
  // mouse steer bar
  if(cfg.steer!=='kb'){const bw=(tm?150:300)*k,bh=(tm?5:7)*k,bxp=W/2-bw/2,by=tm?sy-16*k:H-30*k;hx.fillStyle='rgba(6,12,26,.45)';rr(bxp,by,bw,bh,bh/2);hx.fill();hx.fillStyle='rgba(255,255,255,.35)';hx.fillRect(W/2-0.75*k,by-2*k,1.5*k,bh+4*k);const m=c.in.steerN;hx.fillStyle='rgba(25,227,200,.9)';hx.fillRect(W/2+m*bw/2-2.5*k,by-3*k,5*k,bh+6*k)}
  // pit hint
- const pd=c.x-rx(c.y);if(pd>RAIL+2&&spd<3&&state==='run')stx(tm?'Pittesin. GAZ ile çık, rampadan trafiğe karış.':'Pittesin. W ile çık, rampadan trafiğe karış.',W/2,tm?H*0.34:CM()===2?H*0.4:H-70*k,18*k,'#e9f1ff','center',600);
+ const pd=c.x-rx(c.y);if(pd>RAIL+2&&spd<3&&state==='run'){if(!tm&&CM()===2){hx.fillStyle='rgba(6,12,26,.78)';rr(W/2-230*k,H*0.4-26*k,460*k,38*k,19*k);hx.fill()}stx(tm?'Pittesin. GAZ ile çık, rampadan trafiğe karış.':'Pittesin. W ile çık, rampadan trafiğe karış.',W/2,tm?H*0.34:CM()===2?H*0.4:H-70*k,18*k,'#e9f1ff','center',600)}
  if(tm&&T.id!==null&&state==='run'){const q=hud.width/innerWidth,r=clamp(innerWidth*0.13,70,150)*q,x0=T.x0*q,yy=T.cy*q;hx.strokeStyle='rgba(233,241,255,.35)';hx.lineWidth=3*q;hx.beginPath();hx.moveTo(x0-r,yy);hx.lineTo(x0+r,yy);hx.stroke();hx.fillStyle='rgba(233,241,255,.5)';hx.fillRect(x0-1.5*q,yy-10*q,3*q,20*q);hx.fillStyle='rgba(25,227,200,.8)';hx.beginPath();hx.arc(x0+T.sx*r,yy,16*q,0,TAU);hx.fill()}
  drawMinimap(k);
  // crash overlay
