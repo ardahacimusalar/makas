@@ -154,6 +154,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <div><kbd>Space</kbd>El freni</div>
    <div><kbd>C</kbd>Debriyaj (bırakınca kick)</div>
    <div><kbd>Sağ tık</kbd><kbd>Sol tık</kbd>Manuel vites yukarı / aşağı</div>
+   <div><kbd>Sol tık</kbd><kbd>Sağ tık</kbd>Mouse direksiyonda (otomatik vites) gaz / fren</div>
    <div><kbd>Q</kbd><kbd>E</kbd>Sol / sağ sinyal</div>
    <div><kbd>Caps</kbd>Dörtlü</div>
    <div><kbd>H</kbd>Korna</div><div><kbd>F</kbd>Selektör (basılı tut)</div>
@@ -207,6 +208,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <label>Direksiyon<div class="seg" id="sSteer"><button data-v="kb" class="dOnly">Klavye</button><button data-v="mouse" class="dOnly">Mouse (LFS tarzı)</button><button data-v="touch" class="tOnly">Parmakla kaydır</button><button data-v="tilt" class="tOnly">Telefonu eğ</button></div></label>
    <label class="chk tOnly"><input type="checkbox" id="tinv">Eğim yönünü ters çevir (telefonu sağa eğince araba sola gidiyorsa)</label>
    <label><span class="dOnly">Mouse hassasiyeti</span><span class="tOnly">Direksiyon hassasiyeti</span> <input type="range" id="sens" min="0.3" max="2.2" step="0.05"></label>
+   <label class="dOnly">Klavye (A/D) hassasiyeti <input type="range" id="ksens" min="0.6" max="1.6" step="0.05"></label>
    <label class="chk"><input type="checkbox" id="assist">Sürüş yardımı: klavyede hafif karşı direksiyon, ESP açıksa drift modu (açı çok büyüyünce gazı biraz kısar)</label>
    <label class="chk"><input type="checkbox" id="tcs">Çekiş kontrolü (TCS): hızlanırken patinajı keser, el freniyle drifte girince kendiliğinden çekilir</label>
    <label class="chk"><input type="checkbox" id="esp">Denge kontrolü (ESP): sadece araba belirgin savrulunca hafifçe toparlar, tuttuğun drifte karışmaz. Kapatırsan her şey sende, yanlış gazda spin atarsın</label>
@@ -258,7 +260,7 @@ const angWrap=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
 function hash(n){n=(n|0)^0x9e3779b9;n=Math.imul(n^(n>>>16),0x85ebca6b);n=Math.imul(n^(n>>>13),0xc2b2ae35);n^=n>>>16;return(n>>>0)/4294967296}
 const h2=(a,b)=>hash(Math.imul(a|0,73856093)^Math.imul(b|0,19349663));
 const store={get(k,d){try{const v=localStorage.getItem('makas.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('makas.'+k,JSON.stringify(v))}catch(e){}}};
-const cfg=Object.assign({name:'',car:0,dens:1,steer:'kb',sens:1,assist:true,tcs:true,vol:0.7,gbx:'auto',pix:0,cam:0,mb:true,esp:true,v:2},store.get('cfg',{}));
+const cfg=Object.assign({name:'',car:0,dens:1,steer:'kb',sens:1,ksens:1,assist:true,tcs:true,vol:0.7,gbx:'auto',pix:0,cam:0,mb:true,esp:true,v:2},store.get('cfg',{}));
 const isTouch=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches);if(isTouch){document.body.classList.add('touch');if(!store.get('cfg',null))cfg.pix=1;if(cfg.steer!=='touch'&&cfg.steer!=='tilt')cfg.steer='touch'}else if(cfg.steer==='touch'||cfg.steer==='tilt')cfg.steer='kb';
 if(typeof cfg.mb!=='boolean')cfg.mb=true;if(typeof cfg.esp!=='boolean')cfg.esp=true;
 if((cfg.v|0)<2){cfg.v=2;cfg.pix=0;cfg.tcs=true;cfg.cam=0}
@@ -310,6 +312,7 @@ function tyXY(Fm,sy,dem){
 // steering targets: full-input sideways pull (g) by km/h, and wheel angle needed per unit of turn, per car (measured in the sim)
 const STA=[[0,.85],[40,.88],[80,.98],[120,1.15],[160,1.4],[200,1.6],[250,1.8],[320,1.95]];
 const STG=[[30,60,100,150,200,250,300],[1.06,1.21,1.32,1.49,1.61,1.73,1.89],[1.05,1.13,1.25,1.40,1.56,1.74,1.95],[1.06,1.20,1.29,1.45,1.58,1.72,1.91],[1.07,1.21,1.35,1.46,1.43,1.34,1.30],[1.08,1.19,1.19,1.28,1.36,1.38,1.44],[1.3,1.6,1.48,1.70,1.86,2.02,2.26],[1.02,1.09,1.10,1.14,1.27,1.33,1.40]].map((r,i,A)=>i?A[0].map((k,j)=>[k,r[j]]):null).slice(1);
+const STC=[[0,1.0],[60,1.05],[100,1.3],[150,1.75],[200,2.1],[250,2.6],[320,3]];
 function tabL(T,x){if(x<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(x<=T[i][0]){const p=T[i-1],q=T[i];return p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0])}return T[T.length-1][1]}
 const TUNE={hsS:22,stT:0.04,dfz:0.55,dfz2:1.3,dfR:0.6,dA:0.55,dCut:0.85,rg:1.06,rollF:0.65,rb:0.95,kbc:0.85,stI:0.22,tcs:0.99,ls:0.15,espDb:0.08,espK:3,espMax:2.5,yd:0.15,hsB:0.6,axB:1.1,rzMin:0.5,cA:0.33,cMax:1.2,recMax:4.5};
 function stepCar(c,h){
@@ -347,16 +350,17 @@ function stepCar(c,h){
  // grip steering: every input (keys, finger, tilt) asks for a turn rate. Full input asks for the same sideways pull at every speed band
  // (about 0.85 g in town, 1.4 g at 160, 1.8 g at 250), half input for about half, so the car turns the same amount each time.
  // The wheel angle comes from a per-car table, and a small trim keeps the real turn rate on target
- const n=clamp(I.mouse?I.steerN:I.kb,-1,1),ns=n*(0.75+0.25*Math.abs(n)),kmh0=spd*3.6,uu=Math.max(Math.abs(u),1);
- const At=tabL(STA,kmh0)*(s.stA||1),rKin=uu*Math.tan(maxL*0.92)/s.L,rT=ns*Math.min(At*g/uu,rKin);c.rT=rT;
+ const n=clamp(I.mouse?I.steerN:I.kb,-1,1),ns=I.lfs?n:n*(0.75+0.25*Math.abs(n)),kmh0=spd*3.6,uu=Math.max(Math.abs(u),1);
+ const At=Math.min(tabL(STA,kmh0)*(s.stA||1)*(I.sg||1),tabL(STC,kmh0)),rKin=uu*Math.tan(maxL*0.92)/s.L,rT=ns*Math.min(At*g/uu,rKin);c.rT=rT;
  const Gk=tabL(STG[c.si]||STG[0],kmh0),ff=Math.atan(s.L*rT/uu)*Gk;
- if(!drifting&&u>6&&ab<0.12&&!I.hb){const kI=s.L*Gk/uu/TUNE.stI,lim=0.35*Math.abs(ff)+0.006;c.yi=clamp((c.yi||0)+kI*(rT-c.w)*h,-lim,lim)}
+ if(I.lfs)c.yi=0;
+ else if(!drifting&&u>6&&ab<0.12&&!I.hb){const kI=s.L*Gk/uu/TUNE.stI,lim=0.35*Math.abs(ff)+0.006;c.yi=clamp((c.yi||0)+kI*(rT-c.w)*h,-lim,lim)}
  else c.yi=(c.yi||0)*Math.max(0,1-h*6);
  let dN=lerp(ns*maxL,ff+c.yi,smooth((u-3)/4));
  delta=clamp(lerp(dN,dDr,dk)+ctr,-maxL,maxL);
  if(I.dOv!=null)delta=I.dOv;
  // the wheels turn at a finite rate: smooth at speed, quick when catching a slide or drifting
- {const cs=drifting||delta*beta>0&&ab>0.06,tau=cs?0.025:I.mouse?0.03+TUNE.stT*smooth((spd-15)/40):0.03;c.sd=(c.sd??delta)+(delta-(c.sd??delta))*Math.min(1,h/tau);delta=c.sd}
+ {const cs=drifting||delta*beta>0&&ab>0.06,tau=cs?0.025:I.lfs?0.015:I.mouse?0.03+TUNE.stT*smooth((spd-15)/40):0.03;c.sd=(c.sd??delta)+(delta-(c.sd??delta))*Math.min(1,h/tau);delta=c.sd}
  c.steer=delta;c.swv=Math.abs(delta*5.5)>Math.abs(ns*1.7)?delta*5.5:ns*1.7;
  const L=s.L,a=L*(1-s.fw),b=L*s.fw,hc=s.hc||0.46;
  const dfz=(TUNE.dfz+TUNE.dfz2*smooth((u-35)/40))*u*u*(s.dfk||1);
@@ -915,7 +919,8 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;horn=false;flash=
 addEventListener('mousemove',e=>{if(performance.now()-lastTouch<1500)return;mouseX=e.clientX;mouseIn=true});
 const gl=$('gl');
 let lastTouch=-1e9;addEventListener('touchstart',()=>{lastTouch=performance.now()},{passive:true,capture:true});
-addEventListener('mousedown',e=>{if(performance.now()-lastTouch<1500)return;if(uiOpen||state!=='run')return;if(e.target!==gl&&e.target!==$('hud'))return;if(cfg.gbx==='manual'){if(e.button===2)shiftGear(1);else if(e.button===0)shiftGear(-1)}});
+addEventListener('mousedown',e=>{if(performance.now()-lastTouch<1500)return;if(uiOpen||state!=='run')return;if(e.target!==gl&&e.target!==$('hud'))return;if(cfg.gbx==='manual'){if(e.button===2)shiftGear(1);else if(e.button===0)shiftGear(-1)}else if(cfg.steer==='mouse'){if(e.button===0)keys.MGas=true;else if(e.button===2)keys.MBrk=true}});
+addEventListener('mouseup',e=>{if(e.button===0)keys.MGas=false;else if(e.button===2)keys.MBrk=false});addEventListener('blur',()=>{keys.MGas=keys.MBrk=false});
 addEventListener('contextmenu',e=>{if(!uiOpen)e.preventDefault()});
 function shiftGear(d){const c=car;if(d>0){if(c.gear===-1)c.gear=1;else if(c.gear<6){c.gear++;c.shT=0.1}else return}else{if(c.gear>1){c.gear--;c.shT=0.08}else return}AU.shift()}
 
@@ -971,17 +976,17 @@ addEventListener('appinstalled',()=>{$('install').classList.remove('show');instE
 $('install').addEventListener('click',()=>{if(!instEv)return;instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('install').classList.remove('show')})});
 function readInput(dt){
  const c=car,I=c.in,k=keys,live=state==='run'&&!uiOpen;
- const thrK=live&&(k.KeyW||k.ArrowUp||(isTouch&&k.ShiftLeft))?1:0,brkK=live&&(k.KeyS||k.ArrowDown)?1:0;
+ const thrK=live&&(k.KeyW||k.ArrowUp||k.MGas||(isTouch&&k.ShiftLeft))?1:0,brkK=live&&(k.KeyS||k.ArrowDown||k.MBrk)?1:0;
  I.thr=approach(I.thr,thrK,dt*(thrK?5:8));I.brk=approach(I.brk,brkK,dt*8);
  I.boost=live&&!!(k.ShiftLeft||k.ShiftRight);I.hb=live&&!!k.Space;I.clutch=live&&!!(k.KeyC||(isTouch&&k.Space));
- I.mouse=cfg.steer!=='kb';I.assist=cfg.assist;I.tcs=cfg.tcs;I.esp=cfg.esp;I.manual=cfg.gbx==='manual';
+ I.mouse=cfg.steer!=='kb';I.lfs=cfg.steer==='mouse';I.sg=cfg.steer==='kb'?1.2*(cfg.ksens??1):cfg.steer==='mouse'?1.25:1;I.assist=cfg.assist;I.tcs=cfg.tcs;I.esp=cfg.esp;I.manual=cfg.gbx==='manual';
  if(cfg.steer==='touch'||cfg.steer==='tilt'){
   // tilt is straight-line (as before); the finger gets a light curve. The filter only takes sensor jitter out:
   // a small wobble is smoothed, a real move goes straight through, so there is no lag to fight
   const tl=cfg.steer==='tilt',raw=tl?T.tilt*(cfg.tinv?-1:1):T.sx,v=clamp(raw*cfg.sens,-1,1),tg=live?v:0;
   const df=Math.abs(tg-I.steerN),tau=(tl?0.05:0.03)/(1+df*40);I.steerN+=(tg-I.steerN)*Math.min(1,dt/tau);if(Math.abs(I.steerN)<0.002&&tg===0)I.steerN=0}
  else if(I.mouse){I.steerN=live?clamp((mouseX-innerWidth/2)/(innerWidth*0.36)*cfg.sens,-1,1):0}
- else{const t=live?((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0):0;const rate=t===0?7:(I.kb*t<0?10:6);I.kb=approach(I.kb,t,dt*rate)}
+ else{const t=live?((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0):0;const rate=t===0?8:(I.kb*t<0?12:8);I.kb=approach(I.kb,t,dt*rate)}
  if(state==='crash'){I.thr=0;I.brk=1;I.hb=false;I.boost=false}
 }
 
@@ -2152,9 +2157,9 @@ function show(id){for(const s of screens)$(s).classList.toggle('hide',s!==id);ui
 function hideAll(){for(const s of screens)$(s).classList.add('hide');uiOpen=false}
 function segWire(id,get,set){const el=$(id);const sync=()=>{for(const b of el.querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===String(get()))};el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);saveCfg();syncAll()});return sync}
 const syncs=[];
-function syncAll(){for(const f of syncs)f();$('densHint').textContent=LV[cfg.dens].hint;$('sens').value=cfg.sens;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;for(const b of document.querySelectorAll('.carc'))b.classList.toggle('on',+b.dataset.i===cfg.car)}
+function syncAll(){for(const f of syncs)f();$('densHint').textContent=LV[cfg.dens].hint;$('sens').value=cfg.sens;$('ksens').value=cfg.ksens??1;$('assist').checked=cfg.assist;$('tinv').checked=!!cfg.tinv;$('tcs').checked=cfg.tcs;$('mb').checked=cfg.mb;$('esp').checked=cfg.esp;$('vol').value=cfg.vol;for(const b of document.querySelectorAll('.carc'))b.classList.toggle('on',+b.dataset.i===cfg.car)}
 syncs.push(segWire('dens',()=>cfg.dens,v=>{cfg.dens=+v}),segWire('gbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('steer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sSteer',()=>cfg.steer,v=>{cfg.steer=v;if(v==='tilt')reqTilt()}),segWire('sGbx',()=>cfg.gbx,v=>{cfg.gbx=v}),segWire('sPix',()=>cfg.pix,v=>{cfg.pix=+v;resize()}));
-$('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;saveCfg()});
+$('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;saveCfg()});$('ksens').addEventListener('input',e=>{cfg.ksens=+e.target.value;saveCfg()});
 // hard reset: drop the offline copy (service worker + caches) and reload from the network; saved settings and records stay
 $('hardReset').addEventListener('click',async()=>{const b=$('hardReset');b.disabled=true;b.textContent='Yenileniyor…';
  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(e){}
