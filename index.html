@@ -128,8 +128,8 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.38</div>
-<script>window.MAKAS_BUILD='202612171923'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.39</div>
+<script>window.MAKAS_BUILD='202612171924'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
@@ -1784,7 +1784,7 @@ function drawFlame(pm,g,k){if(k<=0||!pm)return;const ex=g.exh||[[-0.45]],y=(g.cl
   const L=0.28+0.25*k*Math.random();const C=[[0.55,0.65,1],[1,0.75,0.35],[1,0.45,0.08],[0.8,0.2,0.04]];
   for(let i=0;i<4;i++){if(flameN>=FCAP)return;const d=0.04+L*i/3,o=flameN*3,j=(Math.random()-0.5)*0.03*i,q=k*(1-i*0.18);
    flameP[o]=_fa.x+_fb.x*d+j;flameP[o+1]=_fa.y+_fb.y*d+Math.abs(j);flameP[o+2]=_fa.z+_fb.z*d+j;flameC[o]=C[i][0]*q;flameC[o+1]=C[i][1]*q;flameC[o+2]=C[i][2]*q;flameN++}}}
-function glow(x,y,z,r,g,b){if(glowSm){if(glowNS>=GCS)return;const o=glowNS*3;glowPS[o]=x;glowPS[o+1]=y;glowPS[o+2]=z;glowCS[o]=r;glowCS[o+1]=g;glowCS[o+2]=b;glowNS++;return}if(glowN>=GCAP)return;const o=glowN*3;glowP[o]=x;glowP[o+1]=y;glowP[o+2]=z;glowC[o]=r;glowC[o+1]=g;glowC[o+2]=b;glowN++}
+function glow(x,y,z,r,g,b){if(glowSm===2)return;if(glowSm){if(glowNS>=GCS)return;const o=glowNS*3;glowPS[o]=x;glowPS[o+1]=y;glowPS[o+2]=z;glowCS[o]=r;glowCS[o+1]=g;glowCS[o+2]=b;glowNS++;return}if(glowN>=GCAP)return;const o=glowN*3;glowP[o]=x;glowP[o+1]=y;glowP[o+2]=z;glowC[o]=r;glowC[o+1]=g;glowC[o+2]=b;glowN++}
 
 // ground
 const grassMat=new THREE.MeshLambertMaterial({map:grassTex});grassTex.repeat.set(1200/16,1200/16);
@@ -1947,7 +1947,7 @@ function placeVeh(id,key,g,x,y,ang,o){
  else if(ud.inner){ud.inner.visible=!!o.cockpit;if(o.cockpit)ud.sw.rotation.set(-0.38,0,(o.steer||0)*5.5)}
  const fx=Math.sin(ang),fz=-Math.cos(ang),L=g.len,Wd=g.wid;
  qAdd(shadowQ,X+0.25,Z+0.25,fx,fz,L+0.9,Wd+0.9,0.02);
- glowSm=!!o.fp;
+ glowSm=o.hood?2:!!o.fp;
  if(NIGHT>0.05){qAdd(beamQ,X+fx*L/2,Z+fz*L/2,fx,fz,o.me?46:30,o.me?13:10,0.05,0);
   const rxx=-fz,rzz=fx,hy=0.75;for(const s of[-1,1])glow(X+fx*(L/2+0.1)+rxx*s*(Wd/2-0.32),hy,Z+fz*(L/2+0.1)+rzz*s*(Wd/2-0.32),0.9*NIGHT,0.85*NIGHT,0.7*NIGHT)}
  if(o.fl){qAdd(flashQ,X+fx*L/2,Z+fz*L/2,fx,fz,o.me?80:60,o.me?17:15,0.06,0);const rx2=-fz,rz2=fx;for(const s of[-1,1])for(let i=0;i<(o.fp?1:3);i++)glow(X+fx*(L/2+0.12)+rx2*s*(Wd/2-0.32),0.75,Z+fz*(L/2+0.12)+rz2*s*(Wd/2-0.32),1,0.97,0.85)}
@@ -2215,7 +2215,7 @@ function render(dt){
  for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
- const pk=car.si;const pm=placeVeh('me','p'+pk,playerGeo(pk),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:flash&&!riding});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,riding?null:car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
+ const pk=car.si;const pm=placeVeh('me','p'+pk,playerGeo(pk),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:flash&&!riding});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,riding?null:car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
  odo+=Math.hypot(car.vx,car.vy)*dt/1000;
  const ckOn=cmv===2&&pm.userData.player&&(state==='run'||state==='crash'||riding);
  if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{rpm:car.rpm,max:car.spec.rpmMax,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:car.in.boost,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
