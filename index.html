@@ -101,6 +101,7 @@ body.touch.ingame:not(.ui) #tc{display:block}
 #tc .brk{right:calc(var(--r) + 10px + var(--g));bottom:var(--b);width:var(--g);height:var(--g)}
 #tc .hbk{right:calc(var(--r) + 10px + var(--g));bottom:calc(var(--b) + 10px + var(--g));width:var(--g);height:calc(var(--g)*.62)}
 #tc .bst{right:var(--r);bottom:calc(var(--b) + 10px + var(--g)*1.55);width:var(--g);height:calc(var(--g)*.62)}
+#tc .wly{right:var(--r);bottom:calc(var(--b) + 20px + var(--g)*2.17);width:var(--g);height:calc(var(--g)*.62);font-size:11px}#tc:not(.bike) .wly{display:none!important}#tc .wly.on{background:rgba(255,194,74,.5);border-color:#ffc24a}
 #tc .gup,#tc .gdn{right:calc(var(--r) + 20px + var(--g)*2);width:calc(var(--g)*.62);height:calc(var(--g)*.62)}
 #tc .gup{bottom:calc(var(--b) + 10px + var(--g)*.62)}#tc .gdn{bottom:var(--b)}
 #tc .drv.gas,#tc .drv.brk,#tc .drv.hbk,#tc .drv.bst{font-size:12px}#tc .tb b{font-size:14px}
@@ -144,12 +145,12 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.81</div>
-<script>window.MAKAS_BUILD='202612200002'</script>
+<div id="ver" style="position:fixed;left:8px;bottom:5px;z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.82</div>
+<script>window.MAKAS_BUILD='202612200044'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV">KAM</button><button class="tb" data-a="tab">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
- <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv bst" data-h="ShiftLeft">+100 HP</button><button class="tb drv bst bst2" data-h="ShiftRight">+100 HP</button>
+ <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv wly" data-h="KeyX">ÖN KALDIR</button><button class="tb drv bst" data-h="ShiftLeft">+100 HP</button><button class="tb drv bst bst2" data-h="ShiftRight">+100 HP</button>
  <button class="tb drv gup" data-a="up"><b>+</b>vites</button><button class="tb drv gdn" data-a="dn"><b>−</b>vites</button>
 </div>
 <div id="rot"><b>Telefonu yan çevir</b><p class="mut">Makas yatay ekranda oynanıyor.</p><p class="warn hide" id="rotOn">Online oyun devam ediyor; araban gazı bırakıp fren yapıyor.</p></div>
@@ -170,6 +171,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <div><kbd>W</kbd><kbd>S</kbd>Gaz / fren, durunca geri</div>
    <div><kbd>A</kbd><kbd>D</kbd>Direksiyon (ya da mouse)</div>
    <div><kbd>Shift</kbd>+100 beygir</div>
+   <div><kbd>X</kbd>Motorda ön kaldır (gaz + 100 HP ile)</div>
    <div><kbd>Space</kbd>El freni</div>
    <div><kbd>C</kbd>Debriyaj (bırakınca kick)</div>
    <div class="dOnly"><kbd>Sağ tık</kbd><kbd>Sol tık</kbd>Manuel vites yukarı / aşağı</div><div class="tOnly"><kbd>+</kbd><kbd>−</kbd>Manuel vites yukarı / aşağı (ekrandaki vites tuşları)</div>
@@ -399,11 +401,11 @@ const PS=[
  // motorcycles: bike:1 turns on lean, wheelie and stoppie, the bike crash and the bike dash. m is the mass the physics uses
  // (tuned so the bike runs with the Egea), kgShow is the real weight shown in the garage. lnMax = most lean (rad),
  // whG/stG = push and braking (in g) where the front or rear wheel lifts, whMax/stMax = how far it may lift (rad)
- {id:'r250',name:'RKS R250',bike:1,kgShow:180,rank:399,hp:200,m:790,L:1.38,fw:0.48,mu:1.25,cda:0.36,drv:'R',tq:1.5,hc:0.62,len:2.07,wid:0.78,col:'#1f5fbf',cyl:2,
+ {id:'r250',name:'RKS R250',bike:1,kgShow:180,rank:399,hp:200,m:790,L:1.38,fw:0.48,mu:1.25,cda:0.9,drv:'R',tq:1.75,vf:[40,0.65,20],hc:0.62,len:2.07,wid:0.78,col:'#1f5fbf',cyl:2,
   gears:[2.1,1.6,1.3,1.12,0.98,0.88],fd:5.0,rpmMax:10500,rpmUp:10200,rpmDn:5500,pkR:9500,shT:0.07,
   tc:[[1500,0.6],[3000,0.72],[5000,0.88],[7000,1.0],[8500,1.05],[9500,1.0],[10500,0.9]],
   lnMax:0.84,whG:0.62,whMax:0.24,stG:0.95,stMax:0.13,eng:'248 cc sıvı soğutmalı paralel twin',
-  note:'248 cc iki silindir, 6 vites, zincirli. Egea kadar hızlı, virajda yatar, gazda şahlanır'},
+  note:'248 cc iki silindir, 6 vites, zincirli. 150’ye kadar çok sert çeker, sonra yavaşlar; virajda yatar, gazda şahlanır'},
  {id:'fe1',name:'Honda Civic FE1',rank:640,hp:600,m:1150,L:2.735,fw:0.62,mu:1.56,cda:0.2,gears:[3.3,2.05,1.45,1.08,0.84,0.66],hc:0.4,lx:1.3,lr:1.22,drv:'F',fd:2.7,dfk:1.9,gx:0.55,
   rpmMax:6800,rpmUp:6500,rpmDn:3200,pkR:6000,tbo:0.12,spR:1500,spW:900,lag:0.16,len:4.67,wid:1.8,col:'#f1f2ef',cyl:4,
   tc:[[900,0.55],[1700,0.92],[2500,1.12],[3500,1.15],[4500,1.08],[5500,1.0],[6000,0.96],[6800,0.86]],eng:'1.5 VTEC Turbo 4 silindir',
@@ -534,11 +536,16 @@ function stepCar(c,h){
  let Fd=0;
  if(!clutchIn&&thrE>0){
   if(c.gear===-1){Fd=-thrE*Tpk*ratio*fd*0.9/s.rw*0.45;if(u<-9)Fd=0}
-  else{const r=Math.max(wRpm,1100);Fd=r>s.rpmMax+60||cut?0:thrE*Tpk*torqueF(r,s)*ratio*fd*0.92/s.rw}
+  // v3.82: a bike launches on a slipping clutch in first, so it pulls from near its peak instead of bogging at idle
+  else{const r=Math.max(wRpm,bk&&c.gear===1&&thrE>0.3?6800:1100);Fd=r>s.rpmMax+60||cut?0:thrE*Tpk*torqueF(r,s)*ratio*fd*0.92/s.rw}
  }
+ // v3.82: some bikes pull hard to about 150 km/h, then the push fades
+ if(s.vf&&Fd>0)Fd*=1-s.vf[1]*smooth((u-s.vf[0])/s.vf[2]);
  if(c.kick>0){Fd+=c.kick*m*g*0.85;c.kick=Math.max(0,c.kick-h*3.2)}
+ // v3.82: the wheelie follows the engine's push before any trim, smoothed (fast up, slow down), so it no longer bobs
+ if(bk){const pg=Math.max(0,Fd)/(m*g),p0=c.pg||0;c.pg=p0+(pg-p0)*Math.min(1,h*(pg>p0?5:1.6))}
  // wheelie control: once the front is up past part of its limit the power is trimmed, so the wheel hangs there instead of looping
- if(bk&&Fd>0){const p=c.pitch||0,lim=I.tcs?s.whMax*0.7:s.whMax*2.1,st=I.tcs?0.55:0.8;if(p>lim*st){Fd*=1-0.75*smooth((p-lim*st)/(lim*(1-st)));if(I.tcs)c.wcT=0.3}}
+ if(bk&&Fd>0){const p=c.pitch||0,lim=I.wly?s.whMax*1.9:I.tcs?s.whMax*0.7:s.whMax*2.1,st=I.wly?0.85:I.tcs?0.55:0.8;if(p>lim*st){Fd*=1-0.75*smooth((p-lim*st)/(lim*(1-st)));if(I.tcs)c.wcT=0.3}}
  if(!I.manual&&c.gear>0&&c.shT<=0&&!I.clutch){
   // full throttle: let it bounce off the limiter a few times (hard cut) before the upshift; part throttle shifts early
   if(c.cuts!==c.lc0){c.limN=(c.limN||0)+(c.cuts-(c.lc0||0));c.lc0=c.cuts}
@@ -631,8 +638,13 @@ function stepCar(c,h){
   const lt=spd<1.2?-0.12:Math.atan(clamp(c.ay/g,-3,3)),ln0=c.lean||0;c.lean=ln0+(clamp(lt,-s.lnMax,s.lnMax)-ln0)*Math.min(1,h*(spd<1.2?1.6:3.2));
   // wheelie: the front lifts once the push passes whG; with traction control off it comes up sooner and goes much higher.
   // The rear never lifts under braking (no stoppie); a spring and damper bring the front back down
-  const wG=I.tcs?s.whG:s.whG*0.78,wM=I.tcs?s.whMax:s.whMax*2.1,axg=c.ax/g,pt=axg>wG?Math.min(wM*1.2,(axg-wG)/0.3*wM):0;
-  c.pv=(c.pv||0)+((pt-(c.pitch||0))*(pt>(c.pitch||0)?40:26)-(c.pv||0)*9)*h;c.pitch=clamp((c.pitch||0)+c.pv*h,0,wM*1.25);
+  // v3.82: target from the smoothed push (not the trimmed acceleration) and a damped spring, so it holds steady instead of bobbing;
+  // the wheelie button holds the front up while the push is strong and lets it down slowly as the push fades
+  const wG=I.tcs?s.whG:s.whG*0.78,wM=I.tcs?s.whMax:s.whMax*2.1,pgs=Math.max(c.pg||0,0),pg2=Math.min(pgs,c.ax/g+0.25);let pt=pg2>wG?Math.min(wM*1.2,(pg2-wG)/0.3*wM):0;
+  pt=Math.min(pt,(I.tcs?s.whMax*0.7*0.55:s.whMax*2.1*0.8)*0.92);// stays just under the point where power is trimmed, so the push is never cut
+  {const ag=Math.max(0,c.ax/g),w0=c.wa||0;c.wa=w0+(ag-w0)*Math.min(1,h*(ag>w0?6:0.55))}if(I.wly&&spd>1){const wh=s.whMax*1.55*smooth(clamp((Math.min(pgs,c.wa)-0.16)/0.44,0,1));pt=Math.max(pt,wh)}
+  const up=pt>(c.pitch||0);c.pv=(c.pv||0)+((pt-(c.pitch||0))*(up?34:14)-(c.pv||0)*(up?12:8.5))*h;
+  c.pitch=clamp((c.pitch||0)+c.pv*h,0,Math.max(wM*1.25,I.wly?s.whMax*1.9:(c.pitch||0)));if(c.pitch<=0&&c.pv<0)c.pv=0;
   if(c.wcT>0)c.wcT-=h}
  c.vx+=(Fx*sn+Fy*cs)/m*h;c.vy+=(Fx*cs-Fy*sn)/m*h;c.w+=Mz/s.I*h;
  c.w*=1-h*TUNE.yd;
@@ -642,7 +654,7 @@ function stepCar(c,h){
  if(spd<0.4&&thr<0.05){c.vx*=0.9;c.vy*=0.9;c.w*=0.85}
  c.a+=c.w*h;c.x+=c.vx*h;c.y+=c.vy*h;
  if(window.MMDEV&&MMDEV.pin!=null&&c===car){const v=Math.hypot(c.vx,c.vy);c.a=Math.atan(rdx(c.y));c.x=rx(c.y)+lc(MMDEV.pin);c.vx=v*Math.sin(c.a);c.vy=v*Math.cos(c.a);c.w=0}
- if(!I.clutch){let t=Math.max(900,wRpm);if(spin>0.02||(I.hb&&thr>0))t=Math.min(s.rpmMax,Math.max(t,wRpm+spin*2600+1800));if(c.shT>0)t=c.eng*0.985;if(cut)t=Math.min(t,c.eng-420);c.eng+=(t-c.eng)*Math.min(1,h*14)}
+ if(!I.clutch){let t=Math.max(900,wRpm);if(bk&&c.gear===1&&thr>0.3)t=Math.max(t,6800);if(spin>0.02||(I.hb&&thr>0))t=Math.min(s.rpmMax,Math.max(t,wRpm+spin*2600+1800));if(c.shT>0)t=c.eng*0.985;if(cut)t=Math.min(t,c.eng-420);c.eng+=(t-c.eng)*Math.min(1,h*14)}
  c.rpm=Math.min(c.eng,s.rpmMax+40)-(cut?380*c.cutT/0.055:0);
  I.hb=hbK;if(!c.hbC)I.clutch=clK;
 }
@@ -722,7 +734,9 @@ function safe(n,tl,P,strict){
  return true;
 }
 function danger(n,P){const[lo,hi]=laneIv(n.to);const f=follower(n,lo,hi);if(f){const cl=f.o.v-n.v;if(f.gap<2.5)return true;if(cl>0&&f.gap/cl<P.ttc)return true}const l=leader(n,lo,hi);if(l&&l.gap<1.5)return true;return false}
-function startLC(n,tl,P,quick){n.from=n.lane;n.to=tl;n.sig=Math.sign(tl-n.lane);n.sigT=quick?0.3:(Math.random()<P.noSig?0:rand(P.sig[0],P.sig[1]));if(n.sigT===0)n.sig=Math.random()<0.5?0:n.sig;n.st=1}
+// v3.82: an NPC does not change lanes into a spot that would leave fewer free lanes in front of a player than the speed rule keeps (evasive moves still allowed)
+function lcBlocks(n,tl){for(const p of allPlayers()){const v=Math.max(0,p.vy||0),kmh=v*3.6;if(n.s<=p.y||n.s>p.y+WIN_F)continue;const free=kmh>170?2:1,win=10+v*0.32,seen=new Set([n.lane,tl]);for(const o of npcs){if(o===n||Math.abs(o.s-n.s)>win)continue;seen.add(o.st===2?o.from:o.lane);seen.add(o.st===2?o.to:o.lane)}if(NL-seen.size<free)return true}return false}
+function startLC(n,tl,P,quick){if(!quick&&lcBlocks(n,tl))return;n.from=n.lane;n.to=tl;n.sig=Math.sign(tl-n.lane);n.sigT=quick?0.3:(Math.random()<P.noSig?0:rand(P.sig[0],P.sig[1]));if(n.sigT===0)n.sig=Math.random()<0.5?0:n.sig;n.st=1}
 function abortLC(n){if(n.st===1){n.st=0;n.sig=0;n.to=n.lane;n.cd=3}else if(n.st===2){const f=n.from;n.from=n.to;n.to=f;n.lp=1-n.lp;n.sig=Math.sign(n.to-n.from);n.ab=1;n.cd=4}}
 function updNPC(n,dt){
  const P=LV[dens];const t=NT[n.ti];
@@ -919,7 +933,7 @@ const accKey=n=>n.trim().toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g
 const okName=n=>{n=n.trim();return /^[A-Za-z0-9_.çğıöşüÇĞİÖŞÜ]{3,16}$/.test(n)&&!/^\.|\.$|\.\./.test(n)};
 function fbErr(e){const c=(e&&e.code)||'';return c.includes('email-already-in-use')?'Bu kullanıcı adı alınmış, başka bir tane dene.':c.includes('weak-password')?'Şifre en az 6 karakter olmalı.':
  c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-email')?'Kullanıcı adı ya da şifre yanlış.':c.includes('too-many-requests')?'Çok fazla deneme oldu, biraz bekleyip tekrar dene.':
- c==='reset-wait'?'Şifre yenileme isteğin admin onayı bekliyor. Onaylanınca yeni şifrenle giriş yaparsın.':c==='reset-dup'?'Bu hesap için zaten bekleyen bir istek var, admin onayını bekle.':c==='no-user'?'Bu kullanıcı adıyla bir hesap yok.':c==='same-pw'?'Yeni şifre şimdikiyle aynı olamaz.':c.includes('requires-recent-login')?'Güvenlik için çıkış yapıp tekrar gir, sonra dene.':c==='bad-name'?'Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.':c==='name-taken'?'Bu kullanıcı adı alınmış, başka bir tane dene.':c==='bad-mail'?'E-posta adresi geçersiz.':c==='same-acct'?'Bu zaten şu an girdiğin hesap.':c==='linked-elsewhere'?'Bu eski hesap başka bir hesaba bağlanmış.':c==='banned'?'Bu eski hesap yasaklı, eşleştirilemez.':c==='run-open'?'Önce koşunu bitir, sonra eşleştir.':c==='old-new'?'Eşleştirmek için eski kullanıcı adıyla açılmış bir hesap lazım.':c.includes('popup-blocked')?'Tarayıcı Google penceresini engelledi. Açılır pencerelere izin verip tekrar dene.':c.includes('popup-closed')||c.includes('cancelled-popup')?'Google girişi kapatıldı.':c.includes('operation-not-allowed')?'Bu giriş yöntemi henüz açık değil.':c.includes('unauthorized-domain')?'Bu sayfa Google girişine henüz eklenmedi.':c.includes('account-exists-with-different-credential')?'Bu e-postayla başka yöntemle açılmış bir hesap var. O yöntemle gir.':c.includes('network')||c.includes('unavailable')?'İnternete ulaşılamadı. Bağlantını kontrol et.':c.includes('permission')?'Bu işleme izin yok.':'Bir şeyler ters gitti ('+(c||(e&&e.message)||'?')+').'}
+ c==='reset-wait'?'Şifre yenileme isteğin admin onayı bekliyor. Onaylanınca yeni şifrenle giriş yaparsın.':c==='reset-dup'?'Bu hesap için zaten bekleyen bir istek var, admin onayını bekle.':c==='no-user'?'Bu kullanıcı adıyla bir hesap yok.':c==='same-pw'?'Yeni şifre şimdikiyle aynı olamaz.':c.includes('requires-recent-login')?'Güvenlik için çıkış yapıp tekrar gir, sonra dene.':c==='bad-name'?'Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.':c==='name-taken'?'Bu kullanıcı adı alınmış, başka bir tane dene.':c==='bad-mail'?'E-posta adresi geçersiz.':c==='linked-login'?'Bu hesap e-posta ya da Google hesabına bağlandı. Oradan gir: e-postanı yaz ya da Google ile devam et.':c==='same-acct'?'Bu zaten şu an girdiğin hesap.':c==='linked-elsewhere'?'Bu eski hesap başka bir hesaba bağlanmış.':c==='banned'?'Bu eski hesap yasaklı, eşleştirilemez.':c==='run-open'?'Önce koşunu bitir, sonra eşleştir.':c==='old-new'?'Eşleştirmek için eski kullanıcı adıyla açılmış bir hesap lazım.':c.includes('popup-blocked')?'Tarayıcı Google penceresini engelledi. Açılır pencerelere izin verip tekrar dene.':c.includes('popup-closed')||c.includes('cancelled-popup')?'Google girişi kapatıldı.':c.includes('operation-not-allowed')?'Bu giriş yöntemi henüz açık değil.':c.includes('unauthorized-domain')?'Bu sayfa Google girişine henüz eklenmedi.':c.includes('account-exists-with-different-credential')?'Bu e-postayla başka yöntemle açılmış bir hesap var. O yöntemle gir.':c.includes('network')||c.includes('unavailable')?'İnternete ulaşılamadı. Bağlantını kontrol et.':c.includes('permission')?'Bu işleme izin yok.':'Bir şeyler ters gitti ('+(c||(e&&e.message)||'?')+').'}
 function fbLoad(){if(ACC.ready)return ACC.ready;
  ACC.ready=(async()=>{const[app,auth,fs]=await Promise.all([import(FBU('app')),import(FBU('auth')),import(FBU('firestore'))]);
   ACC.F={...auth,...fs};const a=app.initializeApp(FB_CFG);ACC.auth=auth.initializeAuth(a,{persistence:[auth.indexedDBLocalPersistence,auth.browserLocalPersistence]});ACC.db=fs.getFirestore(a);
@@ -929,7 +943,12 @@ function fbLoad(){if(ACC.ready)return ACC.ready;
 // hesap türü: eski hesaplar kullanıcı adı + oyunun kendi adresiyle açılır, yeniler gerçek e-posta ya da Google ile
 const isLegacy=u=>!!(u&&u.email&&u.email.endsWith(MAIL)),hasPw=u=>!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==='password'));
 const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
-async function nameUsed(name){const F=ACC.F,db=ACC.db;const a=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',accKey(name)),F.limit(1)));if(!a.empty)return true;const b=await F.getDocs(F.query(F.collection(db,'players'),F.where('name','==',name.trim()),F.limit(1)));return !b.empty}
+async function nameUsed(name){const F=ACC.F,db=ACC.db;const a=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',accKey(name)),F.limit(1)));if(!a.empty)return true;
+ // v3.82: yeni hesapların anahtarı uid olduğu için ad, büyük/küçük harf biçimleriyle de aranır (YeniTest ile yenitest aynı sayılır)
+ const n=name.trim(),lo=n.toLocaleLowerCase('tr'),vs=[...new Set([n,lo,n.toLocaleUpperCase('tr'),lo.charAt(0).toLocaleUpperCase('tr')+lo.slice(1),accKey(n)])];
+ const b=await F.getDocs(F.query(F.collection(db,'players'),F.where('name','in',vs),F.limit(1)));if(!b.empty)return true;
+ // oyuncu sayısı azken hepsi harf farkı gözetmeden karşılaştırılır (YeniTest = yenitest)
+ try{const cnt=(await F.getCountFromServer(F.collection(db,'players'))).data().count;if(cnt<=600){const all=await F.getDocs(F.collection(db,'players'));const k=accKey(n);return all.docs.some(d=>accKey(String(d.data().name||''))===k)}}catch(e){}return false}
 function accUser(u){if(u&&ACC.resetting)return;const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;achFor(u&&u.uid);ACC.p=null;ACC.admin=false;ACC.granted=null;if((u&&u.uid)!==ACC.pendUid)pendFor(u&&u.uid);
  if(!u){accUI();return}
  ACC.unsub=onSnapshot(doc(ACC.db,'players',u.uid),s=>{if(!s.exists()){accCreate();return}ACC.needName=false;const p=s.data(),prev=ACC.p;ACC.p=p;
@@ -975,7 +994,9 @@ async function accMail(key){try{const d=await ACC.F.getDoc(ACC.F.doc(ACC.db,'nam
 async function accSignIn(name,pass){await fbLoad();const F=ACC.F,key=accKey(name);
  if(name.includes('@'))return await F.signInWithEmailAndPassword(ACC.auth,name.trim(),pass);
  try{return await F.signInWithEmailAndPassword(ACC.auth,await accMail(key),pass)}
- catch(e){let r=null;try{const d=await F.getDoc(F.doc(ACC.db,'resets',key));r=d.exists()?d.data():null}catch(_){}if(r&&r.st==='wait')throw{code:'reset-wait'};throw e}}
+ catch(e){let r=null;try{const d=await F.getDoc(F.doc(ACC.db,'resets',key));r=d.exists()?d.data():null}catch(_){}if(r&&r.st==='wait')throw{code:'reset-wait'};
+  // v3.82: eşleştirilip silinen eski hesabın adıyla girilirse doğru yol söylenir
+  try{const q=await F.getDocs(F.query(F.collection(ACC.db,'players'),F.where('key','==',key),F.limit(1)));if(!q.empty&&(q.docs[0].data().merged||[]).length)throw{code:'linked-login'}}catch(x){if(x&&x.code==='linked-login')throw x}throw e}}
 // Şifremi unuttum: yeni şifreyle geçici bir hesap açılır ve istek yazılır; admin onaylayınca puanlar, arabalar ve modifiyeler o hesaba taşınır
 async function accReset(name,pass){if(!okName(name))throw{code:'bad-name'};await fbLoad();const F=ACC.F,db=ACC.db,key=accKey(name);
  const qs=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',key),F.limit(10)));const old=qs.docs.find(d=>!d.data().movedTo);if(!old)throw{code:'no-user'};
@@ -1505,7 +1526,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
  }
  // phones sometimes lose a finger's 'up' (a notification, the menu opening over the button, a system swipe):
  // whenever no finger is on the screen, or the game loses focus, every held pedal, button and the wheel let go
- const relAll=()=>{T.id=null;T.sx=0;LK.id=null;for(const b of(T.holds||[]))b._rel&&b._rel();for(const h of['KeyW','KeyS','ShiftLeft','ShiftRight','Space','KeyH','KeyF'])if(keys[h])kd(h,false)};T.relAll=relAll;
+ const relAll=()=>{T.id=null;T.sx=0;LK.id=null;for(const b of(T.holds||[]))b._rel&&b._rel();for(const h of['KeyW','KeyS','ShiftLeft','ShiftRight','KeyX','Space','KeyH','KeyF'])if(keys[h])kd(h,false)};T.relAll=relAll;
  T.nt=0;const tEnd=e=>{T.nt=e.touches?e.touches.length:0;if(T.nt===0)relAll()};
  addEventListener('touchstart',e=>{T.nt=e.touches?e.touches.length:1},{passive:true,capture:true});addEventListener('touchend',tEnd,{passive:true,capture:true});addEventListener('touchcancel',tEnd,{passive:true,capture:true});
  addEventListener('blur',relAll);addEventListener('pagehide',relAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)relAll()});
@@ -1517,7 +1538,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
 }
 function reqTilt(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r!=='granted')notify('Eğim izni verilmedi, parmakla direksiyona geçtim','#ffb36b'),cfg.steer='touch',saveCfg(),syncAll()}).catch(()=>{})}catch(e){}}
 function goFull(){if(!isTouch)return;try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(e){}}
-function touchFrame(){if(!isTouch)return;if(T.tc===undefined)T.tc=0;if(++T.tc%20===0&&T.nt===0&&(T.id!==null||(T.holds||[]).some(b=>b.classList.contains('on'))))T.relAll&&T.relAll();const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);if(!ig)T.board=false;{const nw=performance.now();if(ig&&state==='run'&&cfg.steer==='tilt'&&!uiOpen){if(!T.igT)T.igT=nw;if(nw-T.igT>3000&&(!T.tiltT||nw-T.tiltT>3000)){cfg.steer='touch';saveCfg();syncAll();notify('Eğim sensöründen veri gelmiyor, parmakla direksiyona geçtim','#ffb36b')}}else T.igT=0}if(T.portOn!==(T.port&&online.on)){T.portOn=T.port&&online.on;$('rotOn').classList.toggle('hide',!T.portOn)}if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((20+170+10)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(96,Math.round(170*kc))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
+function touchFrame(){if(!isTouch)return;if(T.tc===undefined)T.tc=0;if(++T.tc%20===0&&T.nt===0&&(T.id!==null||(T.holds||[]).some(b=>b.classList.contains('on'))))T.relAll&&T.relAll();const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);const bkC=!!(car&&isBike(car.si));if(tc.classList.contains('bike')!==bkC)tc.classList.toggle('bike',bkC);if(!ig)T.board=false;{const nw=performance.now();if(ig&&state==='run'&&cfg.steer==='tilt'&&!uiOpen){if(!T.igT)T.igT=nw;if(nw-T.igT>3000&&(!T.tiltT||nw-T.tiltT>3000)){cfg.steer='touch';saveCfg();syncAll();notify('Eğim sensöründen veri gelmiyor, parmakla direksiyona geçtim','#ffb36b')}}else T.igT=0}if(T.portOn!==(T.port&&online.on)){T.portOn=T.port&&online.on;$('rotOn').classList.toggle('hide',!T.portOn)}if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((20+170+10)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(96,Math.round(170*kc))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
 // install as an app (only where the browser offers it)
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.add('show')});
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(isIOS&&!standalone)$('install').classList.add('show');
@@ -1526,9 +1547,9 @@ $('install').addEventListener('click',()=>{if(!instEv){if(isIOS)notify('iPhone�
 function readInput(dt){
  const c=car,I=c.in,k=keys,port=!!T.port&&state==='run',live=state==='run'&&!uiOpen&&!port;
  // +100 HP basılıyken gaz da basılı sayılır (bütün araçlarda)
- const thrK=live&&(k.KeyW||k.ArrowUp||k.MGas||k.ShiftLeft||k.ShiftRight||0)?1:0,brkK=(live&&(k.KeyS||k.ArrowDown||k.MBrk))||port?1:0;
+ const wlyK=live&&!!k.KeyX&&isBike(car.si),thrK=live&&(k.KeyW||k.ArrowUp||k.MGas||k.ShiftLeft||k.ShiftRight||wlyK||0)?1:0,brkK=(live&&(k.KeyS||k.ArrowDown||k.MBrk))||port?1:0;
  I.thr=approach(I.thr,thrK,dt*(thrK?5:8));I.brk=approach(I.brk,brkK,dt*8);
- I.boost=live&&!!(k.ShiftLeft||k.ShiftRight);I.hb=live&&!!k.Space;I.clutch=live&&!!k.KeyC;
+ I.boost=live&&!!(k.ShiftLeft||k.ShiftRight||wlyK);I.wly=wlyK;I.hb=live&&!!k.Space;I.clutch=live&&!!k.KeyC;
  I.mouse=cfg.steer!=='kb';I.lfs=cfg.steer==='mouse';I.arc=true;I.sg=cfg.steer==='kb'?(cfg.ksens??1)*0.8:1;I.assist=cfg.assist;I.tcs=cfg.tcs;I.esp=cfg.esp;I.manual=cfg.gbx==='manual';
  if(cfg.steer==='touch'||cfg.steer==='tilt'){
   // tilt is straight-line (as before); the finger gets a light curve. The filter only takes sensor jitter out:
