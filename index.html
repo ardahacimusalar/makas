@@ -115,6 +115,9 @@ body.touch.ingame:not(.ui) #tc{display:block}
 #lbList table{width:100%;border-collapse:collapse;font-size:15px}#lbList th,#lbList td{padding:7px 8px;text-align:left;border-bottom:1px solid rgba(143,162,196,.18);white-space:nowrap}#lbList th{color:#8fa2c4;font-weight:600;font-size:13px}#lbList td.n{text-align:right;font-variant-numeric:tabular-nums}#lbList tr.me td{color:#19e3c8;font-weight:700}
 #tc .rstk{position:absolute;top:10px;left:calc(10px + env(safe-area-inset-left)*0.4);display:flex;flex-direction:column;gap:8px;pointer-events:none}
 #tc .rstk .tb{position:static;width:var(--w,96px);height:50px;border-radius:13px;font-size:14px}
+/* Civic FC5 polis paketi: çakar (dörtlü düğmesi) ve siren düğmesi sadece FC5'te */
+#tc:not(.pol) .sir,#tc:not(.pol) .po,#tc.pol .np{display:none}
+#tc .tb.pon{color:#8fb8ff;border-color:#4d7dff;box-shadow:0 0 14px rgba(77,125,255,.55)}
 #tc.tilt .brk{right:auto;left:var(--l);bottom:var(--b);width:var(--g);height:calc(var(--g)*1.55)}
 #tc.bike .drv.hbk{font-size:0}#tc.bike .drv.hbk::after{content:'ARKA FREN';font-size:12px}
 #tc.tilt .hbk{right:auto;left:var(--l);bottom:calc(var(--b) + 10px + var(--g)*1.55);width:var(--g);height:calc(var(--g)*.62)}
@@ -149,11 +152,11 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.87</div>
-<script>window.MAKAS_BUILD='202612202238'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v3.88</div>
+<script>window.MAKAS_BUILD='202612210052'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
- <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv" data-a="hz" aria-label="Dörtlü">DÖRT</button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
- <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button></div>
+ <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
+ <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
  <button class="tb drv gas" data-h="KeyW"><b>GAZ</b></button><button class="tb drv brk" data-h="KeyS"><b>FREN</b>geri</button><button class="tb drv hbk" data-h="Space">EL FRENİ</button><button class="tb drv wly" data-h="TWly">ÖN KALDIR</button><button class="tb drv bst" data-h="TBoost">+100 HP</button><button class="tb drv bst bst2" data-h="ShiftRight">+100 HP</button>
  <button class="tb drv gup" data-a="up"><b>+</b>vites</button><button class="tb drv gdn" data-a="dn"><b>−</b>vites</button>
 </div>
@@ -183,6 +186,7 @@ body.touch #board{top:62px;max-height:calc(100vh - 80px);overflow:auto}
    <div><kbd>Q</kbd><kbd>E</kbd>Sol / sağ sinyal</div>
    <div><kbd>Caps</kbd>Dörtlü</div>
    <div><kbd>H</kbd>Korna (selektörü de yakar)</div><div><kbd>F</kbd>Selektör (basılı tut)</div>
+   <div><kbd>L</kbd><kbd>J</kbd>Civic FC5: çakar / siren aç-kapa (H polis kornası)</div>
    <div><kbd>V</kbd>Kamera</div>
    <div><kbd>Tab</kbd>Puan tablosu</div>
    <div><kbd>P</kbd>Duraklat (tek kişilik)</div>
@@ -418,7 +422,7 @@ const PS=[
  {id:'sahin',name:'Tofaş Doğan',hp:500,m:1000,L:2.45,fw:0.53,mu:1.46,cda:0.6,fd:3.3,dfk:1.7,gx:0.45,drv:'R',len:4.26,wid:1.66,col:'#1c2b4d',cyl:4,note:'Civic’ten sonra en iyisi: 500 beygir, 1 ton, yola yapışır'},
  {id:'egea',name:'Fiat Egea 1.6 Multijet',hp:400,m:1300,L:2.64,fw:0.61,mu:1.3,cda:0.64,drv:'F',dsl:1,rpmMax:5000,rpmUp:4600,rpmDn:2000,pkR:3900,fd:2.45,tq:1.9,len:4.53,wid:1.79,col:'#101113',cyl:4,note:'1.6 Multijet dizel, 400 beygir, 5000 devir'},
  {id:'civic',name:'Honda Civic FC5',hp:650,m:1100,L:2.7,fw:0.64,mu:1.62,cda:0.18,gears:[3.35,2.2,1.62,1.27,1.03,0.85,0.62],hc:0.38,lx:1.3,lr:1.22,drv:'F',fd:3.1,dfk:2.1,gx:0.6,rpmMax:8500,rpmUp:8250,rpmDn:4300,pkR:7600,len:4.65,wid:1.8,col:'#4b4f55',cyl:4,vt:5000,note:'En iyisi: 650 beygir, 7. viteste 550 km/s, en çok yol tutan, en iyi fren'},
- {id:'fiorino',name:'Fiat Fiorino',hp:500,m:1150,L:2.51,fw:0.6,mu:1.42,cda:0.6,drv:'F',fd:2.06,rpmMax:5000,rpmUp:4750,rpmDn:2500,pkR:4300,dfk:1.5,gx:0.45,len:3.86,wid:1.72,col:'#f4f5f2',cyl:4,note:'Bursa’da yapılan ticari: 500 beygir, 5000 devirde keser, 350 km/s, önden çekiş'},
+ {id:'fiorino',name:'Fiat Fiorino',rank:501,hp:500,m:1150,L:2.51,fw:0.6,mu:1.42,cda:0.6,drv:'F',fd:2.06,rpmMax:5000,rpmUp:4750,rpmDn:2500,pkR:4300,dfk:1.5,gx:0.45,len:3.86,wid:1.72,col:'#f4f5f2',cyl:4,note:'Bursa’da yapılan ticari: 500 beygir, 5000 devirde keser, 350 km/s, önden çekiş'},
  {id:'toros',name:'Renault Toros',hp:300,m:1400,L:2.44,fw:0.62,mu:1.3,cda:0.68,drv:'F',len:4.41,wid:1.62,col:'#8b1e1e',cyl:4,
   gears:[3.82,2.24,1.48,1.03,0.86],fd:3.0,rpmMax:6500,rpmUp:6200,rpmDn:2800,pkR:5200,
   tc:[[900,0.68],[2000,0.86],[3000,1.0],[3800,1.06],[4600,1.03],[5200,0.98],[6000,0.88],[6500,0.8]],eng:'1.4 Cléon karbüratörlü 4 silindir',
@@ -449,6 +453,11 @@ const PS=[
   whE:[20,150,170,24,0.085,0.3,0.025],
   lnMax:0.86,whG:0.62,whMax:0.24,stG:0.95,stMax:0.13,eng:'249 cc sıvı soğutmalı paralel twin, 12.500 devir',
   note:'249 cc iki silindir, 12.500 devir, 6 vites. R250’den %10 güçlü: 300’e kadar çeker, +100 HP ile 320; 20-150 arası gazda ön kalkar'},
+ // v3.88: Hyundai i20 (2. nesil, 1.4 MPi): garajda Doğan ile Fiorino arasında; 500 beygir, 1100 kilo, önden çekiş, 6 vites
+ {id:'i20',name:'Hyundai i20',rank:500,hp:500,m:1100,L:2.57,fw:0.62,mu:1.44,cda:0.6,drv:'F',gears:[3.62,2.1,1.45,1.12,0.9,0.75],fd:2.9,dfk:1.6,gx:0.5,
+  rpmMax:6500,rpmUp:6250,rpmDn:3000,pkR:6000,len:4.04,wid:1.73,col:'#f2f3f1',cyl:4,
+  tc:[[900,0.62],[2000,0.8],[3200,0.94],[4200,1.02],[5000,1.05],[6000,1],[6500,0.92]],eng:'1.4 MPi Kappa 4 silindir',
+  note:'İzmit’te yapılan i20: 500 beygir, 1100 kilo, 6 vites, önden çekiş; Doğan kadar güçlü, Fiorino’dan çevik'}
 ];
 for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300;const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;s.vDial=vt<=330?320:vt<=410?400:560}
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};const isBike=i=>!!(PS[i]&&PS[i].bike);
@@ -905,6 +914,8 @@ window.__mkNote=(t,c)=>{try{notify(t,c)}catch(e){}};
 let car=newCar(cfg.car);
 let clockT=0,simT=0;
 const SC={total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0};
+// Civic FC5 polis paketi: polL çakar, polS siren (sadece FC5'te çalışır)
+let polL=false,polS=false,polHn=0;const isPol=()=>!!(car&&PS[car.si]&&PS[car.si].id==='civic');
 const FLS={};let crashT=0,crashInfo=null,sig=0,sigT=0,hazard=false,horn=false,flash=false,spotBase=0,camMode=cfg.cam,pops=[],notes=[];
 const CAMS=['Takip kamerası','Uzak takip','İç kamera','Kaput kamerası','Üstten'];let camKick=0,FDT=0,meMesh=null;
 let rideCam=2;const ride={peer:null,name:''};const CM=()=>window.MMDEV&&MMDEV.orb?0:state==='ride'?rideCam:camMode;let ckT=0,infT=0,mirF=0,mirSk=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0,odoX=0,odoY=0;
@@ -935,7 +946,7 @@ function startRun(){
  spawnAtPit(0);
  if(!online.on||online.isHost){npcs=[];clockT=0}
  {const d=dayParams(clockT);NIGHT=d.n;lastPhase=d.phase}// başlangıç yazısındaki puan çarpanı önceki koşunun gecesinden kalmasın
- opp=[];sig=0;hazard=false;state='run';paused=false;lbRunStart();
+ opp=[];sig=0;hazard=false;polL=polS=false;state='run';paused=false;lbRunStart();
  if(!online.on||online.isHost)manageTraffic(true);
  notify(online.on?'Pitten çık, trafiğe karış. Bol makas!':(RUN.m!=='classic'?RMODE[RUN.m].n+' · ':'')+MAP.n+' · '+WX.n+(totMul()!==1?' · puan '+mulTxt(totMul()):''),'#19e3c8');
  if(cfg.gbx==='manual')notify(isTouch?'Manuel vites: ekrandaki + ve − tuşları':'Manuel vites: sağ tık yukarı, sol tık aşağı');
@@ -946,8 +957,10 @@ function crashOpen(){achScan();const n=RUN.achN||0,bk=isBike(car.si),lost=(crash
  $('crS').textContent=RMODE[RUN.m]&&RMODE[RUN.m].np?'Test sürüşü: bu modda puan yazılmaz.':(lost>0?fmt(lost)+' puan kasaya girmeden yandı. ':'')+'Kasada '+fmt(SC.total)+' puan.';
  $('crA').textContent=n?'Bu koşuda '+fmt(n)+' başarım kazandın':'Bu koşuda henüz başarım yok';
  const w=accOn()?achClaimable().length:0;$('crA2').textContent=w?fmt(w)+' ödül Başarımlar ekranında seni bekliyor.':'';
- show('crashP');setTimeout(()=>{try{$('crPit').focus()}catch(e){}},50)}
-function crashPit(){if(state!=='crash')return;hideAll();toPit('Pitten devam ediyorsun');AU.burst(0.3,800,1,0.2)}
+ // BF-01: panel açıkken tek kişilikte oyun durur (pause menüsü gibi): oyun süresi sayılmaz, zamana karşı süre akmaz
+ paused=!online.on;if(paused&&LB.runT&&!LB.pz){lbTick(false);LB.pz=1}
+show('crashP');setTimeout(()=>{try{$('crPit').focus()}catch(e){}},50)}
+function crashPit(){if(state!=='crash')return;resumeGame();toPit('Pitten devam ediyorsun');AU.burst(0.3,800,1,0.2)}
 function toPit(reason){
  // kazasız modda kazadan sonra pite dönülemez: koşu biter (Shift+P ya da menüden pit kazayı silmesin)
  if(RUN.over){if(!RUN.done){RUN.done=true;runOver('Kaza yaptın. '+(RUN.km||0).toFixed(1).replace('.',',')+' km gittin, '+fmt(SC.total)+' puan.')}return}
@@ -959,13 +972,13 @@ function toPit(reason){
  notify(reason||'Pite döndün','#19e3c8');
 }
 function startRide(peer){{const r=online.rm||['oto','clr'];setEnv(r[0],r[1])}const p=online.peers.find(q=>q.peer===peer);if(!p||!inGamePeer(p)||p.sameTab)return;const r=online.rp.get(peer);ride.peer=peer;ride.name=String(p.presence.n||'Oyuncu').slice(0,16);car=newCar(netCar(p.presence.c));if(r){car.x=r.x;car.y=r.y;car.a=r.a}
- Object.assign(SC,{total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0});sig=0;hazard=false;horn=false;state='ride';rideCam=2;paused=false;hideAll();uiOpen=false;AU.init();camYaw=car.a;online.lastSend=0;
+ Object.assign(SC,{total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false,driftOff:0,hitCD:0});sig=0;hazard=false;horn=false;polL=polS=false;state='ride';rideCam=2;paused=false;hideAll();uiOpen=false;AU.init();camYaw=car.a;online.lastSend=0;
  notify(ride.name+' yanına oturdun. V: kamera, Esc: arabadan in','#19e3c8')}
 function endRide(msg){ride.peer=null;sig=0;hazard=false;state='menu';if(online.on&&online.nr)online.nr.presence({st:'lobby',ps:null,npc:null}).catch(()=>{});if(online.on){online.msg={t:msg,until:performance.now()+9000};show('online');renderOnlineUI()}else show('home')}
 function rideSync(dt){const r=online.on?online.rp.get(ride.peer):null;if(!r||!r.inGame){endRide((ride.name||'Sürücü')+' oyundan çıktı, arabadan indin.');return}
  if(car.si!==r.c)car=newCar(r.c);const c=car,pu=c.u||0,k=1-Math.exp(-dt*12);c.x=r.x;c.y=r.y;c.a=r.a;c.vx=r.vx;c.vy=r.vy;const sn=Math.sin(c.a),cs=Math.cos(c.a);c.u=c.vx*sn+c.vy*cs;c.wl=c.vx*cs-c.vy*sn;
  c.ax=lerp(c.ax,clamp((c.u-pu)/Math.max(dt,1e-3),-15,15),1-Math.exp(-dt*5));c.w=lerp(c.w,angWrap(r.a-(c.pa??r.a))/Math.max(dt,1e-3),1-Math.exp(-dt*6));c.pa=r.a;
- c.steer=lerp(c.steer,r.st||0,k);c.rpm=lerp(c.rpm,r.rpm||900,k);c.in.thr=r.thr||0;c.gear=r.gear||1;c.in.brk=r.bk?1:0;c.in.hb=c.hb=!!r.hb;c.ar=0;c.spin=0;if(r.cuts!==undefined)c.cuts=r.cuts;c.cutT=r.cut?0.05:0;sig=r.sg===2?0:r.sg;hazard=r.sg===2}
+ c.steer=lerp(c.steer,r.st||0,k);c.rpm=lerp(c.rpm,r.rpm||900,k);c.in.thr=r.thr||0;c.gear=r.gear||1;c.in.brk=r.bk?1:0;c.in.hb=c.hb=!!r.hb;c.ar=0;c.spin=0;if(r.cuts!==undefined)c.cuts=r.cuts;c.cutT=r.cut?0.05:0;sig=r.sg===2?0:r.sg;hazard=r.sg===2;polL=!!r.pl}
 // başarımlar: cihazda tutulur, giriş yapıldıysa hesaba da yazılır
 // v3.85: yaklaşık 500 başarım. Her biri 10.000 puan ödül verir; ödül Başarımlar ekranında iki kez dokunarak alınır (hesap gerekir).
 // Kimlikler sabittir: bir kimlik değişirse o başarımı kazanmış oyuncu onu kaybeder. Eski 12 başarımın kimlikleri aynı kaldı.
@@ -1115,7 +1128,7 @@ const PRICE={car:700000,map:700000,wx:70000,mod:{eng1:140000,eng2:280000,eng3:56
 // modifiye: her araba için ayrı; turbolu motorlar Stage'lerden daha çok güç alır
 const MODS={eng1:{n:'Motor Stage 1',p:PRICE.mod.eng1,d:'güç +%8'},eng2:{n:'Motor Stage 2',p:PRICE.mod.eng2,need:'eng1',d:'güç +%16'},eng3:{n:'Motor Stage 3',p:PRICE.mod.eng3,need:'eng2',d:'güç +%25'},
  tire1:{n:'Spor lastik',p:PRICE.mod.tire1,d:'tutuş +%5'},tire2:{n:'Yarış lastiği',p:PRICE.mod.tire2,need:'tire1',d:'tutuş +%10'},brk1:{n:'Yarış freni',p:PRICE.mod.brk1,d:'fren +%20'},wgt1:{n:'Hafifletme',p:PRICE.mod.wgt1,d:'ağırlık −%6'}},MOD_K=Object.keys(MODS);
-const MODF={supra:{e:1.3},r34:{e:1.3},mustang:{e:0.8},f458:{e:0.7},sahin:{e:1},egea:{e:1.2},civic:{e:0.8,t:0.7},fiorino:{e:1,w:1.3},toros:{e:1.1},r250:{e:1.1,w:0.5},r25:{e:1.1,w:0.5},fe1:{e:0.85,t:0.75},p106:{e:1.6,t:1.4,w:1.5}};
+const MODF={supra:{e:1.3},r34:{e:1.3},mustang:{e:0.8},f458:{e:0.7},sahin:{e:1},egea:{e:1.2},civic:{e:0.8,t:0.7},fiorino:{e:1,w:1.3},i20:{e:1.05},toros:{e:1.1},r250:{e:1.1,w:0.5},r25:{e:1.1,w:0.5},fe1:{e:0.85,t:0.75},p106:{e:1.6,t:1.4,w:1.5}};
 const myMods=id=>((ACC.p&&ACC.p.mods)||[]).filter(x=>x.startsWith(id+':')).map(x=>x.split(':')[1]);
 // v3.84: garajda/modifiyede görünen ağırlık (kgShow varsa o, yoksa fizik kütlesi) ile fizikte kullanılan kütle (m) ayrı. Hafifletme ikisine de aynı oranda uygulanır
 const displayMass=s=>s.kgShow??s.m,physicsMass=s=>s.m;
@@ -1125,7 +1138,7 @@ function modSpec(i){const s=PS[i],m=myMods(s.id);if(!m.length)return s;const f=M
  if(m.includes('brk1'))o.bk=(s.bk||1)*1.2;if(m.includes('wgt1')){const k=1-0.06*(f.w||1);o.m=Math.round(s.m*k);o.I=o.m*o.L*o.L*0.3;if(s.kgShow!=null)o.kgShow=Math.round(s.kgShow*k)}
  o.modded=m;return o}
 // @acc-core-begin (tests/emu bu bölümü olduğu gibi çalıştırır)
-const CAR_PRICE=PRICE.car,SHOP=['toros','sahin','egea','civic','fiorino','r250','r25','fe1','p106'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
+const CAR_PRICE=PRICE.car,SHOP=['toros','sahin','egea','civic','fiorino','r250','r25','fe1','p106','i20'],CAR_NEED={sahin:'egea',civic:'sahin',fiorino:'sahin'},
  UNL={col:{price:PRICE.map,n:'Konya çölü'},kar:{price:PRICE.map,n:'Karadeniz',need:'col'},w_clr:{price:PRICE.wx,n:'Açık hava'},w_rain:{price:PRICE.wx,n:'Yağmur'},w_fog:{price:PRICE.wx,n:'Sis'}},MAIL='@makas-28b6b.firebaseapp.com',CP_MS=120000;
 const LB={st:store.get('lbst',{games:0,time:0}),runT:0,cnt:false,pz:0,rd:0};
 const ACC={F:null,auth:null,db:null,user:null,p:null,admin:false,cfg:{maxRate:1000,flagRate:400},pend:{pts:0,t:0,g:0},
@@ -1159,7 +1172,7 @@ const accKey=n=>n.trim().toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g
 const okName=n=>{n=n.trim();return /^[A-Za-z0-9_.çğıöşüÇĞİÖŞÜ]{3,16}$/.test(n)&&!/^\.|\.$|\.\./.test(n)};
 function fbErr(e){const c=(e&&e.code)||'';return c.includes('email-already-in-use')?'Bu kullanıcı adı alınmış, başka bir tane dene.':c.includes('weak-password')?'Şifre en az 6 karakter olmalı.':
  c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-email')?'Kullanıcı adı ya da şifre yanlış.':c.includes('too-many-requests')?'Çok fazla deneme oldu, biraz bekleyip tekrar dene.':
- c==='reset-wait'?'Şifre yenileme isteğin admin onayı bekliyor. Onaylanınca yeni şifrenle giriş yaparsın.':c==='reset-dup'?'Bu hesap için zaten bekleyen bir istek var, admin onayını bekle.':c==='no-user'?'Bu kullanıcı adıyla bir hesap yok.':c==='same-pw'?'Yeni şifre şimdikiyle aynı olamaz.':c.includes('requires-recent-login')?'Güvenlik için çıkış yapıp tekrar gir, sonra dene.':c==='bad-name'?'Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.':c==='name-taken'?'Bu kullanıcı adı alınmış, başka bir tane dene.':c==='bad-mail'?'E-posta adresi geçersiz.':c==='linked-login'?'Bu hesap e-posta ya da Google hesabına bağlandı. Oradan gir: e-postanı yaz ya da Google ile devam et.':c==='same-acct'?'Bu zaten şu an girdiğin hesap.':c==='linked-elsewhere'?'Bu eski hesap başka bir hesaba bağlanmış.':c==='banned'?'Bu eski hesap yasaklı, eşleştirilemez.':c==='run-open'?'Önce koşunu bitir, sonra eşleştir.':c==='old-new'?'Eşleştirmek için eski kullanıcı adıyla açılmış bir hesap lazım.':c.includes('popup-blocked')?'Tarayıcı Google penceresini engelledi. Açılır pencerelere izin verip tekrar dene.':c.includes('popup-closed')||c.includes('cancelled-popup')?'Google girişi kapatıldı.':c.includes('operation-not-allowed')?'Bu giriş yöntemi henüz açık değil.':c.includes('unauthorized-domain')?'Bu sayfa Google girişine henüz eklenmedi.':c.includes('account-exists-with-different-credential')?'Bu e-postayla başka yöntemle açılmış bir hesap var. O yöntemle gir.':c.includes('network')||c.includes('unavailable')?'İnternete ulaşılamadı. Bağlantını kontrol et.':c.includes('permission')?'Bu işleme izin yok.':'Bir şeyler ters gitti ('+(c||(e&&e.message)||'?')+').'}
+ c==='reset-wait'?'Şifre yenileme isteğin admin onayı bekliyor. Onaylanınca yeni şifrenle giriş yaparsın.':c==='reset-dup'?'Bu hesap için zaten bekleyen bir istek var, admin onayını bekle.':c==='no-user'?'Bu kullanıcı adıyla bir hesap yok.':c==='same-pw'?'Yeni şifre şimdikiyle aynı olamaz.':c.includes('requires-recent-login')?'Güvenlik için çıkış yapıp tekrar gir, sonra dene.':c==='bad-name'?'Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.':c==='name-taken'?'Bu kullanıcı adı alınmış, başka bir tane dene.':c==='same-name'?'Bu zaten şimdiki kullanıcı adın.':c==='name-wait'?'Kullanıcı adını saatte bir değiştirebilirsin, '+(e.min||1)+' dakika sonra tekrar dene.':c==='bad-mail'?'E-posta adresi geçersiz.':c==='linked-login'?'Bu hesap e-posta ya da Google hesabına bağlandı. Oradan gir: e-postanı yaz ya da Google ile devam et.':c==='same-acct'?'Bu zaten şu an girdiğin hesap.':c==='linked-elsewhere'?'Bu eski hesap başka bir hesaba bağlanmış.':c==='banned'?'Bu eski hesap yasaklı, eşleştirilemez.':c==='run-open'?'Önce koşunu bitir, sonra eşleştir.':c==='old-new'?'Eşleştirmek için eski kullanıcı adıyla açılmış bir hesap lazım.':c.includes('popup-blocked')?'Tarayıcı Google penceresini engelledi. Açılır pencerelere izin verip tekrar dene.':c.includes('popup-closed')||c.includes('cancelled-popup')?'Google girişi kapatıldı.':c.includes('operation-not-allowed')?'Bu giriş yöntemi henüz açık değil.':c.includes('unauthorized-domain')?'Bu sayfa Google girişine henüz eklenmedi.':c.includes('account-exists-with-different-credential')?'Bu e-postayla başka yöntemle açılmış bir hesap var. O yöntemle gir.':c.includes('network')||c.includes('unavailable')?'İnternete ulaşılamadı. Bağlantını kontrol et.':c.includes('permission')?'Bu işleme izin yok.':'Bir şeyler ters gitti ('+(c||(e&&e.message)||'?')+').'}
 function fbLoad(){if(ACC.ready)return ACC.ready;
  ACC.ready=(async()=>{const[app,auth,fs]=await Promise.all([import(FBU('app')),import(FBU('auth')),import(FBU('firestore'))]);
   ACC.F={...auth,...fs};const a=app.initializeApp(FB_CFG);ACC.auth=auth.initializeAuth(a,{persistence:[auth.indexedDBLocalPersistence,auth.browserLocalPersistence]});ACC.db=fs.getFirestore(a);
@@ -1169,12 +1182,13 @@ function fbLoad(){if(ACC.ready)return ACC.ready;
 // hesap türü: eski hesaplar kullanıcı adı + oyunun kendi adresiyle açılır, yeniler gerçek e-posta ya da Google ile
 const isLegacy=u=>!!(u&&u.email&&u.email.endsWith(MAIL)),hasPw=u=>!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==='password'));
 const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
-async function nameUsed(name){const F=ACC.F,db=ACC.db;const a=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',accKey(name)),F.limit(1)));if(!a.empty)return true;
+// v3.88: self verilirse (ad değiştirirken) oyuncunun kendi kaydı sayılmaz: kendi adının harflerini değiştirebilir, eski adına dönebilir
+async function nameUsed(name,self){const F=ACC.F,db=ACC.db,oth=q=>q.docs.some(d=>d.id!==self);const a=await F.getDocs(F.query(F.collection(db,'players'),F.where('key','==',accKey(name)),F.limit(2)));if(oth(a))return true;
  // v3.82: yeni hesapların anahtarı uid olduğu için ad, büyük/küçük harf biçimleriyle de aranır (YeniTest ile yenitest aynı sayılır)
  const n=name.trim(),lo=n.toLocaleLowerCase('tr'),vs=[...new Set([n,lo,n.toLocaleUpperCase('tr'),lo.charAt(0).toLocaleUpperCase('tr')+lo.slice(1),accKey(n)])];
- const b=await F.getDocs(F.query(F.collection(db,'players'),F.where('name','in',vs),F.limit(1)));if(!b.empty)return true;
+ const b=await F.getDocs(F.query(F.collection(db,'players'),F.where('name','in',vs),F.limit(2)));if(oth(b))return true;
  // oyuncu sayısı azken hepsi harf farkı gözetmeden karşılaştırılır (YeniTest = yenitest)
- try{const cnt=(await F.getCountFromServer(F.collection(db,'players'))).data().count;if(cnt<=600){const all=await F.getDocs(F.collection(db,'players'));const k=accKey(n);return all.docs.some(d=>accKey(String(d.data().name||''))===k)}}catch(e){}return false}
+ try{const cnt=(await F.getCountFromServer(F.collection(db,'players'))).data().count;if(cnt<=600){const all=await F.getDocs(F.collection(db,'players'));const k=accKey(n);return all.docs.some(d=>d.id!==self&&accKey(String(d.data().name||''))===k)}}catch(e){}return false}
 function accUser(u){if(u&&ACC.resetting)return;const{doc,onSnapshot,getDoc}=ACC.F;if(ACC.unsub){ACC.unsub();ACC.unsub=null}ACC.user=u;achFor(u&&u.uid);ACC.p=null;ACC.admin=false;ACC.granted=null;if((u&&u.uid)!==ACC.pendUid)pendFor(u&&u.uid);
  if(!u){accUI();return}
  ACC.unsub=onSnapshot(doc(ACC.db,'players',u.uid),s=>{if(!s.exists()){accCreate();return}ACC.needName=false;const p=s.data(),prev=ACC.p;ACC.p=p;
@@ -1234,6 +1248,14 @@ async function accSignIn(name,pass){await fbLoad();const F=ACC.F,key=accKey(name
  if(name.includes('@'))return await F.signInWithEmailAndPassword(ACC.auth,name.trim(),pass);
  try{return await F.signInWithEmailAndPassword(ACC.auth,await accMail(key),pass)}
  catch(e){let r=null;try{const d=await F.getDoc(F.doc(ACC.db,'resets',key));r=d.exists()?d.data():null}catch(_){}if(r&&r.st==='wait')throw{code:'reset-wait'};
+  // v3.88: adını değiştirmiş eski tip hesap yeni adıyla da girebilir: ad o hesabın giriş adına (key) çevrilir
+  if(okName(name)){let k2=null;try{const n=name.trim(),lo=n.toLocaleLowerCase('tr'),vs=[...new Set([n,lo,lo.charAt(0).toLocaleUpperCase('tr')+lo.slice(1)])];
+   const hit=x=>{const v=x.data();return typeof v.key==='string'&&v.key!==x.id&&v.key!==key&&accKey(String(v.name||''))===key};
+   const q=await F.getDocs(F.query(F.collection(ACC.db,'players'),F.where('name','in',vs),F.limit(3)));let d=q.docs.find(hit);
+   // farklı harf biçimiyle yazıldıysa (YeniAd ↔ yeniad) oyuncu sayısı azken hepsi taranır, nameUsed ile aynı yol
+   if(!d){const cnt=(await F.getCountFromServer(F.collection(ACC.db,'players'))).data().count;if(cnt<=600)d=(await F.getDocs(F.collection(ACC.db,'players'))).docs.find(hit)}
+   if(d)k2=d.data().key}catch(_){}
+   if(k2)return await F.signInWithEmailAndPassword(ACC.auth,await accMail(k2),pass)}
   // v3.82: eşleştirilip silinen eski hesabın adıyla girilirse doğru yol söylenir
   try{const q=await F.getDocs(F.query(F.collection(ACC.db,'players'),F.where('key','==',key),F.limit(1)));if(!q.empty&&(q.docs[0].data().merged||[]).length)throw{code:'linked-login'}}catch(x){if(x&&x.code==='linked-login')throw x}throw e}}
 // Şifremi unuttum: yeni şifreyle geçici bir hesap açılır ve istek yazılır; admin onaylayınca puanlar, arabalar ve modifiyeler o hesaba taşınır
@@ -1244,6 +1266,15 @@ async function accReset(name,pass){if(!okName(name))throw{code:'bad-name'};await
  try{const c=await F.createUserWithEmailAndPassword(ACC.auth,key+'-r'+Date.now().toString(36)+MAIL,pass);
   await F.setDoc(F.doc(db,'resets',key),{name:old.data().name,key,oldUid:old.id,newUid:c.user.uid,mail:c.user.email,st:'wait',at:F.serverTimestamp()})}
  finally{try{await F.signOut(ACC.auth)}catch(e){}ACC.resetting=false}}
+// v3.88: kullanıcı adını değiştirme: oyunda görünen ad (liderlik tabloları, online oda, sohbet) değişir.
+// Ad başkasında olamaz (büyük/küçük harf farkı da sayılmaz); saatte bir kez. Eski tip hesabın giriş adı (key) değişmez, girişte yeni ad da çalışır
+const NAME_GAP=3600e3;
+const nameWait=p=>{const t=p&&p.nmAt&&p.nmAt.toMillis?p.nmAt.toMillis():0;return t?Math.max(0,t+NAME_GAP-nowS()):0};
+async function accRename(name){const F=ACC.F,u=ACC.user,p=ACC.p;if(!u||!p)throw{code:'no-user'};if(p.ban)throw{code:'banned'};if(!okName(name))throw{code:'bad-name'};name=name.trim();
+ if(name===p.name)throw{code:'same-name'};const w=nameWait(p);if(w>0)throw{code:'name-wait',min:Math.ceil(w/60000)};
+ if(await nameUsed(name,u.uid))throw{code:'name-taken'};
+ await tmo(F.updateDoc(F.doc(ACC.db,'players',u.uid),{name,nmAt:F.serverTimestamp(),lastAt:F.serverTimestamp()}),12000);
+ try{await F.updateProfile(u,{displayName:name})}catch(e){}cfg.name=name;saveCfg();return name}
 async function accChangePw(cur,nw){const F=ACC.F,u=ACC.user;if(!u)throw{code:'no-user'};if(cur===nw)throw{code:'same-pw'};
  await F.reauthenticateWithCredential(u,F.EmailAuthProvider.credential(u.email,cur));await F.updatePassword(u,nw)}
 // v3.83: çıkışta koşu kapatılır; sunucu onaylamadan bekleyen puan silinmez, bu hesabın adına cihazda kalır
@@ -1332,30 +1363,31 @@ function accUI(){accKnown=true;bestShow();const box=$('accBox');if(!box)return;c
   $('accIn').onclick=()=>openAcct('in');$('accUp').onclick=()=>openAcct('up')}
  else if(!p&&ACC.needName){box.innerHTML='<span class="mut">Oyunda görünecek kullanıcı adını seç.</span><span class="row" style="margin:0"><button id="accNm" class="pri">Kullanıcı adı seç</button><button id="accOut">Çıkış</button></span>';$('accNm').onclick=()=>openAcct('nm');$('accOut').onclick=()=>accSignOut()}
  else if(!p){box.innerHTML='<span class="mut">Hesabın yükleniyor…</span>'}
- else{box.innerHTML=`<span><b>${esc(p.name)}</b> <span class="mut">·</span> <b class="pts">${fmt(p.points)}</b> <span class="mut">puan · rekor ${fmt(p.best)}${p.ban?' · <span style="color:#ff6b7a">yasaklı</span>':''}</span></span><span class="row" style="margin:0">${ACC.admin?'<button id="accAdm" class="pri">Admin paneli</button>':''}${hasPw(ACC.user)?'<button id="accPw">Şifre değiştir</button>':''}${isLegacy(ACC.user)?'':'<button id="accLn">Hesap eşleştir</button>'}<button id="accOut">Çıkış</button></span>`;
-  $('accOut').onclick=()=>accSignOut();if($('accPw'))$('accPw').onclick=()=>openAcct('ch');if($('accLn'))$('accLn').onclick=()=>openAcct('ln');if(ACC.admin)$('accAdm').onclick=openAdmin}
+ else{box.innerHTML=`<span><b>${esc(p.name)}</b> <span class="mut">·</span> <b class="pts">${fmt(p.points)}</b> <span class="mut">puan · rekor ${fmt(p.best)}${p.ban?' · <span style="color:#ff6b7a">yasaklı</span>':''}</span></span><span class="row" style="margin:0">${ACC.admin?'<button id="accAdm" class="pri">Admin paneli</button>':''}<button id="accRn">Adı değiştir</button>${hasPw(ACC.user)?'<button id="accPw">Şifre değiştir</button>':''}${isLegacy(ACC.user)?'':'<button id="accLn">Hesap eşleştir</button>'}<button id="accOut">Çıkış</button></span>`;
+  $('accOut').onclick=()=>accSignOut();$('accRn').onclick=()=>openAcct('rn');if($('accPw'))$('accPw').onclick=()=>openAcct('ch');if($('accLn'))$('accLn').onclick=()=>openAcct('ln');if(ACC.admin)$('accAdm').onclick=openAdmin}
  if(!$('garage').classList.contains('hide'))syncAll()}
 // giriş ekranı açıldığı yere döner (garajda araba/modifiye alırken açıldıysa garaja, online odadan açıldıysa odaya)
 let acctRet='home';function openAcct(m){const cur=screens.find(s=>!$(s).classList.contains('hide'));if(cur!=='acct')acctRet=cur==='garage'||cur==='online'?cur:'home';show('acct');acctMode(m)}
 function acctDone(){const r=acctRet;acctRet='home';if(r==='garage')openGarage();else if(r==='online'){show('online');renderOnlineUI()}else show('home')}
-function acctMode(m){const T={in:['Giriş yap','Giriş yap'],up:['Kayıt ol','Hesap aç'],fg:['Şifremi unuttum','Gönder'],ch:['Şifre değiştir','Şifreyi değiştir'],ln:['Hesap eşleştir','Eşleştir'],nm:['Kullanıcı adını seç','Devam']}[m];
+function acctMode(m){const T={in:['Giriş yap','Giriş yap'],up:['Kayıt ol','Hesap aç'],fg:['Şifremi unuttum','Gönder'],ch:['Şifre değiştir','Şifreyi değiştir'],ln:['Hesap eşleştir','Eşleştir'],nm:['Kullanıcı adını seç','Devam'],rn:['Kullanıcı adını değiştir','Değiştir']}[m];
  $('acctForm').dataset.m=m;$('acctTitle').textContent=T[0];$('acctGo').textContent=T[1];
- const U=$('acctU');U.readOnly=m==='ch';U.value=m==='ch'&&ACC.p?ACC.p.name:'';U.maxLength=m==='up'||m==='nm'||m==='ln'?16:80;
- $('acctUL').textContent={in:'Kullanıcı adı ya da e-posta',up:'Kullanıcı adı (oyunda görünür)',fg:'E-posta ya da kullanıcı adı',ch:'Kullanıcı adı',ln:'Eski kullanıcı adı',nm:'Kullanıcı adı (oyunda görünür)'}[m];
+ const U=$('acctU');U.readOnly=m==='ch';U.value=(m==='ch'||m==='rn')&&ACC.p?ACC.p.name:'';U.maxLength=m==='up'||m==='nm'||m==='ln'||m==='rn'?16:80;
+ $('acctUL').textContent={in:'Kullanıcı adı ya da e-posta',up:'Kullanıcı adı (oyunda görünür)',fg:'E-posta ya da kullanıcı adı',ch:'Kullanıcı adı',ln:'Eski kullanıcı adı',nm:'Kullanıcı adı (oyunda görünür)',rn:'Yeni kullanıcı adı'}[m];
  $('acctG').classList.toggle('hide',m!=='in'&&m!=='up');$('acctOr').classList.toggle('hide',m!=='in'&&m!=='up');$('acctERow').classList.toggle('hide',m!=='up');$('acctE').value='';$('acctE').required=m==='up';
  $('acctPL').textContent=m==='fg'?'Yeni şifre':m==='ch'?'Şimdiki şifre':m==='ln'?'Eski şifre':'Şifre';$('acctP2L').textContent=m==='ch'?'Yeni şifre':m==='fg'?'Yeni şifre (tekrar)':'Şifre (tekrar)';
  acctRows();
  $('acctP').setAttribute('autocomplete',m==='in'||m==='ch'||m==='ln'?'current-password':'new-password');
- $('acctSw').textContent=m==='up'?'Hesabın var mı? Giriş yap':m==='in'?'Hesabın yok mu? Kayıt ol':'Giriş ekranına dön';$('acctSw').classList.toggle('hide',m==='ch'||m==='ln'||m==='nm');$('acctFg').classList.toggle('hide',m!=='in');
+ $('acctSw').textContent=m==='up'?'Hesabın var mı? Giriş yap':m==='in'?'Hesabın yok mu? Kayıt ol':'Giriş ekranına dön';$('acctSw').classList.toggle('hide',m==='ch'||m==='ln'||m==='nm'||m==='rn');$('acctFg').classList.toggle('hide',m!=='in');
  $('acctHint').textContent={up:'Kullanıcı adı 3–16 harf, rakam, _ ya da nokta olabilir. Girişi e-postanla yaparsın; şifreni unutursan e-postana yenileme bağlantısı gelir. Şifre en az 6 karakter.',
   in:'Bu cihazda bir kere giriş yapman yeter, oyun seni hatırlar. Eski kullanıcı adınla da girebilirsin.',
   fg:'E-postanı yazarsan şifre yenileme bağlantısı e-postana gelir. Eski kullanıcı adıyla açtığın hesapta kullanıcı adını ve yeni şifreni yaz, admin onaylar.',
   ch:'Şimdiki şifreni ve yeni şifreni yaz. Yeni şifre en az 6 karakter.',
   ln:'Eski kullanıcı adınla ve şifrenle eşleştir: puanların, arabaların, modifiyelerin ve başarımların bu hesaba taşınır, kullanıcı adın eski adın olur, eski hesap silinir.',
-  nm:'Liderlik tablosunda bu ad görünür: 3–16 harf, rakam, _ ya da nokta.'}[m];
+  nm:'Liderlik tablosunda bu ad görünür: 3–16 harf, rakam, _ ya da nokta.',
+  rn:'Liderlik tablolarında ve online odada yeni adın görünür. Puanların, arabaların ve başarımların aynı kalır. 3–16 harf, rakam, _ ya da nokta; saatte bir kez değiştirebilirsin.'+(isLegacy(ACC.user)?' Girişte eski adını da yeni adını da kullanabilirsin.':'')}[m];
  for(const k of['acctP','acctP2','acctP3'])$(k).value='';$('acctErr').textContent=''}
 // şifre kutuları: kayıtta ve yenilemede tekrar, şifre değiştirmede üç kutu; e-postayla yenilemede ve ad seçerken şifre yok
-function acctRows(){const m=$('acctForm').dataset.m,mail=m==='fg'&&$('acctU').value.includes('@'),noP=m==='nm'||mail;
+function acctRows(){const m=$('acctForm').dataset.m,mail=m==='fg'&&$('acctU').value.includes('@'),noP=m==='nm'||m==='rn'||mail;
  $('acctPRow').classList.toggle('hide',noP);$('acctP').required=!noP;$('acctP2Row').classList.toggle('hide',noP||m==='in'||m==='ln');$('acctP3Row').classList.toggle('hide',m!=='ch');
  if(m==='fg')$('acctGo').textContent=mail?'Bağlantı gönder':'İstek gönder'}
 $('acctU').addEventListener('input',acctRows);
@@ -1367,17 +1399,17 @@ $('acctShow').addEventListener('change',()=>{for(const k of['acctP','acctP2','ac
 $('acctBack').addEventListener('click',()=>{$('acctU').readOnly=false;if($('acctForm').dataset.m==='nm'&&ACC.needName){accSignOut()}$('acctShow').checked=false;for(const k of['acctP','acctP2','acctP3']){$(k).value='';$(k).type='password'}acctDone()});
 $('acctForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('acctForm').dataset.m,n=$('acctU').value,pw=$('acctP').value,p2=$('acctP2').value,er=$('acctErr'),bt=$('acctGo');er.style.color='#ff6b7a';
  const mail=n.includes('@');
- if((m==='up'||m==='nm'||m==='ln'||(m==='in'&&!mail)||(m==='fg'&&!mail))&&!okName(n)){er.textContent='Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.';return}
+ if((m==='up'||m==='nm'||m==='rn'||m==='ln'||(m==='in'&&!mail)||(m==='fg'&&!mail))&&!okName(n)){er.textContent='Kullanıcı adı 3–16 karakter olmalı: harf, rakam, _ ya da nokta.';return}
  if(m==='up'&&!okMail($('acctE').value)){er.textContent='E-posta adresi geçersiz.';return}
  if((m==='up'||(m==='fg'&&!mail))&&pw!==p2){er.textContent='Şifreler aynı değil.';return}
  if(m==='ch'){if(p2!==$('acctP3').value){er.textContent='Yeni şifreler aynı değil.';return}if(p2.length<6){er.textContent='Yeni şifre en az 6 karakter olmalı.';return}}
- bt.disabled=true;er.style.color='';er.textContent={up:'Hesap açılıyor…',in:'Giriş yapılıyor…',fg:'Gönderiliyor…',ch:'Şifre değiştiriliyor…',ln:'Hesaplar eşleştiriliyor…',nm:'Kaydediliyor…'}[m];
+ bt.disabled=true;er.style.color='';er.textContent={up:'Hesap açılıyor…',in:'Giriş yapılıyor…',fg:'Gönderiliyor…',ch:'Şifre değiştiriliyor…',ln:'Hesaplar eşleştiriliyor…',nm:'Kaydediliyor…',rn:'Kontrol ediliyor…'}[m];
  try{let o=null;if(m==='up')await accSignUpMail(n,$('acctE').value,pw);else if(m==='in')await accSignIn(n,pw);else if(m==='fg'){if(mail)await accMailReset(n);else await accReset(n,pw)}
-  else if(m==='ch')await accChangePw(pw,p2);else if(m==='ln')o=await accLink(n,pw);
+  else if(m==='ch')await accChangePw(pw,p2);else if(m==='ln')o=await accLink(n,pw);else if(m==='rn')await accRename(n);
   else{if(await nameUsed(n))throw{code:'name-taken'};await accCreate(n.trim())}
   for(const k of['acctP','acctP2','acctP3'])$(k).value='';$('acctU').readOnly=false;
   if(m==='fg'){er.style.color='#19e3c8';er.textContent=mail?'Bu e-postayla bir hesap varsa şifre yenileme bağlantısı gönderdik. Gelen kutuna ve spam klasörüne bak.':'İsteğin admine gitti. Onaylanınca yeni şifrenle giriş yapabilirsin.';bt.disabled=false;return}
-  bt.disabled=false;acctDone();notify(m==='up'?'Hoş geldin '+n.trim()+'! E-postana onay bağlantısı gönderdik.':m==='ch'?'Şifren değişti':m==='ln'?'Hesaplar eşleşti: '+o.name+' hesabının puanları ve arabaları buraya geldi':m==='nm'?'Hoş geldin '+n.trim()+'!':'Giriş yapıldı','#19e3c8')}
+  bt.disabled=false;acctDone();notify(m==='up'?'Hoş geldin '+n.trim()+'! E-postana onay bağlantısı gönderdik.':m==='ch'?'Şifren değişti':m==='ln'?'Hesaplar eşleşti: '+o.name+' hesabının puanları ve arabaları buraya geldi':m==='nm'?'Hoş geldin '+n.trim()+'!':m==='rn'?'Kullanıcı adın artık '+n.trim():'Giriş yapıldı','#19e3c8')}
  catch(err){er.style.color='#ff6b7a';const c=(err&&err.code)||'';er.textContent=(m==='ch'||m==='ln')&&(c.includes('invalid-credential')||c.includes('wrong-password'))?(m==='ch'?'Şimdiki şifre yanlış.':'Eski kullanıcı adı ya da şifre yanlış.'):m==='up'&&c.includes('email-already-in-use')?'Bu e-postayla zaten bir hesap var. Giriş yap ya da şifreni yenile.':m==='up'&&c.includes('invalid-email')?'E-posta adresi geçersiz.':m==='in'&&mail&&c.includes('invalid-credential')?'E-posta ya da şifre yanlış.':fbErr(err)}bt.disabled=false});
 // araba satın alma
 async function acBuy(i){const id=PS[i].id;if(!ACC.user){openAcct('in');return}const p=ACC.p;if(!p)return;
@@ -1620,7 +1652,7 @@ function netUpdate(dt,now){
      if(pr.st==='crash'&&!wasCr)feed(nm+' kaza yaptı','#ff6b7a');
      if((pr.pt|0)!==r.ptSeq){r.ptSeq=pr.pt|0;if(pr.st==='run')feed(nm+' pite döndü','#ffc24a')}
      if(Array.isArray(pr.cm)&&pr.cm[0]!==r.cmSeq){r.cmSeq=pr.cm[0];const tx=String(pr.cm[1]||'').replace(/\s+/g,' ').trim().slice(0,90);if(tx)feed(nm+': '+tx,'#e9f1ff',true)}}}
-   r.sc=+pr.sc||0;r.mk=+pr.mk||0;r.bc=+pr.bc||0;r.sg=clamp(pr.sg|0,-1,2);r.bk=!!pr.bk;r.crash=pr.st==='crash';
+   r.sc=+pr.sc||0;r.mk=+pr.mk||0;r.bc=+pr.bc||0;r.sg=clamp(pr.sg|0,-1,2);r.pl=!!pr.pl;r.bk=!!pr.bk;r.crash=pr.st==='crash';
    {const pv=r.ride;r.ride=pr.st==='ride'&&pr.ps?String(pr.ps):null;if(state==='run'||state==='crash'){if(r.ride===online.me&&pv!==online.me)notify(r.n+' yanına oturdu','#19e3c8');else if(pv===online.me&&r.ride!==online.me)notify(r.n+' arabadan indi')}}
    if(q&&q.length>=5&&q.every(isFinite)){const jump=Math.hypot(q[0]-r.x,q[1]-r.y)>40;r.tx=q[0];r.ty=q[1];r.ta=q[2];r.vx=q[3];r.vy=q[4];r.pt=performance.now();if(jump||!r.seen){r.x=r.tx;r.y=r.ty;r.a=r.ta;r.seen=1}
     if(q.length>=10){r.st=clamp(+q[5],-1,1);r.rpm=clamp(+q[6],0,13000);r.thr=clamp(+q[7],0,1);r.gear=clamp(q[8]|0,-1,8);r.hb=!!q[9];if(q.length>=12){r.cuts=q[10]|0;r.cut=!!q[11]}}}
@@ -1633,7 +1665,7 @@ function netUpdate(dt,now){
  for(const[k]of online.rp)if(!online.peers.some(p=>p.peer===k))online.rp.delete(k);
  if(now-online.lastSend>66){
   online.lastSend=now;
-  const pr={v:NET_PROTO,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[state==='run'||state==='crash'||state==='ride'?car.si:cfg.car]||PS[0]).id,st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0],sg:hazard?2:sig,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
+  const pr={v:NET_PROTO,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[state==='run'||state==='crash'||state==='ride'?car.si:cfg.car]||PS[0]).id,st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0],sg:hazard?2:sig,pl:polL&&isPol()&&state!=='ride'?1:0,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
   if(online.isHost&&(state==='run'||state==='crash')){pr.npc=encodeNPCs();pr.t=r1(clockT);pr.dn=dens}else{pr.npc=null;pr.t=null;pr.dn=null}
   online.nr.presence(pr).catch(()=>{});
  }
@@ -1684,12 +1716,14 @@ const AU={
   const wn=noise(),wf=filt('bandpass',500,0.5);this.wg=gain(0);wn.connect(wf);wf.connect(this.wg);this.wg.connect(m);this.wf=wf;
   const sn=noise(),sf=filt('bandpass',1900,6);this.sq=osc('sawtooth',820);const sqf=filt('bandpass',1500,4);this.sqg=gain(0);sn.connect(sf);sf.connect(this.sqg);this.sq.connect(sqf);sqf.connect(this.sqg);this.sqg.connect(m);
   const h1=osc('square',415),h2o=osc('square',497),hf=filt('lowpass',1700,1);this.hg=gain(0);h1.connect(hf);h2o.connect(hf);hf.connect(this.hg);this.hg.connect(m);
+  // Civic FC5: polis kornası (kısa "dat", basılı tutunca "daaat") ve iki tonlu siren ("dadi dadi")
+  {const p1=osc('sawtooth',182),p2=osc('square',273),pf=filt('lowpass',1500,2);this.pg=gain(0);p1.connect(pf);p2.connect(pf);pf.connect(this.pg);this.pg.connect(m);this.so=osc('sawtooth',720);const sf=filt('lowpass',2600,1);this.srg=gain(0);this.so.connect(sf);sf.connect(this.srg);this.srg.connect(m);this.datT=0}
   // VTEC layer: a hard intake howl rich in high harmonics that only opens above the cam changeover
   this.v1=osc('sine',8);this.vf=filt('highpass',600,0.7);this.vf2=filt('peaking',2400,2);this.vf2.gain.value=7;this.vg=gain(0);this.v1.connect(this.vf);this.vf.connect(this.vf2);this.vf2.connect(this.vg);this.vg.connect(m);this.vOn=0;
   // other player's engine: the nearest car on the road gets its own voice, quieter and duller with distance
   this.r1=osc('sine',8);this.r2=osc('sine',8);const rg2=gain(0.4),rmix=gain(0.5);this.r1.connect(rmix);this.r2.connect(rg2);rg2.connect(rmix);const rsh=ac.createWaveShaper();{const n=1024,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(x*1.6)/Math.tanh(1.6)}rsh.curve=cv}this.rf=filt('lowpass',900,0.8);this.rg=gain(0);rmix.connect(rsh);rsh.connect(this.rf);this.rf.connect(this.rg);this.rg.connect(m);this.rsi=-1;this.rpeer=null;this.rcuts=0;
   this.si=-1;this.cuts=0;this.lt=0;this.lg=1;this.crk=0;this.np=0;this.boost=0;this.jt=0;
-  for(const g of[this.eg,this.tg,this.wg,this.sqg,this.hg,this.vg,this.rg])g._c=1;
+  for(const g of[this.eg,this.tg,this.wg,this.sqg,this.hg,this.vg,this.rg,this.pg,this.srg])g._c=1;
  },
  // CPU: a silent chain is unplugged from the mix after 0.5 s, so the phone stops computing its oscillators and filters
  gate(g,on,t){if(on){if(!g._c){g.connect(this.m);g._c=1}g._o=0}else if(g._c){if(!g._o)g._o=t+0.5;else if(t>g._o){g.disconnect();g._c=0;g._o=0}}},
@@ -1706,6 +1740,7 @@ const AU={
   const s2=ac.createBufferSource();s2.buffer=nb;const b2=ac.createBiquadFilter();b2.type='highpass';b2.frequency.value=2600;const g3=ac.createGain();g3.gain.setValueAtTime(v*0.55,t);g3.gain.exponentialRampToValueAtTime(0.001,t+0.018);s2.connect(b2);b2.connect(g3);g3.connect(this.m);s2.start(t,Math.random()*1.5);s2.stop(t+0.04)},
  burst(dur,f,q,vol,sweep){if(!this.ac)return;const ac=this.ac,t=ac.currentTime,s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.setValueAtTime(f,t);if(sweep)b.frequency.exponentialRampToValueAtTime(sweep,t+dur);b.Q.value=q;const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(b);b.connect(g);g.connect(this.m);s.start(t,Math.random());s.stop(t+dur+0.05)},
  tick(on){this.burst(0.025,on?2600:1900,3,0.35)},
+ dat(){if(this.ac)this.datT=this.ac.currentTime+0.16},
  crash(k){this.burst(0.5+k*0.6,400,0.7,0.9*k+0.2,120);this.burst(0.3,2500,1,0.4*k)},
  whoosh(){this.burst(0.35,600,1.2,0.5,2400)},
  shift(){},
@@ -1746,12 +1781,14 @@ const AU={
   const att=dd=>dd>220?0:1/(1+(dd/14)*(dd/14));
   // other players' horns: only heard inside 50 m, and louder the closer they are
   const hattn=dd=>dd>=50?0:Math.pow(1-dd/50,1.7);
-  let hv=live&&horn?0.22:0;if(online.on)for(const[pid,r]of online.rp)if(r.horn&&r.inGame){const dd=state==='ride'&&pid===ride.peer?0:Math.hypot(r.x-c.x,r.y-c.y);hv=Math.max(hv,0.22*hattn(dd))}
+  const pol=isPol(),pdat=live&&pol&&(horn||t<this.datT);let hv=live&&horn&&!pol?0.22:0;if(online.on)for(const[pid,r]of online.rp)if(r.horn&&r.inGame){const dd=state==='ride'&&pid===ride.peer?0:Math.hypot(r.x-c.x,r.y-c.y);hv=Math.max(hv,0.22*hattn(dd))}
   {let nr=null,nd=1e9,np=null;if(online.on&&(state==='run'||state==='crash'||state==='ride'))for(const[pid,r]of online.rp){if(!r.inGame||r.crash||(state==='ride'&&pid===ride.peer))continue;const dd=Math.hypot(r.x-c.x,r.y-c.y);if(dd<nd){nd=dd;nr=r;np=pid}}
    if(nr&&nd<160){if(this.rsi!==nr.c){const w=this.wave(nr.c);this.r1.setPeriodicWave(w);this.r2.setPeriodicWave(w);this.rsi=nr.c}if(this.rpeer!==np){this.rpeer=np;this.rcuts=nr.cuts|0}const rr=Math.max(nr.rpm||900,700),a=att(nd*0.55),rc=!!nr.cut,rl=rc?0:(nr.thr||0);this.r1.frequency.setTargetAtTime(rr/120,t,0.03);this.r2.frequency.setTargetAtTime(rr/120*1.004,t,0.03);this.rf.frequency.setTargetAtTime((300+rl*1400+rr*0.12)*(0.45+0.55*a),t,0.05);this.rg.gain.setTargetAtTime(live?a*(rc?0.03:0.06+rl*0.09):0,t,rc?0.006:0.04);
     if(live&&(nr.cuts|0)!==this.rcuts){const n=(nr.cuts|0)-this.rcuts;if(n>0&&n<6&&a>0.04)this.pop((0.3+Math.random()*0.2)*Math.min(1,a*1.4))}this.rcuts=nr.cuts|0}
    else{this.rg.gain.setTargetAtTime(0,t,0.1);this.rpeer=null}this.gate(this.rg,live&&!!nr&&nd<160,t)}
   this.hg.gain.setTargetAtTime(hv,t,0.015);this.gate(this.hg,hv>0,t);
+  this.pg.gain.setTargetAtTime(pdat?0.3:0,t,0.012);this.gate(this.pg,pdat,t);
+  {const sOn=live&&pol&&polS;if(sOn)this.so.frequency.setTargetAtTime(Math.floor(t/0.3)%2?720:960,t,0.008);this.srg.gain.setTargetAtTime(sOn?0.13:0,t,0.03);this.gate(this.srg,sOn,t)}
  }
 };
 
@@ -1777,7 +1814,8 @@ addEventListener('keydown',e=>{
  if(c==='KeyP'){if(e.shiftKey){toPit('Pite döndün');return}if(online.on){notify('Online oyunda duraklatma yok','#ffb36b')}else openPause();return}
  if(c==='KeyQ'){sig=sig===-1?0:-1;sigT=0;AU.tick(true)}
  if(c==='KeyE'){sig=sig===1?0:1;sigT=0;AU.tick(true)}
- if(c==='KeyH'){horn=true;flash=true;if(!online.on||online.isHost)hornAt(car.x,car.y)}
+ if(c==='KeyH'){horn=true;flash=true;if(isPol())AU.dat();if(!online.on||online.isHost)hornAt(car.x,car.y)}
+ if((c==='KeyL'||c==='KeyJ')&&isPol()){if(c==='KeyL')polL=!polL;else{polS=!polS;if(polS)polL=true}AU.tick(polL||polS)}
  if(c==='KeyF'&&!e.repeat){flash=true;AU.tick(true);if((state==='run')&&(!online.on||online.isHost))hornAt(car.x,car.y,130)}
  if(c==='KeyV'){camMode=(camMode+1)%CAMS.length;cfg.cam=camMode;saveCfg();notify(CAMS[camMode])}
 });
@@ -1824,7 +1862,8 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
    if(hold){if(pid!==null)return;pid=e.pointerId;try{b.setPointerCapture(pid)}catch(_){}b.classList.add('on');kd(hold,true);return}
    const k=b.dataset.k,a=b.dataset.a;
    if(k){kd(k,true);kd(k,false)}
-   else if(a==='hz'){if(state==='run'||state==='crash'){hazard=!hazard;AU.tick(true)}}
+   else if(a==='hz'){if(state==='run'||state==='crash'){if(isPol())polL=!polL;else hazard=!hazard;AU.tick(true)}}
+   else if(a==='sir'){if((state==='run'||state==='crash')&&isPol()){polS=!polS;if(polS)polL=true;AU.tick(true)}}
    else if(a==='tab'){T.board=!T.board}
    else if(a==='out'&&state==='ride'){if(uiOpen)resumeGame();endRide('Arabadan indin.')}
    else if(a==='up'&&state==='run'&&!uiOpen)shiftGear(1);
@@ -1847,7 +1886,7 @@ function lookFrame(dt){const live=state==='run'||state==='ride';
 }
 function reqTilt(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r!=='granted')notify('Eğim izni verilmedi, parmakla direksiyona geçtim','#ffb36b'),cfg.steer='touch',saveCfg(),syncAll()}).catch(()=>{})}catch(e){}}
 function goFull(){if(!isTouch)return;try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(e){}}
-function touchFrame(){if(!isTouch)return;if(T.tc===undefined)T.tc=0;if(++T.tc%20===0&&T.nt===0&&(T.id!==null||(T.holds||[]).some(b=>b.classList.contains('on'))))T.relAll&&T.relAll();const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);const bkC=!!(car&&isBike(car.si));if(tc.classList.contains('bike')!==bkC)tc.classList.toggle('bike',bkC);if(!ig)T.board=false;{const nw=performance.now();if(ig&&state==='run'&&cfg.steer==='tilt'&&!uiOpen){if(!T.igT)T.igT=nw;if(nw-T.igT>3000&&(!T.tiltT||nw-T.tiltT>3000)){cfg.steer='touch';saveCfg();syncAll();notify('Eğim sensöründen veri gelmiyor, parmakla direksiyona geçtim','#ffb36b')}}else T.igT=0}if(T.portOn!==(T.port&&online.on)){T.portOn=T.port&&online.on;$('rotOn').classList.toggle('hide',!T.portOn)}if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((20+170+10)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(96,Math.round(170*kc))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
+function touchFrame(){if(!isTouch)return;if(T.tc===undefined)T.tc=0;if(++T.tc%20===0&&T.nt===0&&(T.id!==null||(T.holds||[]).some(b=>b.classList.contains('on'))))T.relAll&&T.relAll();const ig=state==='run'||state==='crash'||state==='ride';const bc=document.body.classList;if(bc.contains('ingame')!==ig)bc.toggle('ingame',ig);if(bc.contains('ui')!==uiOpen)bc.toggle('ui',uiOpen);const tc=$('tc');const rd=state==='ride';if(tc.classList.contains('ride')!==rd)tc.classList.toggle('ride',rd);const mn=cfg.gbx==='manual';if(tc.classList.contains('man')!==mn)tc.classList.toggle('man',mn);const tl=cfg.steer==='tilt';if(tc.classList.contains('tilt')!==tl)tc.classList.toggle('tilt',tl);const bkC=!!(car&&isBike(car.si));if(tc.classList.contains('bike')!==bkC)tc.classList.toggle('bike',bkC);{const pc=isPol();if(tc.classList.contains('pol')!==pc)tc.classList.toggle('pol',pc);const hb=T.hzB||(T.hzB=tc.querySelector('.hz')),sb=T.sirB||(T.sirB=tc.querySelector('.sir')),ho=pc&&polL,so=pc&&polS;if(hb&&hb.classList.contains('pon')!==ho)hb.classList.toggle('pon',ho);if(sb&&sb.classList.contains('pon')!==so)sb.classList.toggle('pon',so)}if(!ig)T.board=false;{const nw=performance.now();if(ig&&state==='run'&&cfg.steer==='tilt'&&!uiOpen){if(!T.igT)T.igT=nw;if(nw-T.igT>3000&&(!T.tiltT||nw-T.tiltT>3000)){cfg.steer='touch';saveCfg();syncAll();notify('Eğim sensöründen veri gelmiyor, parmakla direksiyona geçtim','#ffb36b')}}else T.igT=0}if(T.portOn!==(T.port&&online.on)){T.portOn=T.port&&online.on;$('rotOn').classList.toggle('hide',!T.portOn)}if(!T.btn){T.btn=[...tc.querySelectorAll('.tb')]}{const kc=clamp(Math.min(hud.width/1280,hud.height/760),0.55,2.2)*innerWidth/Math.max(1,hud.width),top=Math.round((20+170+10)*kc)+'px',lt=Math.round(20*kc)+'px',bw=Math.max(96,Math.round(170*kc))+'px',rs=T.rs||(T.rs=tc.querySelector&&tc.querySelector('.rstk'));if(rs&&T.rsK!==top+lt+bw){T.rsK=top+lt+bw;rs.style.top=top;rs.style.left=lt;rs.style.setProperty('--w',bw)}}for(const b of T.btn){const k=b.dataset.k,a=b.dataset.a;const on=a==='tab'?T.board:a==='hz'?hazard:k==='KeyQ'?sig===-1:k==='KeyE'?sig===1:null;if(on!==null&&b.classList.contains('on')!==on)b.classList.toggle('on',on)}}
 // install as an app (only where the browser offers it)
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.add('show')});
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(isIOS&&!standalone)$('install').classList.add('show');
@@ -2402,6 +2441,8 @@ function fitPlates(g){if(g._pf)return;g._pf=1;const ms=[g.paint,g.apil,g.chrome,
  if(g.style==='civic'){// chrome CIVIC lettering on the boot lid, right of the plate
   o.set(0.5,0.79,8);d.set(0,0,-1);rc.set(o,d);const h=rc.intersectObjects(ms,false)[0];
   if(h){const n=h.face?h.face.normal:{y:0.2,z:0.98};g.stick={x:0.5,y:0.79,z:h.point.z+0.006,rx:-Math.atan2(n.y,n.z),kind:'civic'}}}
+ if(g.style==='i20'){// v3.88: "Furkan Çavuşlu" on the tailgate, under the rear plate
+  {const a=furkMat().asp,w=Math.min(0.56,0.075*a);placeStick(g,surf,0.84-0.11/2-0.012-w/a/2,w,w/a,'furkan')}}
  if(g.style==='egea'){// "İrem ♥ Mert" on the boot lid, between the chrome strip and the plate
   {const a=iremMat().asp,w=Math.min(0.66,0.15*a);placeStick(g,surf,0.862,w,w/a,'irem')}}}
 // a flat sticker laid on the body: tilt from the surface above and below it, pushed out until no corner sinks in
@@ -2425,6 +2466,7 @@ function civMat(){if(_civ)return _civ;const c=cvs(360,60,(x,w,h)=>{x.clearRect(0
  const t='C I V I C';x.lineWidth=6;x.strokeStyle='rgba(20,22,26,.85)';x.strokeText(t,w/2,h/2+2);const g=x.createLinearGradient(0,6,0,h-6);g.addColorStop(0,'#ffffff');g.addColorStop(0.5,'#9aa1a9');g.addColorStop(0.55,'#e8ecef');g.addColorStop(1,'#b8bec5');x.fillStyle=g;x.fillText(t,w/2,h/2+2)});
  _civ=new THREE.MeshPhongMaterial({map:tex(c),transparent:true,alphaTest:0.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,shininess:90,specular:0x888888});return _civ}
 let _irm=null;function iremMat(){return _irm||(_irm=scriptSticker(['İrem ','♥',' Mert'],110))}
+let _frk=null;function furkMat(){return _frk||(_frk=scriptSticker(['Furkan Çavuşlu'],110))}
 
 shinyMat.envMap=envCube;shinyMat.combine=THREE.MixOperation;shinyMat.reflectivity=0.08;
 // player cars
@@ -2621,7 +2663,7 @@ const PDEF=[
    for(const sd of[-1,1]){const x=sd*(W/2-0.12);C.push(bxS(0.01,0.012,0.5,sd*(W/2-0.142),belt-0.06,eyeF+0.2,'#b3b9c0'));I.push(bxS(0.012,0.004,0.48,x-sd*0.1,belt-0.245,eyeF+0.12,'#c8102e'))}}},
  // Fiat Fiorino (Bursa, Tofaş): short sloping nose, tall boxy cargo body, black plastic bumpers and side strips,
  // big swept headlights, tall tail lamps in the rear corners, twin rear barn doors with windows, sliding side door
- {player:1,style:'fiorino',cp:0.2,plate:'50 ABH 0405',L:3.86,W:1.72,col:'#f4f5f2',cl:0.17,wr:0.31,fa:3.86/2-0.75,wb:2.51,tk:1.47,tyw:0.185,
+ {player:1,style:'fiorino',cp:0.2,plate:'54 GB 997',L:3.86,W:1.72,col:'#f4f5f2',cl:0.17,wr:0.31,fa:3.86/2-0.75,wb:2.51,tk:1.47,tyw:0.185,
   top:[[0,0.56],[0.004,0.8],[0.008,1.2],[0.013,1.5],[0.022,1.64],[0.036,1.705],[0.06,1.732],[0.2,1.742],[0.36,1.742],[0.38,1.735],[0.384,1.72],[0.389,1.06],[0.395,1.045],[0.74,1.04],[0.775,1.015],[0.82,0.98],[0.875,0.935],[0.925,0.885],[0.958,0.84],[0.978,0.79],[0.992,0.72],[1,0.6]],
   gh:[[0.39,1.045],[0.39,1.722],[0.605,1.722],[0.765,1.03]],arc:0.01,wg:0.985,doors:2,rear:false,boot:false,bp:false,cowl:0.08,hoodIn:0.22,
   mir:'#1b1c1e',handle:'#1b1c1e',skirt:'#2a2c2f',
@@ -2807,6 +2849,38 @@ const PDEF=[
    for(const s of[-1,1]){C.push(beam(hF,fl,hF,top,s*xs,0.035,0.035,cg));C.push(beam(hF,top,eyeF+0.35,top-0.03,s*xs,0.03,0.03,cg));C.push(beam(hF,top-0.02,hF-0.55,fl+0.15,s*xs,0.03,0.03,cg))}
    C.push(bxS(2*xs,0.035,0.035,0,top,hF,cg));C.push(beam(hF,fl+0.1,hF,top,0,0.03,0.03,cg))}},
  {bike:1,style:'bike',kit:'r25',rim:'#1d4fd1',acc:'#1d4fd1',plate:'50 ABH 0405',L:2.09,W:0.73,col:'#1d4fd1',col2:'#15171b',col3:'#e9edf3',col4:'#9fb6e6',wb:1.38,rf:0.30,rr:0.31,rake:25,exh:[[0.211]],exy:0.375,exz:0.73},
+ // v3.88: Hyundai i20 (GB, 2014-2020): white five-door hatch, swept headlights with an LED strip, big black hexagon grille with the chrome H,
+ // fog lamps in black pods, tail lights wrapping round the rear corners, small roof spoiler, black lower bumper; "Furkan Çavuşlu" under the rear plate
+ {player:1,style:'i20',cp:0.2,plate:'54 FRK 558',noBadge:true,L:4.04,W:1.73,col:'#f2f3f1',cl:0.14,wr:0.31,fa:4.04/2-0.82,wb:2.57,tk:1.5,tyw:0.195,
+  top:[[0,0.55],[0.004,0.78],[0.01,0.92],[0.025,0.98],[0.05,1.0],[0.07,1.005],[0.4,0.995],[0.73,0.975],[0.78,0.94],[0.85,0.885],[0.92,0.83],[0.96,0.77],[0.985,0.69],[0.996,0.6],[1,0.52]],
+  gh:[[0.07,1.005],[0.16,1.44],[0.56,1.47],[0.73,0.975]],arc:0.02,wg:0.86,doors:4,rear:true,cowl:0.1,hoodIn:0.24,
+  ly:0.76,hx:0.6,hw:0.36,hh:0.11,ty:0.96,tx:0.66,tw:0.24,th:0.15,ry:0.86,rpy:0.84,fpy:0.45,exh:[[0.42]],eyeBack:0.85,fuel:1,
+  pf:0.75,cf:0.14,pr:0.5,cr:0.1,tumb:0.14,crown:0.03,rimR:0.7,handle:'#f2f3f1',skirt:'#1d1e21',mir:'#f2f3f1',
+  rim:{n:5,dbl:true,c:'#c9ced4',lip:'#c9ced4',cal:'#7a7f86',cap:'#1b2a5e'},sw:{n:3,r:0.18,badge:'#1b2a5e',grip:'#1e1f22',btn:'#c9ced4'},
+  int:{dash:'#1d1e21',acc:'#6b7078',seat:'#2a2c31',seat2:'#3a3d44',door:'#26282c',trim:'#2c2e33',liner:'#c9c9c4'},shirt:'#2b3a52',
+  lamps:g=>{const{H,Tl,C,M,W}=g;
+   for(const s of[-1,1]){
+    // swept headlight from the grille up into the wing, chrome bar inside and an LED strip along its lower edge
+    g.head(s*0.6,0.76,0.36,'proj1');g.dec(1,0.36,0.012,s*0.6,0.815,'#c9ced4',C,4,0.006);g.dec(1,0.3,0.012,s*0.6,0.705,'#e8f2ff',H,4,0.008);
+    // tail light wrapping the corner: red outer band, white reverse lamp inside
+    g.tail(s*0.66,0.96,0.24,0.15,'rect')}
+   // third brake light in the roof spoiler
+   Tl.push(bxS(0.3,0.03,0.03,0,1.45,g.rearF(1.45),'#fff'))},
+  more:g=>{const{S,M,C,L,W,Ff,Fr,col,roof,gh,o}=g,ra=o.wr+0.07;
+   // big black hexagon grille with a chrome frame and the slanted chrome H, lower intake and the fog lamps in black pods
+   g.dec(1,0.62,0.2,0,0.55,'#0e0f11',M,6,0.006);g.dec(1,0.64,0.012,0,0.655,'#c9ced4',C,6,0.01);
+   for(let i=0;i<3;i++)g.dec(1,0.58,0.008,0,0.5+i*0.05,'#2a2c30',M,6,0.01);
+   C.push(cylZ(0.06,0.02,24,0,0.69,g.frontF(0.69)+0.012,'#c9ced4'));M.push(cylZ(0.048,0.022,24,0,0.69,g.frontF(0.69)+0.014,'#1b2a5e'));
+   C.push(bxS(0.012,0.05,0.02,-0.014,0.69,g.frontF(0.69)+0.026,'#e8ecef'));C.push(bxS(0.012,0.05,0.02,0.014,0.69,g.frontF(0.69)+0.026,'#e8ecef'));C.push(bxS(0.04,0.01,0.02,0,0.69,g.frontF(0.69)+0.026,'#e8ecef'));
+   for(const s of[-1,1]){g.dec(1,0.2,0.1,s*0.58,0.38,'#0e0f11',M,1,0.012);g.H.push(cylZ(0.04,0.03,16,s*0.58,0.38,g.frontF(0.38)-0.004,'#fff'))}
+   g.dec(1,0.8,0.07,0,0.3,'#0e0f11',M,6,0.012);
+   // black lower bumpers and side sills
+   g.dec(-1,W-0.08,0.16,0,0.36,'#1d1e21',M,8,0.004);
+   for(const s of[-1,1])M.push(bxS(0.05,0.07,(Ff-Fr)-2*ra-0.06,s*(W/2+0.004),o.cl+0.05,(Ff+Fr)/2,'#1d1e21'));
+   // rear: chrome strip on the tailgate above the plate with the H badge, small spoiler at the top of the rear glass
+   g.dec(-1,0.62,0.012,0,0.96,'#c9ced4',C,4,0.006);C.push(cylZ(0.05,0.02,24,0,1.0,g.rearF(1.0)-0.006,'#c9ced4'));
+   S.push(bxS((g.Wg||W-0.24)+0.02,0.04,0.18,0,roof-0.006,gh[1][0]-0.03,col,6));
+   for(const[x]of o.exh)C.push(cylZ(0.04,0.14,14,x,o.cl+0.14,-L/2+0.02,'#a3a9b0'))}}
 ];
 // ---- motorcycles: one parametric model (RKS R250 first). A new bike only needs a PS entry with bike:1 and a PDEF entry with its
 // sizes and colours (wb wheelbase, rf/rr wheel radii, rake in degrees, col/col2 paint); the parts below scale from those numbers ----
@@ -2999,7 +3073,7 @@ function makePlayerMesh(g){const grp=new THREE.Group();
  let lever=null,hbl=null;if(!g.noLever){lever=new THREE.Mesh(leverGeo,intMat);lever.position.set(g.lever.x,g.lever.y,-g.lever.F);inner.add(lever);hbl=new THREE.Mesh(hbGeo,intMat);hbl.position.set(g.hbr.x,g.hbr.y,-g.hbr.F);inner.add(hbl)}
  fitPlates(g);
  for(const p of g.plates){const m=new THREE.Mesh(g.plateSty==='civic'?civPlateGeo:plateGeo,plateMat(g.plateTxt,g.plateSty));m.position.set(0,p.y,-p.F);m.rotation.y=p.r;grp.add(m)}
- if(g.stick){const k=g.stick.kind,m=k==='civic'?new THREE.Mesh(civGeo,civMat()):new THREE.Mesh(new THREE.PlaneGeometry(g.stick.w,g.stick.h),(k==='irem'?iremMat():stickMat()).mat);m.position.set(g.stick.x,g.stick.y,g.stick.z);m.rotation.x=g.stick.rx||0;grp.add(m)}
+ if(g.stick){const k=g.stick.kind,m=k==='civic'?new THREE.Mesh(civGeo,civMat()):new THREE.Mesh(new THREE.PlaneGeometry(g.stick.w,g.stick.h),(k==='irem'?iremMat():k==='furkan'?furkMat():stickMat()).mat);m.position.set(g.stick.x,g.stick.y,g.stick.z);m.rotation.x=g.stick.rx||0;grp.add(m)}
  if(g.heart){const m=new THREE.Mesh(heartGeo,heartMat());m.position.set(g.heart.x,g.heart.y,g.heart.z);grp.add(m)}
  grp.userData={tail,L,R,g,wheels,brakes,inner,sw,arms,drv,pas,clu,mir,sms,lever,hbl,body,bodyC,apil,spin:0,player:true};scene.add(grp);return grp}
 function makeVehMesh(g){if(g.bike)return makeBikeMesh(g);if(g.player)return makePlayerMesh(g);const grp=new THREE.Group();const body=new THREE.Mesh(g.body,g.matte?shinyMat:vcMat);body.castShadow=true;body.receiveShadow=true;grp.add(body);
@@ -3258,6 +3332,8 @@ function placeVeh(id,key,g,x,y,ang,o){
  if(o.fl){qAdd(flashQ,X+fx*L/2,Z+fz*L/2,fx,fz,o.me?80:60,o.me?17:15,0.06,0);const rx2=-fz,rz2=fx;if(BL){for(const p of BL.h)for(let i=0;i<(o.fp?1:3);i++)glow(p.x,p.y,p.z,1,0.97,0.85)}else for(const s of[-1,1])for(let i=0;i<(o.fp?1:3);i++)glow(X+fx*(L/2+0.12)+rx2*s*(Wd/2-0.32),0.75,Z+fz*(L/2+0.12)+rz2*s*(Wd/2-0.32),1,0.97,0.85)}
  const rxx=-fz,rzz=fx;const tb=o.brk?1:NIGHT*0.55;if(tb>0.05){if(BL)glow(BL.t.x,BL.t.y,BL.t.z,tb,0.05*tb,0.05*tb);else for(const s of[-1,1])glow(X-fx*(L/2+0.1)+rxx*s*(Wd/2-0.3),0.75,Z-fz*(L/2+0.1)+rzz*s*(Wd/2-0.3),tb,0.05*tb,0.05*tb)}
  if((sL||sR)&&blink)for(const s of[-1,1]){if(s<0&&!sL||s>0&&!sR)continue;if(BL){for(const p of BL[s<0?'L':'R'])glow(p.x,p.y,p.z,1,0.55,0.05)}else for(const e of[1,-1])glow(X+fx*e*(L/2+0.1)+rxx*s*(Wd/2-0.05),0.7,Z+fz*e*(L/2+0.1)+rzz*s*(Wd/2-0.05),1,0.55,0.05)}
+ // Civic FC5 çakarı: ızgarada, ön camın ve arka camın üstünde kırmızı/mavi çift çakma
+ if(o.pol){const ph=Math.floor(simT/0.075)%8,lo=ph===0||ph===2,ro=ph===4||ph===6;if(lo||ro){const sd=lo?-1:1,cr=lo?1:0.08,cg=lo?0.05:0.25,cb=lo?0.08:1;for(const[e,yy,ww]of[[L/2+0.08,0.62,0.28],[L*0.06,1.3,0.32],[-L*0.3,1.28,0.32]])for(let i=0;i<3;i++)glow(X+fx*e+rxx*sd*ww,yy,Z+fz*e+rzz*sd*ww,cr,cg,cb)}}
  glowSm=false;
  return m;
 }
@@ -3548,7 +3624,9 @@ function render(dt){
  for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
- const pk=car.si;const pm=placeVeh('me','p'+pk+modKey(pk),playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
+ // siren açıkken öndeki araçlar kornadaki gibi yol verir
+ if(polS&&isPol()&&state==='run'&&(!online.on||online.isHost)&&(polHn-=FDT)<=0){polHn=0.8;hornAt(car.x,car.y,140)}
+ const pk=car.si;const pm=placeVeh('me','p'+pk+modKey(pk),playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,pol:polL&&isPol(),lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;const fk=live?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT):0;if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
  {const dd=Math.hypot(car.x-odoX,car.y-odoY);odoX=car.x;odoY=car.y;if(dd<60)odo+=dd/1000}// v3.84: gerçekten gidilen yol (duraklatmada/menüde artmaz, düşük FPS'te eksik saymaz, pit ışınlanması sayılmaz)
  const ckOn=cmv===2&&(pm.userData.player||pm.userData.bike)&&(state==='run'||state==='crash'||riding);
  if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{acc:pm.userData.g.acc,lean:car.lean||0,wc:(car.wcT||0)>0,red:car.spec.rpmUp,rpm:car.rpm,max:car.spec.rpmMax,vmax:car.spec.vDial,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:false,bst:car.bst||0,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
@@ -3557,7 +3635,7 @@ function render(dt){
  for(const n of npcs){const g=npcGeo(n.ti,n.ci),x=rx(n.s)+n.d+n.bd,vx=rdx(n.s)*n.v+n.vd+n.bvd,ang=n.v>1?Math.atan2(vx,n.v):Math.atan(rdx(n.s));if(Math.abs(n.s-car.y)>700)continue;placeVeh('n'+n.id,'n'+n.ti+'_'+n.ci,g,x,n.s,ang,{brk:n.brk,sig:n.hz>0?2:n.sig})}
  for(const o of opp){const g=npcGeo(o.ti,o.ci),x=rx(o.s)+o.d,ang=Math.PI+Math.atan(rdx(o.s));placeVeh('o'+o.id,'n'+o.ti+'_'+o.ci,g,x,o.s,ang,{brk:false,sig:0})}
  // remote
- if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}{const rm=placeVeh('r'+peer,'p'+r.c,playerGeo(r.c),r.x,r.y,r.a,{crashT:r.crash?(r._ct=(r._ct||0)+FDT):(r._ct=0,-1),brk:r.bk,sig:r.sg,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl});r._fs=r._fs||{};const fk=flameUpd(r._fs,r.gear||1,r.thr||0,r.rpm||0,PS[r.c].rpmMax,r.cuts??null,FDT);if(fk)drawFlame(rm,PDEF[r.c],fk)}let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
+ if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}{const rm=placeVeh('r'+peer,'p'+r.c,playerGeo(r.c),r.x,r.y,r.a,{crashT:r.crash?(r._ct=(r._ct||0)+FDT):(r._ct=0,-1),brk:r.bk,sig:r.sg,pol:r.pl,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl});r._fs=r._fs||{};const fk=flameUpd(r._fs,r.gear||1,r.thr||0,r.rpm||0,PS[r.c].rpmMax,r.cuts??null,FDT);if(fk)drawFlame(rm,PDEF[r.c],fk)}let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
  for(const[peer,lb]of labels){const r=online.rp.get(peer);if(!r||!r.inGame||!online.on||(riding&&peer===ride.peer)){lb.visible=false}}
  for(const[id,m]of vm)if(!m.userData.alive){freeMesh(m);vm.delete(id)}
  // lamp glows
@@ -3676,6 +3754,10 @@ function sendChat(){const i=$('chatIn');const tx=String(i.value||'').replace(/\s
 $('chatSend').addEventListener('click',sendChat);
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}else if(e.key==='Escape'){e.preventDefault();$('chatIn').blur();resumeGame()}});
 function resumeGame(){paused=false;if(LB.pz&&LB.runT){LB.runT=performance.now();LB.pz=0}hideAll()}
+// @blur-pause-begin BF-02: tek kişilikte pencere odağı gidince (Alt+Tab, bildirim perdesi, başka uygulama) oyun duraklar;
+// tuşlar bırakıldığı için araba kontrolsüz akıyor, zamana karşı modda süre işliyordu. Online'da duraklatma yok.
+{const bp=()=>{if(state==='run'&&!online.on&&!uiOpen)openPause()};addEventListener('blur',bp);document.addEventListener('visibilitychange',()=>{if(document.hidden)bp()})}
+// @blur-pause-end
 $('resume').addEventListener('click',resumeGame);
 $('pPit').addEventListener('click',()=>{resumeGame();if(state==='ride'){endRide('Arabadan indin.');return}toPit('Pite döndün')});
 $('crPit').addEventListener('click',crashPit);$('crMenu').addEventListener('click',()=>{hideAll();$('pMenu').click()});
