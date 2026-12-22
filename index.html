@@ -21,7 +21,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 'Space Grotesk',system-ui,sans-serif;overflow:hidden}
 canvas{display:block}
-#gl{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated}
+#gl{position:fixed;inset:0;width:100vw;height:100vh}
 #hud{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}
 .ov{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;background:radial-gradient(ellipse at 50% 20%,rgba(9,24,52,.55),rgba(3,7,16,.9));overflow:auto;padding:max(24px,4vh,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5}
 .achHF{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hide{display:none!important}
@@ -59,7 +59,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
 .achL>div.rw{border-color:#ffd84a;opacity:1;cursor:pointer;background:rgba(255,216,74,.07);user-select:none;-webkit-user-select:none;touch-action:manipulation}.achL>div.rw.arm{background:rgba(255,216,74,.22)}.achL>div.busy{opacity:.5;pointer-events:none}
 .achL>div.pg{background:linear-gradient(90deg,rgba(25,227,200,.12) var(--q),transparent var(--q))}.achV{text-align:right;white-space:nowrap;font-weight:700}.achV small{display:block;font-weight:400;font-size:11px}
 .achH{margin:16px 0 4px;font-size:16px}.achH small{color:#8fa2c4;font-weight:400;font-size:12px;margin-left:6px}.achFoot{margin-top:14px;justify-content:space-between;position:sticky;bottom:0}.lzS{height:1px;border:0!important;padding:0!important;margin:0!important}
-.carc canvas{width:100%;height:auto;image-rendering:pixelated;background:linear-gradient(#17284a,#0b1529);border-radius:8px}
+.carc canvas{width:100%;height:auto;background:linear-gradient(#17284a,#0b1529);border-radius:8px}
 .carc b{font-size:16px}
 .carc span{font:500 13px/1.3 'Space Grotesk';color:var(--mut)}
 .hp{font:700 13px 'Silkscreen',monospace;color:var(--org)}
@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v4.01</div>
-<script>window.MAKAS_BUILD='202612222253'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v4.02</div>
+<script>window.MAKAS_BUILD='202612230000'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -2168,7 +2168,8 @@ function readInput(dt){
 
 // ================= 3D scene =================
 let glLost=false;gl.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;notify('Ekran kartı bağlantısı koptu, geri geliyor…','#ffb02e')},false);gl.addEventListener('webglcontextrestored',()=>{glLost=false;try{resize()}catch(e){}notify('Görüntü geri geldi','#19e3c8')},false);
-const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:!(isTouch&&devicePixelRatio>=2),powerPreference:'high-performance'});renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,// mm v4.06: edges smoothed on phones too (the dynamic resolution still drops the resolution if the phone gets slow)
+powerPreference:'high-performance'});renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,0.3,isTouch?640:1100);
 scene.fog=new THREE.Fog(0x8fc0e8,160,720);
@@ -2188,7 +2189,8 @@ function qualStep(P,fps,s,v){s=Math.min(Math.max(s,0),0.25);P.su+=s;P.sd+=s;if(P
  return v}
 // telefonda kare sınırı: çizim zamanı aralık kadar ilerler (90 Hz ekranda 45 değil 60 kare); çok gecikince yeniden hizalanır
 function frameGate(G,t,iv){const e=t-G.d;if(e<iv-3)return false;G.d=e>=iv*2?t:G.d+iv;return true}
-function resize(){const pr=([Math.min(devicePixelRatio,isTouch?1.5:2),Math.min(devicePixelRatio,1),0.42][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0;{const ms=sh&&!isTouch?4096:2048;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();{const hr=Math.min(devicePixelRatio,isTouch?1.5:2);hud.width=Math.round(innerWidth*hr);hud.height=Math.round(innerHeight*hr)}}
+function resize(){const pr=([Math.min(devicePixelRatio,isTouch?1.5:2),Math.min(devicePixelRatio,1),0.42][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0;{const ms=sh&&!isTouch?4096:2048;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);gl.style.imageRendering=cfg.pix===2?'pixelated':'auto';// mm v4.06: only the retro pixel setting is blocky; otherwise a lower resolution is smoothed, not shown as big pixels
+camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();{const hr=Math.min(devicePixelRatio,isTouch?1.5:2);hud.width=Math.round(innerWidth*hr);hud.height=Math.round(innerHeight*hr)}}
 const hud=$('hud'),hx=hud.getContext('2d');
 addEventListener('resize',resize);
 
@@ -4101,6 +4103,23 @@ $('vol').addEventListener('input',e=>{cfg.vol=+e.target.value;saveCfg();AU.vol()
 $('openLb').addEventListener('click',lbOpen);$('openAch').addEventListener('click',achOpen);$('achBack').addEventListener('click',()=>show('home'));$('achWait').addEventListener('click',achWaitOpen);$('achAll').addEventListener('click',achAllTap);$('achWBack').addEventListener('click',achOpen);for(const id of['achRw','achList'])$(id).addEventListener('click',e=>{const r=e.target.closest('.rw');if(r)achTap(r)});$('lbBack').addEventListener('click',()=>show('home'));$('lbRe').addEventListener('click',lbOpen);
 // a name that belongs to someone else keeps you on the menu until you change it
 const nameTaken=()=>false;
+// mm v4.06: car cards show a real 3D render of each car (the flat side drawing stays only until the render is ready)
+const ICO={r:null,cache:new Map(),q:[],busy:false};
+function icoPut(img,c){if(c.width!==img.width){c.width=img.width;c.height=img.height}const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height)}
+function icon3D(i,c){const hit=ICO.cache.get(i);if(hit){icoPut(hit,c);return}ICO.q.push([i,c]);if(!ICO.busy){ICO.busy=true;requestAnimationFrame(icoStep)}}
+function icoStep(){const it=ICO.q.shift();if(!it){ICO.busy=false;return}try{const[i,c]=it;let img=ICO.cache.get(i);if(!img){img=icoRender(i);ICO.cache.set(i,img)}icoPut(img,c)}catch(e){console.warn('icon3D',e)}requestAnimationFrame(icoStep)}
+function icoRender(i){
+ if(!ICO.r){const r=new THREE.WebGLRenderer({canvas:document.createElement('canvas'),antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(440,180,false);r.setClearColor(0x000000,0);
+  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xe4eef8,0x3b3631,1.5));const d=new THREE.DirectionalLight(0xfff2dc,2.3);d.position.set(-5,7,-4);sc.add(d);const d2=new THREE.DirectionalLight(0xa8c8ff,0.7);d2.position.set(6,3,5);sc.add(d2);
+  ICO.r={r,sc,cam:new THREE.PerspectiveCamera(22,440/180,0.1,200)}}
+ const{r,sc,cam}=ICO.r,G=playerGeo(i),m=makeVehMesh(G);sc.add(m);m.updateMatrixWorld(true);
+ const bb=new THREE.Box3(),tb=new THREE.Box3(),tv=new THREE.Vector3();m.traverse(o=>{if(!o.isMesh||!o.visible||!o.geometry||o.material===M_HEAD||o.material===M_TAIL)return;o.geometry.computeBoundingBox();tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);if(tb.getSize(tv).length()<7)bb.union(tb)});bb.min.y=Math.max(bb.min.y,-0.05);// fit the car itself: skip lamp glow and anything far bigger than a vehicle
+ const dir=new THREE.Vector3(-0.86,0.26,-0.44).normalize(),tg=bb.getCenter(new THREE.Vector3()),C=[],p=new THREE.Vector3();for(let k=0;k<8;k++)C.push(new THREE.Vector3(k&1?bb.max.x:bb.min.x,k&2?bb.max.y:bb.min.y,k&4?bb.max.z:bb.min.z));// front-left three-quarter, a little from above (the nose points to -z)
+ let dist=bb.getSize(p).length()*1.5;
+ for(let it=0;it<6;it++){cam.position.copy(tg).addScaledVector(dir,dist);cam.lookAt(tg);cam.updateMatrixWorld();let x0=9,x1=-9,y0=9,y1=-9;for(const c of C){p.copy(c).project(cam);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
+  const vh=Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*dist,hw=vh*cam.aspect;tg.addScaledVector(p.setFromMatrixColumn(cam.matrixWorld,0),(x0+x1)/2*hw).addScaledVector(p.setFromMatrixColumn(cam.matrixWorld,1),(y0+y1)/2*vh);dist*=Math.max((x1-x0)/2/0.9,(y1-y0)/2/0.86)}// centre the car and bring the camera as close as the card allows
+ cam.position.copy(tg).addScaledVector(dir,dist);cam.lookAt(tg);r.render(sc,cam);sc.remove(m);
+ return cvs(440,180,x=>x.drawImage(r.domElement,0,0))}
 function carIcon(i){if(isBike(i))return bikeIcon(i);const p=playerGeo(i).prof;return cvs(220,90,(x,w,h)=>{const sc=w*0.88/p.L,ox=w/2,oy=h-6;const Q=(F,y)=>[ox-F*sc,oy-y*sc];
  const poly=(pts,fill)=>{x.beginPath();let first=true;for(const q of pts){if(q.arc){const[cx,cy,r]=q.arc;for(let k=0;k<=12;k++){const t=k/12*Math.PI;const[a,b]=Q(cx+r*Math.cos(t),cy+r*Math.sin(t));x.lineTo(a,b)}continue}const[a,b]=Q(q[0],q[1]);first?x.moveTo(a,b):x.lineTo(a,b);first=false}x.closePath();x.fillStyle=fill;x.fill()};
  const[g0,g1]=[Q(0,1.4),Q(0,0.1)];const gr=x.createLinearGradient(0,g0[1],0,g1[1]);gr.addColorStop(0,'#fff');gr.addColorStop(0.12,p.col);gr.addColorStop(1,p.col);
@@ -4108,7 +4127,7 @@ function carIcon(i){if(isBike(i))return bikeIcon(i);const p=playerGeo(i).prof;re
  {const gr2=x.createLinearGradient(0,g0[1],0,g1[1]);gr2.addColorStop(0,'rgba(255,255,255,.35)');gr2.addColorStop(0.5,'rgba(255,255,255,0)');poly(p.pts,gr2)}
  for(const F of[p.Ff,p.Fr]){const[a,b]=Q(F,p.wr);x.fillStyle='#0d0d0d';x.beginPath();x.arc(a,b,p.wr*sc,0,TAU);x.fill();x.fillStyle='#a6adb5';x.beginPath();x.arc(a,b,p.wr*sc*0.62,0,TAU);x.fill();x.fillStyle='#4a5058';x.beginPath();x.arc(a,b,p.wr*sc*0.2,0,TAU);x.fill()}
  const[hx2,hy2]=Q(p.L/2-0.08,0.66);x.fillStyle='rgba(255,244,214,.95)';x.fillRect(hx2,hy2-2,5,3)})}
-function buildCars(){const el=$('cars');{const mb=$('modBox');if(mb&&mb.parentNode===el)el.after(mb)}el.innerHTML='';PS.map((s,i)=>[s,i]).sort((a,b)=>(a[0].rank??a[0].hp)-(b[0].rank??b[0].hp)).forEach(([s,i])=>{const b=document.createElement('button');b.className='carc';b.dataset.i=i;b.appendChild(carIcon(i));const nm=document.createElement('b');nm.textContent=s.name;const hp=document.createElement('span');hp.className='hp';hp.textContent=s.hp+' HP · '+displayMass(s)+' kg · '+s.rpmMax+' devir'+(s.gears.length>6?' · '+s.gears.length+' vites':'');const nt=document.createElement('span');nt.textContent=(s.bike?'Motosiklet':DRV[s.drv])+'. '+s.note;const lk=document.createElement('span');lk.className='lk';b.append(nm,hp,nt,lk);b.addEventListener('click',()=>{if(carLocked(i)){if(cfg.rmode==='test'){RUN.tc=i;ACC.buyArm=null;syncAll();return}acBuy(i);return}if(cfg.rmode==='test')RUN.tc=null;ACC.buyArm=null;cfg.car=i;delete cfg.carPref;saveCfg();syncAll()});el.appendChild(b)})}
+function buildCars(){const el=$('cars');{const mb=$('modBox');if(mb&&mb.parentNode===el)el.after(mb)}el.innerHTML='';PS.map((s,i)=>[s,i]).sort((a,b)=>(a[0].rank??a[0].hp)-(b[0].rank??b[0].hp)).forEach(([s,i])=>{const b=document.createElement('button');b.className='carc';b.dataset.i=i;{const ic=carIcon(i);b.appendChild(ic);icon3D(i,ic)}const nm=document.createElement('b');nm.textContent=s.name;const hp=document.createElement('span');hp.className='hp';hp.textContent=s.hp+' HP · '+displayMass(s)+' kg · '+s.rpmMax+' devir'+(s.gears.length>6?' · '+s.gears.length+' vites':'');const nt=document.createElement('span');nt.textContent=(s.bike?'Motosiklet':DRV[s.drv])+'. '+s.note;const lk=document.createElement('span');lk.className='lk';b.append(nm,hp,nt,lk);b.addEventListener('click',()=>{if(carLocked(i)){if(cfg.rmode==='test'){RUN.tc=i;ACC.buyArm=null;syncAll();return}acBuy(i);return}if(cfg.rmode==='test')RUN.tc=null;ACC.buyArm=null;cfg.car=i;delete cfg.carPref;saveCfg();syncAll()});el.appendChild(b)})}
 function renderOnlineUI(){
  const st=$('onStat');
  if(online.status==='wait')st.textContent='Online bağlantısı hazırlanıyor…';
