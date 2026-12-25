@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v4.10</div>
-<script>window.MAKAS_BUILD='202612251216'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v4.11</div>
+<script>window.MAKAS_BUILD='202612251812'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -538,6 +538,7 @@ const EBK={supra:2.4,r34:2.4,mustang:2.8,f458:2.2,sahin:3,egea:4,civic:2.6,fiori
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};const isBike=i=>!!(PS[i]&&PS[i].bike);
 
 function torqueF(r,s){if(s.tc)return tabL(s.tc,r);if(s.vt){const lo=0.5+0.22*smooth((r-1200)/3200),hi=1.18-0.2*smooth((r-7700)/800);return lo+(hi-lo)*smooth((r-s.vt+120)/240)}if(s.dsl)return r<3000?0.6+0.4*smooth((r-1100)/900):1-0.55*(r-3000)/(s.rpmMax-3000);return r<6200?0.62+0.38*smooth((r-1200)/3300):1-0.22*(r-6200)/(s.rpmMax-6200)}
+const ebLo=u=>{const q=clamp((Math.abs(u)*3.6-20)/70,0,1);return q*q*(3-2*q)};
 // one tyre curve for both axles: peak near 8.5 degrees of slip, then a gentle fall to about 85% when fully sideways
 function tyre(a){return Math.sin(1.4*Math.atan(14*a))}
 function newCar(i){return{spec:PS[i],si:i,x:0,y:0,a:0,vx:0,vy:0,w:0,steer:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,ck:0,kick:0,ax:0,dl:0,fyf:0,fyr:0,espT:0,tcsT:0,absT:0,spin:0,u:0,wl:0,ar:0,hb:false,in:{thr:0,brk:0,kb:0,steerN:0,mouse:false,assist:true,tcs:false,esp:true,hb:false,boost:false,clutch:false,manual:false}}}
@@ -763,8 +764,10 @@ function stepCar(c,h){
  // v4.28 (Arda: Fiesta "diferansiyel yavaşlamasını arttır, araba yavaşlamıyor"): an optional extra engine brake (s.ebk, m/s² in 1st gear
  // at the limiter): it grows with the overall ratio and the revs, so it is strong in low gears high up and weak in top gear. It fades in
  // over about 0.25 s after a lift and drops at once on throttle or clutch, so a quick lift between gears does not jerk. Other cars: 0
+ // BF-54 (v4.33): the extra engine brake fades out at town speed (full from 90 km/h, half near 55, none below 20), so lifting in slow traffic
+ // no longer feels like braking or stops the car in gear; at higher speeds it is as strong as before and the Fiesta stays the strongest
  let eb2=0;if(s.ebk){const on=thr<0.05&&c.gear>0&&!clutchIn?1:0;c.ebs=approach(c.ebs||0,on,h*(on?4:12));
-  if(c.ebs>0&&c.gear>0)eb2=-m*s.ebk*c.ebs*Math.pow(ratio/s.gears[0],0.6)*(0.3+0.7*clamp(c.eng/s.rpmMax,0,1.05))*Math.tanh(u/4)}
+  if(c.ebs>0&&c.gear>0)eb2=-m*s.ebk*c.ebs*Math.pow(ratio/s.gears[0],0.6)*(0.3+0.7*clamp(c.eng/s.rpmMax,0,1.05))*Math.tanh(u/4)*ebLo(u)}
  const Fx=Fxr+Fxf*cd-Fyf*sd+drag+rr+eb+eb2;
  const Fy=Fyr+Fyf*cd+Fxf*sd-0.4*wl*Math.abs(wl)+arFy;
  const Mz=a*(Fyf*cd+Fxf*sd)-b*Fyr+Mhelp;
@@ -1082,7 +1085,7 @@ function startRide(peer){{const r=online.rm||['oto','clr'];setEnv(r[0],r[1])}con
  notify(ride.name+' yanına oturdun. V: kamera, Esc: arabadan in','#19e3c8')}
 function endRide(msg){ride.peer=null;sig=0;hazard=false;state='menu';if(online.on&&online.nr)online.nr.presence({st:'lobby',ps:null,npc:null}).catch(()=>{});if(online.on){online.msg={t:msg,until:performance.now()+9000};show('online');renderOnlineUI()}else show('home')}
 function rideSync(dt){const r=online.on?online.rp.get(ride.peer):null;if(!r||!r.inGame){endRide((ride.name||'Sürücü')+' oyundan çıktı, arabadan indin.');return}
- if(car.si!==r.c)car=newCar(r.c);const c=car,pu=c.u||0,k=1-Math.exp(-dt*12);c.x=r.x;c.y=r.y;c.a=r.a;c.vx=r.vx;c.vy=r.vy;const sn=Math.sin(c.a),cs=Math.cos(c.a);c.u=c.vx*sn+c.vy*cs;c.wl=c.vx*cs-c.vy*sn;
+ if(car.si!==r.c)car=newCar(r.c);/* BF-53 (v4.33): the passenger rides the driver's car as the driver set it up: with the driver's ECU (Hard cut sound and flames), not the stock car or the passenger's own */if((car.spec.ecu?1:0)!==(r.ec?1:0))car.spec=r.ec?Object.assign({},PS[r.c],{ecu:1}):PS[r.c];const c=car,pu=c.u||0,k=1-Math.exp(-dt*12);c.x=r.x;c.y=r.y;c.a=r.a;c.vx=r.vx;c.vy=r.vy;const sn=Math.sin(c.a),cs=Math.cos(c.a);c.u=c.vx*sn+c.vy*cs;c.wl=c.vx*cs-c.vy*sn;
  c.ax=lerp(c.ax,clamp((c.u-pu)/Math.max(dt,1e-3),-15,15),1-Math.exp(-dt*5));c.w=lerp(c.w,angWrap(r.a-(c.pa??r.a))/Math.max(dt,1e-3),1-Math.exp(-dt*6));c.pa=r.a;
  c.steer=lerp(c.steer,r.st||0,k);c.rpm=lerp(c.rpm,r.rpm||900,k);c.in.thr=r.thr||0;c.gear=r.gear||1;c.in.brk=r.bk?1:0;c.in.hb=c.hb=!!r.hb;c.ar=0;c.spin=0;if(r.cuts!==undefined)c.cuts=r.cuts;c.cutT=r.cut?0.05:0;sig=r.sg===2?0:r.sg;hazard=r.sg===2;polL=!!r.pl}
 // başarımlar: cihazda tutulur, giriş yapıldıysa hesaba da yazılır
@@ -1876,15 +1879,26 @@ online.joining=false;
 function leaveRoom(){if(online.nr)online.nr.leave().catch(()=>{});online.nr=null;online.on=false;online.code='';online.peers=[];online.rp.clear();online.isHost=true;online.creator=false;online.rm=null;online.rmK='';online.rmCfg='';renderOnlineUI()}
 function onPeers(ch){for(const p of ch.left){const r=online.rp.get(p.peer);if(r&&r.n)feed(r.n+' odadan çıktı','#8fa2c4');online.rp.delete(p.peer)}}
 function inGamePeer(p){return p.presence&&p.presence.v===NET_PROTO&&(p.presence.st==='run'||p.presence.st==='crash')}
+// BF-51 (v4.33): a player whose tab is hidden (hd) or who has sent nothing for 2.5 s can't run the traffic: their page is asleep, so the
+// guests' cars would slide on with no new data. The next player in line takes over; the sleeper gets it back once they send again.
+// A page that just woke up stays a guest for 3 s, so it gets the current traffic before it takes the lead back
+function napping(){return document.hidden||performance.now()-(online.wakeT??-1e9)<3000}
+function hostOk(p){if(p.presence.hd)return false;const r=online.rp.get(p.peer);return!!(r&&r.pt&&performance.now()-r.pt<2500)}
 function computeHost(){
- const c=online.peers.filter(p=>p.sameTab?state==='run'||state==='crash':inGamePeer(p)).map(p=>p.peer).sort();
+ const c=online.peers.filter(p=>p.sameTab?(state==='run'||state==='crash')&&!napping():inGamePeer(p)&&hostOk(p)).map(p=>p.peer).sort();
  const h=c[0]||online.me;const was=online.isHost;online.hostPeer=h;online.isHost=!h||h===online.me;
  if(online.isHost&&!was){for(const n of npcs){n.lane=clamp(Math.round(n.d/LANE-0.5),0,NL-1);n.from=n.to=n.lane;n.st=0;n.co=n.d-lc(n.lane);n.s=n.ts??n.s}notify('Trafiği artık sen yönetiyorsun')}
 }
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
 function encodeNPCs(){
- const ps=allPlayers();const list=npcs.map(n=>{let md=1e9;for(const p of ps)md=Math.min(md,Math.abs(n.s-p.y));return[md,n]}).sort((a,b)=>a[0]-b[0]).slice(0,52);
- const out=[];for(const[,n]of list)out.push(n.id,n.ti,n.ci,Math.round(n.s*10),Math.round((n.d+n.bd)*100),Math.round(n.v*10),Math.round(n.vd*100),n.hz>0?2:n.sig,n.brk?1:0);
+ // BF-55 (v4.33): every player gets a fair share. Before, only the 52 cars nearest to anyone went out, so a guest driving apart from the host
+ // missed up to half the cars on screen (Karadeniz). Now 52 per player (at most 156), picked in turns from each player's own nearest, with
+ // cars ahead counting about twice as near as cars behind, since that is where you look. Driving alone it is the same 52 as before.
+ const ps=allPlayers(),cap=Math.min(52*ps.length,156);let list=npcs;
+ if(npcs.length>cap){const L=ps.map(p=>npcs.map(n=>[n.s>=p.y?(n.s-p.y)*0.48:p.y-n.s,n]).sort((a,b)=>a[0]-b[0])),pick=new Set(),ix=ps.map(()=>0);
+  while(pick.size<cap){let any=false;for(let k=0;k<L.length&&pick.size<cap;k++){const l=L[k];while(ix[k]<l.length&&pick.has(l[ix[k]][1]))ix[k]++;if(ix[k]<l.length){pick.add(l[ix[k]++][1]);any=true}}if(!any)break}
+  list=[...pick]}
+ const out=[];for(const n of list)out.push(n.id,n.ti,n.ci,Math.round(n.s*10),Math.round((n.d+n.bd)*100),Math.round(n.v*10),Math.round(n.vd*100),n.hz>0?2:n.sig,n.brk?1:0);
  return out;
 }
 function applyNPCs(arr){
@@ -1895,7 +1909,7 @@ function applyNPCs(arr){
   let n=map.get(id);if(!n){n=makeNPC(s,0,ti,ci);n.id=id;n.d=d}
   n.ts=s;n.td=d;n.v=v;n.vd=vd;n.sig=clamp(arr[i+7]|0,-1,2);n.brk=!!arr[i+8];n.hz=n.sig===2?1:0;next.push(n)
  }
- npcs=next;
+ npcs=next;online.npcT=performance.now();
 }
 function netUpdate(dt,now){
  if(!online.on||!online.nr)return;
@@ -1924,7 +1938,7 @@ function netUpdate(dt,now){
  for(const[k]of online.rp)if(!online.peers.some(p=>p.peer===k))online.rp.delete(k);
  if(now-online.lastSend>66){
   online.lastSend=now;
-  const pr={v:NET_PROTO,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[state==='run'||state==='crash'||state==='ride'?car.si:cfg.car]||PS[0]).id,cl:carCol(state==='run'||state==='crash'||state==='ride'?car.si:cfg.car),st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0,isBike(car.si)?r3(car.lean||0):0,isBike(car.si)?r3(car.pitch||0):0],ec:car.spec.ecu?1:0,sg:hazard?2:sig,pl:polL&&isPol()&&state!=='ride'?1:0,sr:polS&&isPol()&&state==='run'?1:0,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
+  const pr={v:NET_PROTO,hd:napping()?1:0,n:(cfg.name||'Oyuncu').slice(0,16),c:(PS[state==='run'||state==='crash'||state==='ride'?car.si:cfg.car]||PS[0]).id,cl:carCol(state==='run'||state==='crash'||state==='ride'?car.si:cfg.car),st:state==='crash'?'crash':state==='run'?'run':state==='ride'?'ride':'lobby',ps:state==='ride'?ride.peer:null,p:[r2(car.x),r2(car.y),r3(car.a),r2(car.vx),r2(car.vy),r3(car.steer),Math.round(car.rpm),r2(car.in.thr),car.gear,car.in.hb?1:0,car.cuts|0,car.cutT>0||car.shT>0?1:0,isBike(car.si)?r3(car.lean||0):0,isBike(car.si)?r3(car.pitch||0):0],ec:car.spec.ecu?1:0,sg:hazard?2:sig,pl:polL&&isPol()&&state!=='ride'?1:0,sr:polS&&isPol()&&state==='run'?1:0,hn:horn&&state!=='ride'?1:0,fl:flash&&state!=='ride'?1:0,bk:car.in.brk>0.3?1:0,sc:Math.round(SC.total),mk:SC.mk,bc:SC.bestCombo,hit:online.hit};
   if(online.isHost&&(state==='run'||state==='crash')){pr.npc=encodeNPCs();pr.t=r1(clockT);pr.dn=dens}else{pr.npc=null;pr.t=null;pr.dn=null}
   online.nr.presence(pr).catch(()=>{});
  }
@@ -1951,11 +1965,12 @@ const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2
  // FE1: small single turbo, smoother and deeper than the FC5, with a clear spool and whoosh
  fe1:{h:{4:1,8:0.65,2:0.25,12:0.35,16:0.2,6:0.12},lp:1.05,turbo:0.9,grit:0.5,lmp:0.6},
  // v4.23 (BF-47): Fiesta 1.6 TDCi dört silindir turbo dizel: koyu ve pürüzlü egzoz, güçlü ateşleme notası, rölantide ve düşük devirde dizel tıkırtısı (clat), turbo ıslığı
- fiesta:{h:{4:1,2:0.3,8:0.55,12:0.4,16:0.22,6:0.15,1:0.1},lp:0.75,turbo:1,grit:1.0,lmp:1.4,clat:1,
+ // v4.35: Arda: 'sesi biraz daha tok olsa'. Aynı dizel karakter, alt gövde (ateşlemenin yarısı ve 1,5 katı, ~60-250 Hz) biraz daha dolgun, tiz biraz az; patlamalar (pt) aynı
+ fiesta:{h:{4:1,2:0.5,8:0.6,12:0.36,16:0.18,6:0.3,1:0.18,3:0.12},lp:0.75,turbo:1,grit:1.0,lmp:1.4,clat:1,
   // v4.27: patlama tonu. Zamanlama ve güç Fiorino'nunki; sadece renk: gövde ~%25 pes, kuyruk ~%30 uzun, tiz çıtırtı biraz az (dizel, tok)
   pt:{lp:0.6,f:0.62,d:1.25,hi:1.0,mid:1.1,g:1.3}},
  // 106: small four with an open intake and a straight-through exhaust, raspy and high
- p106:{h:{4:1,8:0.72,2:0.3,12:0.5,16:0.32,6:0.22,10:0.14},lp:1.28,turbo:0,grit:1.05}};// Makas v4.10: 106 eski (v4.09) patlatmasıyla kalır; yeni 106 sesi test sürümünde deneniyor
+ p106:{h:{4:1,8:0.72,2:0.3,12:0.5,16:0.32,6:0.22,10:0.14},lp:1.28,turbo:0,grit:1.05,pl:1.7}};// v4.35: Arda: 106'nın Makas v4.10'daki sesi (pop & bang üreteci yok, v4.32'nin sesi geri alındı); sadece gaz bırakınca patlatma pl kat daha uzun sürer
 // v4.23: pop & bang üreteci (Fiesta ve Hard cut'lı 106). Gerçek haritalardaki gibi: gaz bırakınca ilk anda sert bir patlama, sonra egzoz soğudukça seyrekleşen,
 // düzensiz aralıklı patlamalar (arada ikili üçlü "çat-pat-pat", ara sıra büyük bang). Anti-lag gibi eşit aralıklı makineli tüfek yok.
 // Dizel (d): daha seyrek, kalın ve tok; benzinli (p): daha sık, keskin, çıtırtılı. Dönen her olay: [gecikme sn, güç 0..1, büyük mü]
@@ -2082,7 +2097,7 @@ const AU={
   if(pg){// v4.23: pop & bang üreteci; her patlama kendi alevini yakar (HCF)
    if(live){const ev=pbStep(this.pbs||(this.pbs={}),dt,thr,rpm,s);for(const[dl,v,big]of ev){if(s.dsl)this.dpop(v,dl,ff,big);else this.ppop(v,dl,ff,big);HCF=Math.max(HCF,(big?1.05:0.5)+0.35*v)}}
    if(live&&lift&&tpk>0.35&&p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
-  if(!pg&&live&&lift&&tpk>(pc?0.35:0.55)&&rpm>(fp||(pb?pb+500:pc?3000:s.dsl?3000:4200))&&c.gear>0&&(!s.dsl||s.ecu||pb||fp)){this.crk=t+(pc?1.6+rn*1.6:0.45+rn*0.9);this.np=t+0.04;if(pc){// v3.98: three layers run together while the revs fall: crackle (fine, fast ticks), popcorn (evenly spaced pops), pop & bang (rare loud shots)
+  if(!pg&&live&&lift&&tpk>(pc?0.35:0.55)&&rpm>(fp||(pb?pb+500:pc?3000:s.dsl?3000:4200))&&c.gear>0&&(!s.dsl||s.ecu||pb||fp)){this.crk=t+(pc?1.6+rn*1.6:(0.45+rn*0.9)*(p.pl||1));/* v4.35: pl yalnız 106'da (1.7); diğerleri eskisi gibi */this.np=t+0.04;if(pc){// v3.98: three layers run together while the revs fall: crackle (fine, fast ticks), popcorn (evenly spaced pops), pop & bang (rare loud shots)
    this.crk=t+(pb?600:3.5);// v4.21: pb arabada süre yok, devir pb'nin altına inince ya da gaza basınca biter
    this.bang(1.3,0.005,0.14,ff);this.bang(1.2,0.13+rn*0.04,0.32,ff*0.97);this.npc=t+0.4;this.nck=t+0.03;this.nbg=t+0.85+Math.random()*0.45}if(p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
   if(thr>0.2||rpm<(fp?Math.round(fp*2600/4200):pb||(pc?1000:2600))||!live)this.crk=0;// fp: Fiorino'nun 4200 kurma / 2600 bitiş oranı
@@ -2244,6 +2259,8 @@ function readInput(dt){
 let glLost=false;gl.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;notify('Ekran kartı bağlantısı koptu, geri geliyor…','#ffb02e')},false);gl.addEventListener('webglcontextrestored',()=>{glLost=false;try{resize()}catch(e){}notify('Görüntü geri geldi','#19e3c8')},false);
 const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,// mm v4.06: edges smoothed on phones too (the dynamic resolution still drops the resolution if the phone gets slow)
 powerPreference:'high-performance'});renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+// v4.32 görsel: yansıma ışığı açıya göre (Fresnel): araba yüzüne dik bakarken boyanın kendi rengi, kenarlarda ve yatık yüzeylerde gökyüzü daha çok görünür. Eskiden her yer aynı oranda yansıdığı için boya beyazımsı/soluk duruyordu.
+{const a='outgoingLight = mix( outgoingLight, envColor.xyz, specularStrength * reflectivity );';if(THREE.ShaderChunk.envmap_fragment.includes(a))THREE.ShaderChunk.envmap_fragment=THREE.ShaderChunk.envmap_fragment.replace(a,'#ifdef ENV_WORLDPOS\n float mmFr=pow(1.-clamp(dot(-cameraToFrag,worldNormal),0.,1.),4.);outgoingLight=mix(outgoingLight,min(envColor.xyz,vec3(1.))*0.85,clamp(specularStrength*reflectivity*(0.3+1.9*mmFr),0.,0.9));\n#else\n '+a+'\n#endif')}
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,0.3,isTouch?640:1100);
 scene.fog=new THREE.Fog(0x8fc0e8,160,720);
@@ -2262,7 +2279,10 @@ function qualStep(P,fps,s,v){s=Math.min(Math.max(s,0),0.25);P.su+=s;P.sd+=s;if(P
  if(P.hi>=P.uw&&v<1-1e-6){P.hi=0;P.cd=2.5;P.su=0;return Math.min(1,Math.round(v*10+1)/10)}
  return v}
 // telefonda kare sınırı: çizim zamanı aralık kadar ilerler (90 Hz ekranda 45 değil 60 kare); çok gecikince yeniden hizalanır
-function frameGate(G,t,iv){const e=t-G.d;if(e<iv-3)return false;G.d=e>=iv*2?t:G.d+iv;return true}
+// BF-52 (v4.33): the phone frame cap draws every k-th screen refresh, k picked from the measured refresh rate, so frames come at an even pace.
+// The old time-based cap at 60 on a 90 Hz screen drew 11 ms and 22 ms frames in turn (stutter). Now: 60 Hz 60, 90 Hz 90, 120 Hz 60, 144 Hz 72;
+// menus 30 on 60/90/120 Hz, with a little hysteresis so k does not flip on a borderline screen. A long pause always lets the next frame through.
+function frameGate(G,t,iv){const dt=t-(G.lt??t);G.lt=t;if(dt>3&&dt<50)G.ri=G.ri?G.ri+(dt-G.ri)*0.05:dt;const x=iv/(G.ri||16.7)+0.25;if(G.iv!==iv||x<G.k-0.1||x>G.k+1.1){G.iv=iv;G.k=Math.max(1,Math.floor(x))}G.c=(G.c||0)+1;if(G.c<G.k&&t-G.d<iv*2)return false;G.c=0;G.d=t;return true}
 function resize(){const pr=([Math.min(devicePixelRatio,isTouch?1.5:2),Math.min(devicePixelRatio,1),0.42][cfg.pix]??1)*(cfg.pix<2?dynS:1);const sh=cfg.pix===0;{const ms=sh&&!isTouch?4096:2048;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight,false);gl.style.imageRendering=cfg.pix===2?'pixelated':'auto';// mm v4.06: only the retro pixel setting is blocky; otherwise a lower resolution is smoothed, not shown as big pixels
 camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();{const hr=Math.min(devicePixelRatio,isTouch?1.5:2);hud.width=Math.round(innerWidth*hr);hud.height=Math.round(innerHeight*hr)}}
 const hud=$('hud'),hx=hud.getContext('2d');
@@ -2270,11 +2290,24 @@ addEventListener('resize',resize);
 
 // textures
 function cvs(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c}
-function tex(c,rep){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+function tex(c,rep){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}t.anisotropy=Math.min(isTouch?4:16,renderer.capabilities.getMaxAnisotropy());return t}
+// mm v4.32 görsel: tekrarlanan dokular (çim, kum) tek piksellik sert noktalar yerine yumuşak, katmanlı tanelerle çizilir; uzakta kıpırdama (titreme) yapmaz
+function grainFill(x,w,h,base,cols,o){o=o||{};x.fillStyle=base;x.fillRect(0,0,w,h);const k=w/256,R=(a,b)=>a+Math.random()*(b-a);
+ for(let i=0;i<(o.blot??60);i++){const cx=R(0,w),cy=R(0,h),r=R(18,70)*k,cl=cols[i%cols.length];for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,r);g.addColorStop(0,cl+'55');g.addColorStop(1,cl+'00');x.fillStyle=g;x.fillRect(cx+ox-r,cy+oy-r,r*2,r*2)}}
+ const n=(o.n??9000)*k*k;x.lineCap='round';for(let i=0;i<n;i++){const cx=R(0,w),cy=R(0,h);x.globalAlpha=R(0.18,0.5);x.strokeStyle=x.fillStyle=cols[Math.random()*cols.length|0];
+  if(o.blade){const L=R(1.5,4.5)*k,a=R(-0.5,0.5)-Math.PI/2;x.lineWidth=R(0.6,1.3)*k;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);x.stroke()}else{x.beginPath();x.arc(cx,cy,R(0.5,1.4)*k,0,TAU);x.fill()}}x.globalAlpha=1}
+// uzaktan bakınca tarlanın tek düze bir renk olmaması için büyük ölçekli, kendini tekrar eden yumuşak gürültü (zeminde açık-koyu lekeler)
+const macroTex=(()=>{const N=128,a=new Float32Array(N*N);for(let o=0;o<5;o++){const f=4<<o,amp=1/(1<<o),g=[];for(let j=0;j<f;j++)for(let i=0;i<f;i++)g.push(hash(i*7919+j*104729+o*31337));for(let y=0;y<N;y++)for(let x=0;x<N;x++){const fx=x/N*f,fy=y/N*f,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),G=(i,j)=>g[((j%f+f)%f)*f+((i%f+f)%f)];a[y*N+x]+=amp*lerp(lerp(G(ix,iy),G(ix+1,iy),sx),lerp(G(ix,iy+1),G(ix+1,iy+1),sx),sy)}}
+ let lo=1e9,hi=-1e9;for(const v of a){lo=Math.min(lo,v);hi=Math.max(hi,v)}const d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){const v=Math.round((a[i]-lo)/(hi-lo)*255);d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}
+ const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t})();
 function noiseFill(x,w,h,base,cols,n){x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<n;i++){x.fillStyle=cols[Math.random()*cols.length|0];x.fillRect(Math.random()*w|0,Math.random()*h|0,1+(Math.random()*2|0),1+(Math.random()*2|0))}}
 const ROAD_PX=34,RL=-1.0,RR=RAIL;
-const roadTex=tex(cvs(1024,1024,(x,w,h)=>{
- noiseFill(x,w,h,'#3a3c41',['#34363b','#414349','#2e3034','#46484e','#3d3f44'],60000);
+const ROADT=isTouch?1024:2048;
+const roadTex=tex(cvs(ROADT,ROADT,(x,w,h)=>{
+ // v4.37: asfalt yumuşak lekeler, ince taneler ve seyrek açık taşlarla (eskisi 1-2 piksellik sert noktalardı, uzakta titriyordu)
+ grainFill(x,w,h,'#3a3c41',['#34363b','#414349','#2e3034','#46484e','#3d3f44','#4b4d53'],{blot:90,n:26000});
+ {const k=w/1024;for(let i=0;i<5000*k*k;i++){x.globalAlpha=0.25+Math.random()*0.35;x.fillStyle=Math.random()<0.7?'#5a5c62':'#26272b';x.beginPath();x.arc(Math.random()*w,Math.random()*h,(0.6+Math.random()*1.1)*k,0,TAU);x.fill()}x.globalAlpha=1}
+ x.save();x.scale(w/1024,h/1024);w=h=1024;
  const px=d=>(d-RL)/(RR-RL)*w,mpv=h/24;
  // patches and sealed cracks
  for(let i=0;i<7;i++){const cx=px(rand(0.3,ROADW-0.4)),cy=rand(0,h),pw=rand(30,140),ph=rand(40,260);x.fillStyle=Math.random()<0.5?'rgba(20,21,24,.28)':'rgba(70,72,78,.18)';x.fillRect(cx-pw/2,cy-ph/2,pw,ph)}
@@ -2289,10 +2322,10 @@ const roadTex=tex(cvs(1024,1024,(x,w,h)=>{
  x.fillStyle='#ecebe4';x.fillRect(px(-0.25)-0.075*68,0,0.15*68,h);x.fillRect(px(ROADW+0.12)-0.1*68,0,0.2*68,h);
  // lane dashes: 4 m painted, 8 m gap, slightly worn
  for(const d of DIVS)for(const y0 of[0,12]){const yy=y0*mpv;x.fillStyle='#ecebe4';x.fillRect(px(d)-0.075*68,yy,0.15*68,4*mpv);x.fillStyle='rgba(60,60,64,.35)';for(let i=0;i<40;i++)x.fillRect(px(d)-5+Math.random()*10,yy+Math.random()*4*mpv,2,2)}
- x.fillStyle='#8a8f96';x.fillRect(px(RR)-8,0,8,h);
+ x.fillStyle='#8a8f96';x.fillRect(px(RR)-8,0,8,h);x.restore();
 }),true);
 const padTex=tex(cvs(256,256,(x,w,h)=>noiseFill(x,w,h,'#46484e',['#3f4146','#4d4f55','#393b40'],3000)),true);
-const grassTex=tex(cvs(256,256,(x,w,h)=>{noiseFill(x,w,h,'#4b7a35',['#447031','#55873b','#3e6a2c','#5e9142','#6b8f3f'],14000)}),true);
+const grassTex=tex(cvs(isTouch?256:512,isTouch?256:512,(x,w,h)=>{grainFill(x,w,h,'#4b7a35',['#447031','#55873b','#3e6a2c','#5e9142','#6b8f3f','#3a6229'],{blade:1,n:12000})}),true);
 const gravelTex=tex(cvs(128,128,(x,w,h)=>noiseFill(x,w,h,'#867c62',['#7a705a','#958a6e','#6b624f','#a09474'],5000)),true);
 const fieldTex=[tex(cvs(128,128,(x,w,h)=>{x.fillStyle='#b8a04c';x.fillRect(0,0,w,h);x.fillStyle='#a58d3e';for(let i=0;i<w;i+=8)x.fillRect(i,0,3,h)}),true),tex(cvs(128,128,(x,w,h)=>{x.fillStyle='#6e5436';x.fillRect(0,0,w,h);x.fillStyle='#5d462c';for(let i=0;i<w;i+=8)x.fillRect(i,0,4,h)}),true),tex(cvs(128,128,(x,w,h)=>{x.fillStyle='#5f8a35';x.fillRect(0,0,w,h);x.fillStyle='#4f7a2c';for(let i=0;i<w;i+=10)x.fillRect(i,0,5,h)}),true)];
 const radTex=tex(cvs(128,128,(x,w,h)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.4,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}));
@@ -2305,6 +2338,18 @@ const _c=new THREE.Color();
 function colorize(g,col){_c.set(col);const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=_c.r;a[i*3+1]=_c.g;a[i*3+2]=_c.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g}
 function bx(w,h,l,x,y,z,col,ry){let g=new THREE.BoxGeometry(w,h,l);g=g.toNonIndexed();if(ry)g.rotateY(ry);g.translate(x,y,z);g.deleteAttribute('uv');return colorize(g,col)}
 function prim(g,x,y,z,col,sy){if(g.index)g=g.toNonIndexed();if(sy)g.scale(1,sy,1);g.translate(x,y,z);if(g.attributes.uv)g.deleteAttribute('uv');return colorize(g,col)}
+// v4.37 görsel: ağaçlar ve evler. Renk tek düze değil: aşağısı koyu (gölgede), yukarısı açık; yüzeyler hafif farklı tonda; yapraklar yumru yumru.
+function shadeY(g,y0,y1,lo,hi,jit){const P=g.attributes.position.array,C=g.attributes.color.array;for(let i=0;i<P.length;i+=9){const fj=jit?1+(hash(i*0.37+P[i]*13.1+P[i+2]*7.7)-0.5)*jit:1;for(let v=0;v<9;v+=3){const t=Math.min(1,Math.max(0,(P[i+v+1]-y0)/(y1-y0))),k=(lo+(hi-lo)*t)*fj;C[i+v]*=k;C[i+v+1]*=k;C[i+v+2]*=k}}return g}
+function blob(r,x,y,z,col,sq){let g=new THREE.IcosahedronGeometry(r,1).toNonIndexed();const P=g.attributes.position.array;for(let i=0;i<P.length;i+=3){const k=0.84+0.3*hash(Math.round(P[i]*40)*7.1+Math.round(P[i+1]*40)*13.3+Math.round(P[i+2]*40)*3.7+x*0.13+z*0.71);P[i]*=k;P[i+1]*=k*(sq||0.86);P[i+2]*=k}g.computeVertexNormals();g=prim(g,x,y,z,col);return shadeY(g,y-r,y+r,0.58,1.14,0.16)}
+function pine(x,z,h,R,col,P){P.push(shadeY(bx(R*0.2,h*0.22,R*0.2,x,h*0.11,z,'#4a3626'),0,h*0.22,0.7,1));const n=3;for(let i=0;i<n;i++){const rr=R*(1.08-i*0.3),hh=h*(0.42-i*0.04),by=h*0.12+i*h*0.25;let c=new THREE.ConeGeometry(rr,hh,9,1,false);c.rotateY(hash(x*3.1+z+i)*TAU);P.push(shadeY(prim(c,x,by+hh/2,z,col),by,by+hh,0.55,1.12,0.18))}}
+function house(x,z,w,l,wall,roofC,P,flat,roofH){const H=flat?3.2:3;P.push(shadeY(bx(w,H,l,x,H/2,z,wall),0,H,0.8,1.03,0.04));P.push(bx(w+0.08,0.45,l+0.08,x,0.22,z,'#8d877c'));
+ const win='#3b4a5c',fr='#f2efe8';const ls=l>w;const L=ls?l:w,S=ls?w:l,nW=Math.max(2,Math.floor(L/2.6));
+ for(const sd of[-1,1])for(let i=0;i<nW;i++){const u=(i+0.5)/nW*L-L/2;if(sd>0&&i===(nW>>1))continue;const px=ls?x+sd*(S/2+0.02):x+u,pz=ls?z+u:z+sd*(S/2+0.02);P.push(ls?bx(0.06,1.05,0.9,px,1.75,pz,fr):bx(0.9,1.05,0.06,px,1.75,pz,fr));P.push(ls?bx(0.08,0.85,0.7,px,1.75,pz,win):bx(0.7,0.85,0.08,px,1.75,pz,win))}
+ {const u=0,px=ls?x+(S/2+0.03):x+u,pz=ls?z+u:z+(S/2+0.03);P.push(ls?bx(0.08,2.1,1.0,px,1.05,pz,'#6b4a33'):bx(1.0,2.1,0.08,px,1.05,pz,'#6b4a33'))}
+ if(flat){P.push(bx(w+0.3,0.25,l+0.3,x,H+0.1,z,roofC));return}
+ const rh=roofH||2.4,roof=new THREE.ConeGeometry(Math.max(w,l)*0.78,rh,4);roof.rotateY(Math.PI/4);roof.scale((w+0.6)/Math.max(w,l),1,(l+0.6)/Math.max(w,l));P.push(shadeY(prim(roof,x,H+rh/2,z,roofC),H,H+rh,0.72,1.08,0.05));
+ P.push(shadeY(bx(0.5,1.4,0.5,x+w*0.22,H+rh*0.55,z-l*0.18,'#7a5a48'),H,H+rh+0.7,0.8,1))}
+
 function merge(gs){if(!gs.length)return null;let n=0;for(const g of gs)n+=g.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3);let o=0;for(const g of gs){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);C.set(g.attributes.color.array,o*3);o+=g.attributes.position.count;g.dispose()}const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(P,3));r.setAttribute('normal',new THREE.BufferAttribute(N,3));r.setAttribute('color',new THREE.BufferAttribute(C,3));r.computeBoundingSphere();return r}
 const vcMat=new THREE.MeshLambertMaterial({vertexColors:true});
 const vcBasic=new THREE.MeshBasicMaterial({vertexColors:true});
@@ -3686,7 +3731,9 @@ function deckless(geo,R){const src=geo.index?geo.toNonIndexed():geo,P=src.attrib
  const g=new THREE.BufferGeometry();for(const k in src.attributes){const a=src.attributes[k],n=a.itemSize,arr=new a.array.constructor(keep.length*n);keep.forEach((j,q)=>{for(let c=0;c<n;c++)arr[q*n+c]=a.array[j*n+c]});g.setAttribute(k,new THREE.BufferAttribute(arr,n,a.normalized))}return g}
 function makePlayerMesh(g){const grp=new THREE.Group();
  const add=(geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;grp.add(m);return m};
- const pm=g.style==='fiesta'?darkPaintMat:paintMat;const body=add(g.paint,pm,1);const bodyC=g.tubR?add(deckless(g.paint,g.tubR),pm,1):null;if(bodyC)bodyC.visible=false;const apil=add(g.apil,pm,1);add(g.chrome,chromeMat,1);const ext=g.ext?add(g.ext,chromeMat,1):null;add(g.matte,vcMat,1);const glass=add(g.glass,glassMat,0);glass.renderOrder=1;
+ // BF-56: the low-reflection paint only for a dark Fiesta (the navy it was made for), so a white, red or yellow Fiesta shines like the other cars
+ if(g.dark===undefined){g.dark=false;const c=g.paint&&g.paint.attributes.color;if(c){let L=0;const n=c.count,st=Math.max(1,n/400|0);let k=0;for(let i=0;i<n;i+=st){L+=0.2126*c.getX(i)+0.7152*c.getY(i)+0.0722*c.getZ(i);k++}g.dark=L/k<0.06}}/* vertex colours are linear: 0.06 is about 27% brightness on screen */
+ const pm=g.style==='fiesta'&&g.dark?darkPaintMat:paintMat;const body=add(g.paint,pm,1);const bodyC=g.tubR?add(deckless(g.paint,g.tubR),pm,1):null;if(bodyC)bodyC.visible=false;const apil=add(g.apil,pm,1);add(g.chrome,chromeMat,1);const ext=g.ext?add(g.ext,chromeMat,1):null;add(g.matte,vcMat,1);const glass=add(g.glass,glassMat,0);glass.renderOrder=1;
  const head=add(g.head,M_HEAD),tail=add(g.tail,M_TAIL),L=add(g.L,M_IND),R=add(g.R,M_IND);L.visible=R.visible=false;
  const wheels=[],brakes=[];for(const w of g.wheels){const wg=new THREE.Group();wg.position.set(w.x,w.y,-w.F);wg.rotation.order='YXZ';const t=new THREE.Mesh(g.tyre,tyreMat);t.castShadow=true;wg.add(t);wg.add(new THREE.Mesh(w.x>0?g.rimR:g.rimL,rimMat));wg.userData.front=w.front;grp.add(wg);wheels.push(wg);
   const b=new THREE.Mesh(w.x>0?g.brR:g.brL,rimMat);b.position.copy(wg.position);b.userData.front=w.front;grp.add(b);brakes.push(b)}
@@ -3751,10 +3798,16 @@ const C=[[0.55,0.65,1],[1,0.75,0.35],[1,0.45,0.08],[0.8,0.2,0.04]];
 function glow(x,y,z,r,g,b){if(glowSm===2)return;if(glowSm){if(glowNS>=GCS)return;const o=glowNS*3;glowPS[o]=x;glowPS[o+1]=y;glowPS[o+2]=z;glowCS[o]=r;glowCS[o+1]=g;glowCS[o+2]=b;glowNS++;return}if(glowN>=GCAP)return;const o=glowN*3;glowP[o]=x;glowP[o+1]=y;glowP[o+2]=z;glowC[o]=r;glowC[o+1]=g;glowC[o+2]=b;glowN++}
 
 // ground
-const grassMat=new THREE.MeshLambertMaterial({map:grassTex});grassTex.repeat.set(1200/16,1200/16);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),grassMat);ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;ground.position.y=-0.04;scene.add(ground);
-const sandTex=tex(cvs(256,256,(x,w,h)=>{noiseFill(x,w,h,'#c9ad78',['#bfa06a','#d4b988','#b8996a','#ceb27e','#a98c5f'],14000)}),true);sandTex.repeat.set(1200/16,1200/16);
-const forestTex=tex(cvs(256,256,(x,w,h)=>{noiseFill(x,w,h,'#335e2a',['#2c5426','#3b6a2f','#284c22','#41733a','#2f5a2b'],14000)}),true);forestTex.repeat.set(1200/16,1200/16);
+const GSZ=2400;// v4.32: was 1200, so the ground ended at 600 m while the fog only fully covers things at about 760 m: that left a hard green line against the sky
+const groundU={mOff:{value:new THREE.Vector4()},mAmt:{value:1}};
+const grassMat=new THREE.MeshLambertMaterial({map:grassTex});grassTex.repeat.set(GSZ/16,GSZ/16);
+// big light and dark patches on the ground, from the large-scale noise; s1/s2 are how many noise tiles per texture tile, off keeps the pattern fixed to the world when the ground plane moves
+function macroize(m,s1,s2,off,amt){const U={mTex:{value:macroTex},mOff:off||{value:new THREE.Vector4()},mAmt:{value:amt??1},mS:{value:new THREE.Vector2(s1,s2)}};m.userData.macro=U;
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D mTex;uniform vec4 mOff;uniform float mAmt;uniform vec2 mS;').replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\n{float q=texture2D(mTex,vMapUv*mS.x+mOff.xy).r*0.6+texture2D(mTex,vMapUv*mS.y+mOff.zw).r*0.4;float v=(q-0.5)*mAmt;diffuseColor.rgb*=1.+v*1.05;diffuseColor.r*=1.+v*0.3;}\n#endif')};m.customProgramCacheKey=()=>'mmMacro'}
+macroize(grassMat,0.125,0.03125,groundU.mOff);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(GSZ,GSZ),grassMat);ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;ground.position.y=-0.04;scene.add(ground);
+const sandTex=tex(cvs(isTouch?256:512,isTouch?256:512,(x,w,h)=>{grainFill(x,w,h,'#c9ad78',['#bfa06a','#d4b988','#b8996a','#ceb27e','#a98c5f','#dcc293'],{n:11000})}),true);sandTex.repeat.set(GSZ/16,GSZ/16);
+const forestTex=tex(cvs(isTouch?256:512,isTouch?256:512,(x,w,h)=>{grainFill(x,w,h,'#335e2a',['#2c5426','#3b6a2f','#284c22','#41733a','#2f5a2b','#4a7a3c'],{blade:1,n:12000})}),true);forestTex.repeat.set(GSZ/16,GSZ/16);
 const hillSets={};
 function applyMapLook(){grassMat.map=MAP.id==='col'?sandTex:MAP.id==='kar'?forestTex:grassTex;grassMat.needsUpdate=true;for(const k in hillSets)hillSets[k].visible=k===MAP.id;
  gravelMat.color.setHex(MAP.id==='col'?0xe8d8b8:0xffffff)}
@@ -3764,27 +3817,76 @@ const rain=(()=>{const N=isTouch?700:1500,p=new Float32Array(N*6);for(let i=0;i<
 function rainUpd(dt){if(!rain.visible)return;rain.position.set(camera.position.x,camera.position.y-10,camera.position.z);const a=rain.geometry.attributes.position,p=a.array,N=rain.userData.N,dy=24*dt;
  for(let i=0;i<N;i++){const o=i*6;p[o+1]-=dy;p[o+4]-=dy;if(p[o+4]<0){const x=(Math.random()-0.5)*50,z=(Math.random()-0.5)*50;p[o]=x;p[o+1]=26;p[o+2]=z;p[o+3]=x+0.05;p[o+4]=25.3;p[o+5]=z+0.05}}a.needsUpdate=true}
 // distant hills + sky stars
-const hills=(()=>{const P=[];for(let i=0;i<48;i++){const a=i/48*TAU,r=820+h2(i,5)*80,h=40+h2(i,9)*90;const g=new THREE.ConeGeometry(90+h2(i,3)*80,h,5);P.push(prim(g,Math.cos(a)*r,h/2-6,Math.sin(a)*r,h2(i,7)<0.5?'#3f5f45':'#4a6a52'))}const m=new THREE.Mesh(merge(P),new THREE.MeshLambertMaterial({vertexColors:true,fog:true}));scene.add(m);return m})();
+// v4.32 görsel: uzak dağlar artık beş köşeli düz koniler değil; kameranın etrafında halka gibi duran, gürültüyle şekillenmiş sırtlar.
+// Eteği koyu, yukarı çıktıkça açılıyor (Karadeniz'de karlı tepe, çölde düz tepeli kayalık). Sis onları tamamen yutmasın diye kendi pus ayarları var.
+const HZ=[];// [uniform, base] her sırt katmanının pus miktarı; applyLight hava ve saate göre ayarlar
+function ridge(o){const NA=o.NA||(isTouch?220:360),NR=o.NR||14,P=[],C=[],I=[],Y=[],cl=new THREE.Color(o.c[0]),cm=new THREE.Color(o.c[1]),ch=new THREE.Color(o.c[2]),cr=new THREE.Color(o.rock||'#7a7f7c'),cs=new THREE.Color(o.snow||'#eef2f5'),tc=new THREE.Color();
+ // periodic 2D value noise: x wraps every pd cells so the ring closes without a seam
+ const vn=(x,y,sd,pd)=>{const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy),G=(i,j)=>h2((((i%pd)+pd)%pd)*7919+j*104729,sd);return lerp(lerp(G(ix,iy),G(ix+1,iy),ux),lerp(G(ix,iy+1),G(ix+1,iy+1),ux),uy)};
+ const F=(a,r)=>{let h=0,am=1,sm=0;for(let k=0;k<5;k++){const f=o.f<<k;let v=vn(a*f,r*o.fr*(1<<k),o.sd+k*13,f);if(o.ridged){v=1-Math.abs(v*2-1);v*=v}h+=v*am;sm+=am;am*=0.5}return h/sm};
+ for(let j=0;j<=NR;j++){const t=j/NR,r=o.R0+(o.R1-o.R0)*t,env=smooth(clamp(t/(o.rise||0.55),0,1));
+  for(let i=0;i<=NA;i++){const a=i/NA,an=a*TAU+(o.rot||0);let h=-6+(o.h0+(o.h1-o.h0)*Math.pow(F(a,t),o.p||1.4))*env;if(o.cap)h=Math.min(h,o.h1*o.cap+(F(a,t+3)-0.5)*o.h1*0.06);
+   P.push(Math.cos(an)*r,h,Math.sin(an)*r);if(i<NA&&j<NR){const b=j*(NA+1)+i,c=b+NA+1;I.push(b,b+1,c,b+1,c+1,c)}}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+ const N=g.attributes.normal.array,L=new THREE.Vector3(-60,120,40).normalize();
+ for(let k=0;k<P.length/3;k++){const y=P[k*3+1],nx=N[k*3],ny=N[k*3+1],nz=N[k*3+2],e=clamp(y/o.h1,0,1),sl=1-ny;
+  tc.copy(cl).lerp(cm,smooth(clamp(e/0.5,0,1))).lerp(ch,smooth(clamp((e-0.5)/0.5,0,1)));
+  if(o.strata)tc.multiplyScalar(0.9+0.12*Math.sin(y*o.strata+Math.sin(k*0.013)*0.6));
+  tc.lerp(cr,smooth(clamp((sl-0.32)/0.3,0,1))*(o.rockK??0.75));
+  if(o.snowH&&y>o.snowH*(0.85+0.3*vn(k*0.003,0,o.sd+9,1e6)))tc.lerp(cs,smooth(clamp((y-o.snowH*0.85)/(o.snowH*0.25),0,1))*(1-smooth(clamp((sl-0.45)/0.3,0,1))*0.6));
+  const sh=0.55+0.62*Math.max(0,nx*L.x+ny*L.y+nz*L.z);tc.multiplyScalar(sh);C.push(tc.r,tc.g,tc.b)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+ const u={value:o.haze},ht={value:o.h1},m=new THREE.MeshLambertMaterial({vertexColors:true,fog:true,dithering:true});HZ.push([u,o.haze]);
+ // aerial haze: the foot of the range melts into the fog colour (no bright band where the far ground ends), the peaks keep their colour
+ m.onBeforeCompile=sh=>{sh.uniforms.hz=u;sh.uniforms.hTop=ht;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvY=position.y;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float hz,hTop;varying float vY;').replace('#include <fog_fragment>','#ifdef USE_FOG\ngl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,mix(max(hz,0.92),hz,smoothstep(-4.,hTop*0.42,vY)));\n#endif')};m.customProgramCacheKey=()=>'mmRidge2';
+ const me=new THREE.Mesh(g,m);me.frustumCulled=false;return me}
+const ringK=Math.min(1,camera.far*0.9/960);// phones draw only to 640 m, so the whole range is drawn smaller and closer (it looks the same size)
+function ridgeSet(layers,vis){const gp=new THREE.Group();for(const o of layers)gp.add(ridge(o));gp.scale.setScalar(ringK);gp.visible=vis;scene.add(gp);return gp}
+const hills=ridgeSet([
+ {R0:720,R1:830,h0:4,h1:60,f:9,fr:1.2,sd:23,p:1.2,rise:0.6,c:['#45713a','#5b8244','#748d55'],rock:'#6f7559',rockK:0.4,haze:0.18},
+ {R0:840,R1:1000,h0:30,h1:250,f:6,fr:1.5,sd:11,ridged:1,p:1.25,c:['#4f6b52','#6d8070','#9aa39d'],rock:'#7d8580',snowH:190,haze:0.3}],true);
 hillSets.oto=hills;
-hillSets.col=(()=>{const P=[];for(let i=0;i<30;i++){const a=i/30*TAU+h2(i,2)*0.1,r=830+h2(i,5)*90,h=18+h2(i,9)*40,w=120+h2(i,3)*140;const g=new THREE.CylinderGeometry(w*0.7,w,h,7);P.push(prim(g,Math.cos(a)*r,h/2-4,Math.sin(a)*r,h2(i,7)<0.5?'#b8956a':'#a8865c'))}const m=new THREE.Mesh(merge(P),new THREE.MeshLambertMaterial({vertexColors:true,fog:true}));m.visible=false;scene.add(m);return m})();
-hillSets.kar=(()=>{const P=[];for(let i=0;i<60;i++){const a=i/60*TAU,r=700+h2(i,5)*160,h=160+h2(i,9)*220;const g=new THREE.ConeGeometry(110+h2(i,3)*90,h,6);P.push(prim(g,Math.cos(a)*r,h/2-8,Math.sin(a)*r,h2(i,7)<0.5?'#25472c':'#2f5534'))}const m=new THREE.Mesh(merge(P),new THREE.MeshLambertMaterial({vertexColors:true,fog:true}));m.visible=false;scene.add(m);return m})();
-const stars=(()=>{const n=500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*TAU,e=Math.random()*1.2+0.08,r=900;p[i*3]=Math.cos(a)*Math.cos(e)*r;p[i*3+1]=Math.sin(e)*r;p[i*3+2]=Math.sin(a)*Math.cos(e)*r}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));scene.add(m);return m})();
+hillSets.col=ridgeSet([
+ {R0:720,R1:820,h0:2,h1:26,f:7,fr:1,sd:41,p:1.6,rise:0.7,c:['#c7a26f','#d3b07e','#dfc191'],rock:'#b8935f',rockK:0.3,haze:0.18},
+ {R0:830,R1:1000,h0:8,h1:150,f:5,fr:1.3,sd:37,p:0.9,cap:0.6,strata:0.18,c:['#a77d52','#bd915f','#d4ae7e'],rock:'#93683f',rockK:0.85,haze:0.28}],false);
+hillSets.kar=ridgeSet([
+ {R0:680,R1:820,h0:30,h1:200,f:8,fr:1.4,sd:61,p:1.1,rise:0.6,c:['#1d3b23','#25482b','#2f5534'],rock:'#4a5a4c',rockK:0.35,haze:0.16},
+ {R0:830,R1:1010,h0:120,h1:460,f:5,fr:1.6,sd:53,ridged:1,p:1.15,c:['#21402a','#34563a','#6a7770'],rock:'#6f7672',snowH:300,haze:0.26}],false);
+const stars=(()=>{const n=500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*TAU,e=Math.random()*1.2+0.08,r=900;p[i*3]=Math.cos(a)*Math.cos(e)*r;p[i*3+1]=Math.sin(e)*r;p[i*3+2]=Math.sin(a)*Math.cos(e)*r}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));m.scale.setScalar(ringK);scene.add(m);return m})();
 
 const skyU={top:{value:new THREE.Color(0x3d7fd1)},hor:{value:new THREE.Color(0xbfe0f5)},sunDir:{value:new THREE.Vector3(-0.45,0.3,-0.84).normalize()},sunCol:{value:new THREE.Color(0xfff0d0)},sunA:{value:1},sunS:{value:700}};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(990,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
  vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform vec3 top;uniform vec3 hor;uniform vec3 sunCol;uniform vec3 sunDir;uniform float sunA;uniform float sunS;varying vec3 vD;void main(){vec3 d=normalize(vD);float h=d.y;vec3 c=mix(hor,top,pow(clamp(h,0.,1.),0.5));c=mix(c,hor*0.8,clamp(-h*5.,0.,1.));float s=max(dot(d,normalize(sunDir)),0.);c+=sunCol*(pow(s,sunS)*2.2+pow(s,14.)*0.28+pow(s,3.)*0.08)*sunA;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'}));
-sky.renderOrder=-2;sky.frustumCulled=false;scene.add(sky);
-const cloudTex=tex(cvs(256,128,(x,w,h)=>{for(let i=0;i<26;i++){const cx=40+Math.random()*176,cy=50+Math.random()*40-Math.abs(cx-128)*0.15,r=18+Math.random()*30;const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}}));
+ fragmentShader:'uniform vec3 top;uniform vec3 hor;uniform vec3 sunCol;uniform vec3 sunDir;uniform float sunA;uniform float sunS;varying vec3 vD;void main(){vec3 d=normalize(vD);float h=d.y;vec3 c=mix(hor,top,pow(clamp(h,0.,1.),0.5));c=mix(c,hor*0.8,clamp(-h*5.,0.,1.));float s=max(dot(d,normalize(sunDir)),0.);c+=sunCol*(pow(s,sunS)*2.2+pow(s,14.)*0.28+pow(s,3.)*0.08)*sunA;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\ngl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.;/* v4.37: dither, so the night sky shows no colour steps */}'}));
+sky.renderOrder=-2;sky.frustumCulled=false;sky.scale.setScalar(Math.min(1,camera.far*0.94/990));scene.add(sky);
+const cloudTex=tex(cvs(512,256,(x,w,h)=>{const base=h*0.74;// v4.32: puffy cumulus: many small soft puffs on a flat base, bright on top and grey underneath
+ const P=[];for(let i=0;i<70;i++){const cx=w*0.12+Math.random()*w*0.76,mid=1-Math.abs(cx/w-0.5)*2,r=(14+Math.random()*30)*(0.6+mid*0.7),cy=base-r*0.55-Math.random()*mid*h*0.32;P.push([cx,cy,r])}
+ P.sort((a,b)=>b[1]-a[1]);for(const[cx,cy,r]of P){const g=x.createRadialGradient(cx-r*0.2,cy-r*0.3,r*0.1,cx,cy,r);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(0.55,'rgba(246,249,252,.8)');g.addColorStop(1,'rgba(235,240,247,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill()}
+ x.globalCompositeOperation='source-atop';const sg=x.createLinearGradient(0,h*0.25,0,base);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.6,'rgba(170,184,204,.25)');sg.addColorStop(1,'rgba(128,144,170,.6)');x.fillStyle=sg;x.fillRect(0,0,w,h);
+ x.globalCompositeOperation='destination-out';const cut=x.createLinearGradient(0,base-6,0,base+10);cut.addColorStop(0,'rgba(0,0,0,0)');cut.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=cut;x.fillRect(0,base-6,w,h-base+6);x.globalCompositeOperation='source-over'}));
 const clouds=new THREE.Group();const cloudMat=new THREE.SpriteMaterial({map:cloudTex,transparent:true,depthWrite:false,fog:false,opacity:0.9});
-for(let i=0;i<22;i++){const a=i/22*TAU+h2(i,1)*0.2,r=620+h2(i,2)*260;const sp=new THREE.Sprite(cloudMat);sp.position.set(Math.cos(a)*r,150+h2(i,3)*170,Math.sin(a)*r);const sc=180+h2(i,4)*220;sp.scale.set(sc,sc*0.42,1);sp.renderOrder=-1;clouds.add(sp)}scene.add(clouds);
+for(let i=0;i<22;i++){const a=i/22*TAU+h2(i,1)*0.2,r=545+h2(i,2)*115;const sp=new THREE.Sprite(cloudMat);sp.position.set(Math.cos(a)*r,205+h2(i,3)*185,Math.sin(a)*r);/* v4.37: all clouds in front of the first mountain ring (680+) and higher: a cloud sprite that reached into a mountain was cut off in a straight line */const sc=180+h2(i,4)*220;sp.scale.set(sc*(h2(i,8)<0.5?-1:1),sc*0.42,1);sp.renderOrder=-1;clouds.add(sp)}clouds.scale.setScalar(ringK);scene.add(clouds);
+// v4.32 görsel: arabaların parlaklığı elle boyanmış bir renk geçişini değil, etraftaki gerçek gökyüzünü, dağları ve zemini yansıtır.
+// Etrafın küçük bir küp resmi çekilir; sadece harita, hava ya da gün saati değişince yeniden çekilir (her karede değil, kare hızını yemez).
+const envRT=new THREE.WebGLCubeRenderTarget(isTouch?64:128,{type:renderer.capabilities.isWebGL2?THREE.HalfFloatType:THREE.UnsignedByteType});
+const envCam=new THREE.CubeCamera(2,1600,envRT);envCam.layers.set(5);for(const c of envCam.children)c.layers.set(5);
+for(const o of[sky,clouds,ground,...Object.values(hillSets)])o.traverse(q=>q.layers.enable(5));
+// only the cube picture sees this: a dark asphalt disc under the car, so the lower half of the reflection is road (dark), as in real life, not bright fogged grass
+const envRoad=new THREE.Mesh(new THREE.CircleGeometry(140,48),new THREE.MeshBasicMaterial({color:0x26272b}));envRoad.rotation.x=-Math.PI/2;envRoad.layers.set(5);scene.add(envRoad);
+let envLive=null,envKey='',envT=0;
+function envUpd(dt){envT-=dt;if(envT>0)return;const k=MAP.id+'|'+(WX.id||'')+'|'+Math.round(NIGHT*10)+'|'+Math.round(DUSK*6)+'|'+(state==='menu');if(k===envKey&&envLive)return;envKey=k;envT=0.5;
+ envCam.position.set(camera.position.x,1.3,camera.position.z);envRoad.position.set(camera.position.x,0.02,camera.position.z);/* at a car's height, not at the camera: in the menu the camera can be high up and the picture would show only fog below */const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const rt=renderer.getRenderTarget();envCam.update(renderer,scene);renderer.setRenderTarget(rt);renderer.shadowMap.autoUpdate=au;
+ if(!envLive){envLive=envRT.texture;for(const m of[paintMat,darkPaintMat,chromeMat,glassMat,rimMat,shinyMat])if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))if(m.envMap===envCube){m.envMap=envLive;m.needsUpdate=true}})}}
 // ---- road chunks ----
 const roadMat=new THREE.MeshPhongMaterial({map:roadTex,specular:0x262626,shininess:22});
+macroize(roadMat,1/3,1/14,null,0.32);// v4.37: big faint light and dark patches on the asphalt, so the 24 m texture does not look stamped
 const padMat=new THREE.MeshLambertMaterial({map:padTex});
 const gravelMat=new THREE.MeshLambertMaterial({map:gravelTex});
 const fieldMats=fieldTex.map(t=>new THREE.MeshLambertMaterial({map:t}));
 const softTex=(base,cols)=>tex(cvs(256,256,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<70;i++){const cx=h2(i,31)*w,cy=h2(i,32)*h,r=24+h2(i,33)*60,cl=cols[i%4];for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,r);g.addColorStop(0,cl+'66');g.addColorStop(1,cl+'00');x.fillStyle=g;x.fillRect(cx+ox-r,cy+oy-r,r*2,r*2)}}}),true);
 const vergeMats={oto:new THREE.MeshLambertMaterial({map:softTex('#4f8036',['#5a8b3c','#47762f','#548539','#4a7a32'])}),col:new THREE.MeshLambertMaterial({map:softTex('#cfb27e',['#d9bf8c','#c4a572','#d3b783','#c8ab78'])}),kar:new THREE.MeshLambertMaterial({map:softTex('#36602c',['#3f6c33','#2f5626','#3a6630','#335b29'])})};
+for(const k in vergeMats)macroize(vergeMats[k],1/6,1/30);// v4.32: the 170 m wide verge beside the road is most of the field you see, so it gets the same patches (1200 m sections hold a whole number of noise tiles, no seam)
 const lampMat=new THREE.MeshBasicMaterial({color:0xd8d8d8});
 const catMat=new THREE.PointsMaterial({size:0.55,map:radTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffe3a8,opacity:0,sizeAttenuation:true});
 const winMat=new THREE.MeshBasicMaterial({color:0x2a3340});
@@ -3875,13 +3977,13 @@ function buildChunk(k){
  const B0=Math.floor(y0/240);
  for(const side of[1,-1]){const fb=h2(B0,side>0?99:77),inField=MAP.id==='oto'&&fb<0.36,base=side>0?RAIL+7:-7.5;
   if(inField&&!(pit!==null&&side>0&&Math.abs(y0-pit)<300)){const g=ribbon(y0,y1,6,side>0?base:base-70,side>0?base+70:base,0.01,0.01,0,4,16,Math.floor(y0/1200)*1200);add(g,fieldMats[(fb*30|0)%3])}
-  if(h2(B0,side>0?55:66)<(MAP.id==='col'?0.08:0.16)){for(let i=0;i<3;i++){const yy=y0+h2(k,i*7+(side>0?1:2))*CH;const dd=side>0?base+30+h2(k,i+11)*50:base-30-h2(k,i+13)*50;if(pit!==null&&side>0&&Math.abs(yy-pit)<200)continue;const x=rx(yy)+dd,z=-(yy-y0),w=6+h2(k,i+3)*4,l=7+h2(k,i+4)*5;if(MAP.id==='col'){P.push(bx(w,3.2,l,x,1.6,z,h2(k,i)<0.5?'#d8c39a':'#c9b083'));P.push(bx(w+0.3,0.25,l+0.3,x,3.3,z,'#b89d70'))}else{P.push(bx(w,3,l,x,1.5,z,h2(k,i)<0.5?'#e8e0d0':'#d9cdb4'));const roof=new THREE.ConeGeometry(Math.max(w,l)*0.75,2.4,4);roof.rotateY(Math.PI/4);roof.scale(w/Math.max(w,l),1,l/Math.max(w,l));P.push(prim(roof,x,4.2,z,MAP.id==='kar'?'#6f777f':'#a8452f'))}}}
+  if(h2(B0,side>0?55:66)<(MAP.id==='col'?0.08:0.16)){for(let i=0;i<3;i++){const yy=y0+h2(k,i*7+(side>0?1:2))*CH;const dd=side>0?base+30+h2(k,i+11)*50:base-30-h2(k,i+13)*50;if(pit!==null&&side>0&&Math.abs(yy-pit)<200)continue;const x=rx(yy)+dd,z=-(yy-y0),w=6+h2(k,i+3)*4,l=7+h2(k,i+4)*5;if(MAP.id==='col'){house(x,z,w,l,h2(k,i)<0.5?'#d8c39a':'#c9b083','#b89d70',P,1)}else{const hv=h2(k,i+21);house(x,z,w,l,hv<0.35?'#e8e0d0':hv<0.7?'#d9cdb4':'#e3d6bf',MAP.id==='kar'?(hv<0.5?'#6f777f':'#5d4a3e'):(hv<0.5?'#a8452f':hv<0.8?'#b9573a':'#8e3b2b'),P,0,2.2+hv*0.8)}}}
   for(let y=Math.ceil(y0/10)*10;MAP.id!=='oto'&&y<y1;y+=10){for(let c=0;c<4;c++){const r=h2(Math.round(y/10)*8+c,side>0?3:5);if(r<(MAP.id==='col'?0.94:MAP.id==='kar'?0.18:inField?0.85:0.45))continue;const dd=side>0?RAIL+4+c*12+r*8:-5.5-c*12-r*8;if(inField&&Math.abs(dd)>Math.abs(base)+1&&c>0)continue;if(pit!==null&&side>0&&Math.abs(y-pit)<190&&dd<50)continue;const ty=y+h2(y,c+40)*9,x=rx(ty)+dd,z=-(ty-y0),kind=h2(y,c+90);
    if(MAP.id==='col'){if(kind<0.6){const rr=0.5+r*0.8;P.push(prim(new THREE.IcosahedronGeometry(rr,0),x,rr*0.6,z,kind<0.3?'#8a7a45':'#6f6a3a'))}else{const rr=0.8+r*1.6;P.push(prim(new THREE.DodecahedronGeometry(rr,0),x,rr*0.45,z,kind<0.8?'#b59a6e':'#9c8560'))}continue}
-   if(MAP.id==='kar'){const hh=10+r*8;if(kind<0.75){P.push(bx(0.4,1.6,0.4,x,0.8,z,'#4a3626'));P.push(prim(new THREE.ConeGeometry(1.9+r*1.2,hh,7),x,1.3+hh/2,z,kind<0.4?'#1f4a2c':'#2a5a34'))}else{const rr=2.4+r*1.6;P.push(bx(0.5,2.6,0.5,x,1.3,z,'#4a3626'));P.push(prim(new THREE.IcosahedronGeometry(rr,0),x,2.6+rr*0.8,z,'#3b6e2c'))}continue}
-   if(kind<0.45){const hh=9+r*6;P.push(bx(0.35,2,0.35,x,1,z,'#5b4330'));P.push(prim(new THREE.CylinderGeometry(0.3,1.3,hh,6),x,2+hh/2-0.5,z,kind<0.2?'#3d6a2a':'#4f7d32'))}
-   else if(kind<0.8){const rr=2+r*2;P.push(bx(0.45,2.2,0.45,x,1.1,z,'#5b4330'));P.push(prim(new THREE.IcosahedronGeometry(rr,0),x,2.2+rr*0.8,z,kind<0.6?'#3f7a33':'#56873a'))}
-   else{const hh=6+r*5;P.push(bx(0.35,1.4,0.35,x,0.7,z,'#5b4330'));P.push(prim(new THREE.ConeGeometry(1.8+r,hh,7),x,1.2+hh/2,z,'#2f5a32'))}}}
+   if(MAP.id==='kar'){const hh=10+r*8;if(kind<0.75){pine(x,z,hh+1.3,1.9+r*1.2,kind<0.4?'#1f4a2c':'#2a5a34',P)}else{const rr=2.4+r*1.6;P.push(shadeY(bx(0.5,2.6,0.5,x,1.3,z,'#4a3626'),0,2.6,0.7,1));P.push(blob(rr,x,2.6+rr*0.8,z,'#3b6e2c'))}continue}
+   if(kind<0.45){const hh=9+r*6;P.push(shadeY(bx(0.35,2,0.35,x,1,z,'#5b4330'),0,2,0.7,1));const c=kind<0.2?'#3d6a2a':'#4f7d32';P.push(blob(1.25,x,2.6+hh*0.18,z,c,1.5));P.push(blob(1.05,x,2.6+hh*0.48,z,c,1.6));P.push(blob(0.7,x,2.4+hh*0.78,z,c,1.6))}
+   else if(kind<0.8){const rr=2+r*2;P.push(shadeY(bx(0.45,2.2,0.45,x,1.1,z,'#5b4330'),0,2.2,0.7,1));const c=kind<0.6?'#3f7a33':'#56873a';P.push(blob(rr,x,2.2+rr*0.8,z,c));P.push(blob(rr*0.62,x+rr*0.55,2.2+rr*0.55,z+rr*0.2,c));P.push(blob(rr*0.55,x-rr*0.45,2.2+rr*1.05,z-rr*0.3,c))}
+   else{pine(x,z,6+r*5+1.2,1.8+r,'#2f5a32',P)}}}
  }
  if(P.length){const pm=add(merge(P),vcMat);pm.castShadow=true}
  {const cp=[];for(let y=Math.ceil((y0-8)/24)*24+8;y<y1;y+=24)for(const d of[-0.25,...DIVS,ROADW+0.12])cp.push(rx(y)+d,0.07,-(y-y0));if(cp.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));grp.add(new THREE.Points(g,catMat));disp.push(g)}}
@@ -3996,13 +4098,15 @@ function applyLight(){
  poolMat.opacity=n*0.5;beamMat.opacity=n*0.5;stars.material.opacity=n*0.9;
  winMat.color.setHex(n>0.4?0xffd78a:0x2a3340);
  paintMat.reflectivity=lerp(0.26,0.05,n);darkPaintMat.reflectivity=lerp(0.06,0.02,n);chromeMat.reflectivity=lerp(0.55,0.12,n);glassMat.reflectivity=lerp(0.42,0.12,n);rimMat.reflectivity=lerp(0.3,0.08,n);
- const wf=WX.fog;if(wf){const q=wf[3]*(1-n*0.55);scene.fog.near=Math.min(scene.fog.near,wf[0]);scene.fog.far=Math.min(scene.fog.far,wf[1]);tmpC.lerp(tmpC2.setHex(wf[2]).multiplyScalar(1-n*0.8),q);scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC);skyU.top.value.lerp(tmpC,q*0.85);skyU.sunA.value*=1-q;hemi.intensity*=1-q*0.25;sun.intensity*=1-q*0.7;cloudMat.opacity*=1-q*0.6}
+ const wf=WX.fog;{const q=wf?wf[3]*(1-n*0.55):0;for(const[u,b]of HZ)u.value=b+(1-b)*Math.min(1,q*1.15)}if(wf){const q=wf[3]*(1-n*0.55);scene.fog.near=Math.min(scene.fog.near,wf[0]);scene.fog.far=Math.min(scene.fog.far,wf[1]);tmpC.lerp(tmpC2.setHex(wf[2]).multiplyScalar(1-n*0.8),q);scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC);skyU.top.value.lerp(tmpC,q*0.85);skyU.sunA.value*=1-q;hemi.intensity*=1-q*0.25;sun.intensity*=1-q*0.7;cloudMat.opacity*=1-q*0.6}
  else if(MAP.id==='col'){tmpC.lerp(tmpC2.setHex(0xe8d2a8),0.25*(1-n));scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC)}
 }
 
 // ---- camera ----
 let camYaw=0,camFov=64;const tmpV3=new THREE.Vector3(),tmpV2=new THREE.Vector2();
 const post={rt:null,w:0,h:0};
+// v4.37: on a computer 8x edge smoothing where the graphics card has it (4x on very large screens), so poles, mountain lines and spoilers don't look jagged
+const MSAA=v=>v.x*v.y>2.6e6?4:Math.max(4,Math.min(8,renderer.capabilities.maxSamples||4));
 const postMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},rad:{value:0},yaw:{value:0},gr:{value:0}},depthTest:false,depthWrite:false,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`uniform sampler2D tD;uniform float rad,yaw,gr;varying vec2 vU;
@@ -4013,13 +4117,14 @@ void main(){vec2 d=vU-vec2(0.5,0.53);vec4 col;
   c*=1.-0.24*gr*smoothstep(0.42,1.05,length((vU-0.5)*vec2(1.3,1.)));col.rgb=c;}
  gl_FragColor=col;
  #include <colorspace_fragment>
+ gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.;
 }`});
 const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);{const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat);q.frustumCulled=false;postScene.add(q)}
 function mainRender(){
  const live=(state==='run'||state==='crash'||state==='ride')&&!paused&&!uiOpen;let rad=0,yaw=0;
  if(cfg.mb&&live){const spd=Math.hypot(car.vx,car.vy);rad=clamp((spd-25)/80,0,1)*0.014*(CM()===4?0.3:1);yaw=clamp(yawRate*0.0015,-0.004,0.004)*(CM()===4?0:1)}
  const gr=cfg.pix===0?1:0;if(rad<0.001&&Math.abs(yaw)<0.0004){rad=0;yaw=0;if(!gr){renderer.render(scene,camera);return}}
- renderer.getDrawingBufferSize(tmpV2);if(!post.rt||post.w!==tmpV2.x||post.h!==tmpV2.y){if(post.rt)post.rt.dispose();post.rt=new THREE.WebGLRenderTarget(tmpV2.x,tmpV2.y,{samples:isTouch?0:4,type:isTouch?THREE.UnsignedByteType:THREE.HalfFloatType});post.w=tmpV2.x;post.h=tmpV2.y}
+ renderer.getDrawingBufferSize(tmpV2);if(!post.rt||post.w!==tmpV2.x||post.h!==tmpV2.y){if(post.rt)post.rt.dispose();post.rt=new THREE.WebGLRenderTarget(tmpV2.x,tmpV2.y,{samples:isTouch?0:MSAA(tmpV2),type:isTouch?THREE.UnsignedByteType:THREE.HalfFloatType});post.w=tmpV2.x;post.h=tmpV2.y}
  renderer.setRenderTarget(post.rt);renderer.render(scene,camera);renderer.setRenderTarget(null);
  postMat.uniforms.tD.value=post.rt.texture;postMat.uniforms.rad.value=rad;postMat.uniforms.yaw.value=yaw;postMat.uniforms.gr.value=gr;renderer.render(postScene,postCam)
 }const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
@@ -4062,8 +4167,8 @@ function updCamera(dt){
  // headlight spot
  const cf=Math.sin(c.a),cz=-Math.cos(c.a);{const fo=flash&&state!=='ride';spot.intensity=spotBase+(fo?150:0);spot.distance=fo?190:110}spot.position.set(X+cf*1.5,1.1,Z+cz*1.5);spot.target.position.set(X+cf*30,0,Z+cz*30);
  {const sd=skyU.sunDir.value,el=Math.max(0.42,sd.y),tx=X+Math.sin(c.a)*14,tz=Z-Math.cos(c.a)*14;sun.position.set(tx+sd.x*160,el*240,tz+sd.z*160);sun.target.position.set(tx,0,tz)}
- ground.position.x=Math.round(camPos.x/16)*16;ground.position.z=Math.round(camPos.z/16)*16;grassTex.offset.set(0,0);
- hills.position.set(camPos.x,0,camPos.z);stars.position.set(camPos.x,0,camPos.z);sky.position.copy(camPos);clouds.position.set(camPos.x,0,camPos.z);
+ ground.position.x=Math.round(camPos.x/16)*16;ground.position.z=Math.round(camPos.z/16)*16;grassTex.offset.set(0,0);{const gx=ground.position.x/16-GSZ/32,gz=-ground.position.z/16-GSZ/32,fr=v=>v-Math.floor(v);groundU.mOff.value.set(fr(gx*0.125),fr(gz*0.125),fr(gx*0.03125),fr(gz*0.03125))}
+ for(const k in hillSets)hillSets[k].position.set(camPos.x,0,camPos.z);stars.position.set(camPos.x,0,camPos.z);sky.position.copy(camPos);clouds.position.set(camPos.x,0,camPos.z);
 }
 
 // ================= update =================
@@ -4091,7 +4196,7 @@ function update(dt){
  }
  if(state==='ride')rideSync(dt);
  if(simTraffic){corSrc=corSources();buildAgents();for(const n of npcs)updNPC(n,dt);manageTraffic(false)}
- else{for(const n of npcs){n.ts+=n.v*dt;n.td+=n.vd*dt;n.s+=n.v*dt;n.d+=n.vd*dt;const k=1-Math.exp(-dt*6);n.s=lerp(n.s,n.ts,k);n.d=lerp(n.d,n.td,k);n.bd=0}}
+ else{/* BF-51: with no fresh traffic data the cars stop sliding after about a second instead of running off the road */const na=(performance.now()-(online.npcT||0))/1000,nx=na<0.4?1:na<1.2?(1.2-na)/0.8:0;for(const n of npcs){n.ts+=n.v*dt*nx;n.td+=n.vd*dt*nx;n.s+=n.v*dt*nx;n.d+=n.vd*dt*nx;const k=1-Math.exp(-dt*6);n.s=lerp(n.s,n.ts,k);n.d=lerp(n.d,n.td,k);n.bd=0}}
  manageOpp(dt,car.y);
  if(ev){ev.life-=dt;if(ev.life<=0)ev=null}{const tg=SC.total+SC.pend+driftPts();if(tg<dispSc||!isFinite(dispSc))dispSc=tg;else dispSc=Math.min(tg,dispSc+Math.max((tg-dispSc)*dt*9,240*dt))}
  for(const nt of notes)nt.life-=dt;for(let i=notes.length-1;i>=0;i--)if(notes[i].life<=0)notes.splice(i,1);if(notes.length>4)notes.splice(0,notes.length-4);
@@ -4251,7 +4356,7 @@ function drawMinimap(k){
 function render(dt){
  FDT=dt;
  originY=car.y;
- applyLight();rainUpd(dt);
+ applyLight();cloudMat.color.lerp(scene.fog.color,0.22);/* a little of the air's haze, so a cloud in front of a hazy mountain doesn't look pasted on */rainUpd(dt);envUpd(dt);
  updChunks(car.y,state==='load'?60:2);
  for(const[k,g]of chunks)g.position.z=-(g.userData.y0-originY);
  TM.update(car,state==='run'&&!paused);
@@ -4259,7 +4364,7 @@ function render(dt){
  for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
-  const pk=car.si;const pm=placeVeh('me','p'+pk+modKey(pk),playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,pol:polL&&isPol(),lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;FLS.pb=car.spec.pb||0;const fk=live&&!(car.spec.dsl&&!car.spec.ecu&&!car.spec.pb&&!car.spec.fpop)?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT,car.spec.ecu===2||!!car.spec.pb,car.spec.ecu===1||!!car.spec.pb||!!car.spec.fpop):0;/* BF-41: a stock diesel stays quiet and throws no flame either; with Hard cut it flames like the others */if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
+  const pk=car.si,rcl=riding?((online.rp.get(ride.peer)||{}).cl||''):null;/* BF-53: as a passenger you see the driver's colour, as everyone else in the room does, not your own colour and mods */const pm=placeVeh('me',riding?'p'+pk+rcl:'p'+pk+modKey(pk),riding?(rcl?remGeo(pk,rcl):playerGeo(pk)):playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,pol:polL&&isPol(),lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;FLS.pb=car.spec.pb||0;const fk=live&&!(car.spec.dsl&&!car.spec.ecu&&!car.spec.pb&&!car.spec.fpop)?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT,car.spec.ecu===2||!!car.spec.pb,car.spec.ecu===1||!!car.spec.pb||!!car.spec.fpop):0;/* BF-41: a stock diesel stays quiet and throws no flame either; with Hard cut it flames like the others */if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
  // v4.30: kaput kamerasında kaput görünsün (Arda'nın Chrome'unda boş görünüyordu). Yalnız gövde boyası çizilir: farlar, stoplar, camlar ve ışık parlamaları yok (v4.14'teki gibi)
  {const ud=pm.userData;if(cmv===3&&ud.player&&ud.body&&!riding){if(!ud.hoodM){ud.hoodM=new THREE.Mesh(ud.body.geometry,hoodMatOf(ud.body.material));ud.hoodM.receiveShadow=false;/* v4.31: so close to the camera the painted sky-and-tree reflection (envCube) showed as a pale band with dark teeth across the hood; the hood view uses the same paint without it */ud.hoodM.userData.hoodView=true;scene.add(ud.hoodM)}const h=ud.hoodM;h.position.copy(pm.position);h.quaternion.copy(pm.quaternion);h.scale.copy(pm.scale);h.visible=true;if(hoodM&&hoodM!==h)hoodM.visible=false;hoodM=h}else if(hoodM){hoodM.visible=false;hoodM=null}}
  {const dd=Math.hypot(car.x-odoX,car.y-odoY);odoX=car.x;odoY=car.y;if(dd<60)odo+=dd/1000}// v3.84: gerçekten gidilen yol (duraklatmada/menüde artmaz, düşük FPS'te eksik saymaz, pit ışınlanması sayılmaz)
@@ -4270,7 +4375,7 @@ function render(dt){
  for(const n of npcs){const g=npcGeo(n.ti,n.ci),x=rx(n.s)+n.d+n.bd,vx=rdx(n.s)*n.v+n.vd+n.bvd,ang=n.v>1?Math.atan2(vx,n.v):Math.atan(rdx(n.s));if(Math.abs(n.s-car.y)>700)continue;placeVeh('n'+n.id,'n'+n.ti+'_'+n.ci,g,x,n.s,ang,{brk:n.brk,sig:n.hz>0?2:n.sig})}
  for(const o of opp){const g=npcGeo(o.ti,o.ci),x=rx(o.s)+o.d,ang=Math.PI+Math.atan(rdx(o.s));placeVeh('o'+o.id,'n'+o.ti+'_'+o.ci,g,x,o.s,ang,{brk:false,sig:0})}
  // remote
- if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}{const rm=placeVeh('r'+peer,'p'+r.c+(r.cl||''),r.cl?remGeo(r.c,r.cl):playerGeo(r.c),r.x,r.y,r.a,{crashT:r.crash?(r._ct=(r._ct||0)+FDT):(r._ct=0,-1),brk:r.bk,sig:r.sg,pol:r.pl,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl,lean:r.ln!=null&&isBike(r.c)?(r.lnS=(r.lnS??r.ln)+(r.ln-(r.lnS??r.ln))*(1-Math.exp(-FDT*12))):undefined,pitch:r.pi!=null&&isBike(r.c)?(r.piS=(r.piS??r.pi)+(r.pi-(r.piS??r.pi))*(1-Math.exp(-FDT*12))):0});/* BF-31: a friend's bike leans as much as its rider's own bike does (sent lean, smoothed between updates). BF-32: its wheelie (front lift) is sent and shown the same way */r._fs=r._fs||{};/* BF-33: a friend's flames follow their ECU: with Hard cut every limiter bounce flames, as on your own car (HCF is borrowed for this one call, then put back). BF-41: a stock diesel throws no flame */if(!(PS[r.c].dsl&&!r.ec&&!PS[r.c].pb)){const pS=PS[r.c],pg=!!pS.pb||(r.ec===1&&!!(SND[pS.id]||{}).pbg),hc=r.ec===1||!!pS.pb||!!pS.fpop,sv=HCF;HCF=hc&&r.cuts!=null&&r._fs.cuts!=null&&r.cuts>r._fs.cuts?1.05+Math.random()*0.25:0;/* v4.23 (BF-46): arkadaşın Fiesta'sı ya da Hard cut'lı 106'sı aynı pop & bang üreteciyle alev atar */if(pg)for(const[,v,big]of pbStep(r._pb||(r._pb={}),FDT,r.thr||0,r.rpm||0,{...pS,ecu:r.ec||0}))HCF=Math.max(HCF,(big?1.05:0.5)+0.35*v);const fk=flameUpd(r._fs,r.gear||1,r.thr||0,r.rpm||0,PS[r.c].rpmMax,r.cuts??null,FDT,false,hc);HCF=sv;if(fk)drawFlame(rm,PDEF[r.c],fk)}}let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
+ if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}{const rm=placeVeh('r'+peer,'p'+r.c+(r.cl||''),r.cl?remGeo(r.c,r.cl):playerGeo(r.c),r.x,r.y,r.a,{crashT:r.crash?(r._ct=(r._ct||0)+FDT):(r._ct=0,-1),brk:r.bk,sig:r.sg,pol:r.pl,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl,lean:r.ln!=null&&isBike(r.c)?(r.lnS=(r.lnS??r.ln)+(r.ln-(r.lnS??r.ln))*(1-Math.exp(-FDT*12))):undefined,pitch:r.pi!=null&&isBike(r.c)?(r.piS=(r.piS??r.pi)+(r.pi-(r.piS??r.pi))*(1-Math.exp(-FDT*12))):0});/* BF-31: a friend's bike leans as much as its rider's own bike does (sent lean, smoothed between updates). BF-32: its wheelie (front lift) is sent and shown the same way */r._fs=r._fs||{};/* BF-33: a friend's flames follow their ECU: with Hard cut every limiter bounce flames, as on your own car (HCF is borrowed for this one call, then put back). BF-41: a stock diesel throws no flame. BF-50 (v4.33): a diesel with its own exhaust pops (the Fiesta) still flames, as on your own screen */if(!(PS[r.c].dsl&&!r.ec&&!PS[r.c].pb&&!PS[r.c].fpop)){const pS=PS[r.c],pg=!!pS.pb||(r.ec===1&&!!(SND[pS.id]||{}).pbg),hc=r.ec===1||!!pS.pb||!!pS.fpop,sv=HCF;HCF=hc&&r.cuts!=null&&r._fs.cuts!=null&&r.cuts>r._fs.cuts?1.05+Math.random()*0.25:0;/* v4.23 (BF-46): arkadaşın Fiesta'sı ya da Hard cut'lı 106'sı aynı pop & bang üreteciyle alev atar */if(pg)for(const[,v,big]of pbStep(r._pb||(r._pb={}),FDT,r.thr||0,r.rpm||0,{...pS,ecu:r.ec||0}))HCF=Math.max(HCF,(big?1.05:0.5)+0.35*v);const fk=flameUpd(r._fs,r.gear||1,r.thr||0,r.rpm||0,PS[r.c].rpmMax,r.cuts??null,FDT,false,hc);HCF=sv;if(fk)drawFlame(rm,PDEF[r.c],fk)}}let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
  for(const[peer,lb]of labels){const r=online.rp.get(peer);if(!r||!r.inGame||!online.on||(riding&&peer===ride.peer)){lb.visible=false}}
  for(const[id,m]of vm)if(!m.userData.alive){freeMesh(m);vm.delete(id)}
  // lamp glows
@@ -4348,7 +4453,7 @@ function icoRender(i){
  const bb=new THREE.Box3();m.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
  const ct=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),dir=new THREE.Vector3(-0.8,0.32,-0.58).normalize();// front-left three-quarter, a little from above (the car's nose points to -z)
  const vh=Math.tan(THREE.MathUtils.degToRad(11)),hh=vh*cam.aspect,ext=Math.hypot(sz.x,sz.z)/2;let dist=Math.max(ext*1.02/hh,(sz.y/2+ext*0.42)/vh)+ext*0.4;
- cam.position.copy(ct).addScaledVector(dir,dist);cam.lookAt(ct.x,ct.y-sz.y*0.04,ct.z);r.render(sc,cam);sc.remove(m);
+ cam.position.copy(ct).addScaledVector(dir,dist);cam.lookAt(ct.x,ct.y-sz.y*0.04,ct.z);const sw=[];if(envLive)m.traverse(o=>{if(o.material)for(const q of[].concat(o.material))if(q.envMap===envLive){q.envMap=envCube;sw.push(q)}});r.render(sc,cam);for(const q of sw)q.envMap=envLive;sc.remove(m);
  return cvs(440,180,x=>x.drawImage(r.domElement,0,0))}
 function carIcon(i){if(isBike(i))return bikeIcon(i);const p=playerGeo(i).prof;return cvs(220,90,(x,w,h)=>{const sc=w*0.88/p.L,ox=w/2,oy=h-6;const Q=(F,y)=>[ox-F*sc,oy-y*sc];
  const poly=(pts,fill)=>{x.beginPath();let first=true;for(const q of pts){if(q.arc){const[cx,cy,r]=q.arc;for(let k=0;k<=12;k++){const t=k/12*Math.PI;const[a,b]=Q(cx+r*Math.cos(t),cy+r*Math.sin(t));x.lineTo(a,b)}continue}const[a,b]=Q(q[0],q[1]);first?x.moveTo(a,b):x.lineTo(a,b);first=false}x.closePath();x.fillStyle=fill;x.fill()};
@@ -4417,7 +4522,7 @@ $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 function resumeGame(){paused=false;if(LB.pz&&LB.runT){LB.runT=performance.now();LB.pz=0}hideAll()}
 // @blur-pause-begin BF-02: tek kişilikte pencere odağı gidince (Alt+Tab, bildirim perdesi, başka uygulama) oyun duraklar;
 // tuşlar bırakıldığı için araba kontrolsüz akıyor, zamana karşı modda süre işliyordu. Online'da duraklatma yok.
-{const bp=()=>{if(state==='run'&&!online.on&&!uiOpen)openPause()};addEventListener('blur',bp);document.addEventListener('visibilitychange',()=>{if(document.hidden)bp()})}
+{const bp=()=>{if(state==='run'&&!online.on&&!uiOpen)openPause()};addEventListener('blur',bp);document.addEventListener('visibilitychange',()=>{if(document.hidden)bp();/* BF-51: tell the room at once that this page is asleep, and stop sending traffic */if(online.on&&online.nr)online.nr.presence({hd:1,npc:null}).catch(()=>{});if(!document.hidden)online.wakeT=performance.now()})}
 // @blur-pause-end
 $('resume').addEventListener('click',resumeGame);
 $('pPit').addEventListener('click',()=>{resumeGame();if(state==='ride'){endRide('Arabadan indin.');return}toPit('Pite döndün')});
