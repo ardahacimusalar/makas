@@ -194,8 +194,8 @@ details.help .keys{margin-top:0}
 <div id="load"><h1>MAKAS</h1><div class="bar"><i id="loadBar"></i></div><p class="mut" id="loadTxt">3D motor yükleniyor…</p></div>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v4.09</div>
-<script>window.MAKAS_BUILD='202612242025'</script>
+<div id="ver" style="position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));z-index:60;font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.3px">v4.10</div>
+<script>window.MAKAS_BUILD='202612251216'</script>
 <div id="tc"><div id="tLook"></div><div id="tSteer"></div>
  <div class="top"><button class="tb sig drv" data-k="KeyQ" aria-label="Sol sinyal">◀</button><button class="tb drv hz" data-a="hz" aria-label="Dörtlü"><span class="np">DÖRT</span><span class="po">ÇAKAR</span></button><button class="tb sig drv" data-k="KeyE" aria-label="Sağ sinyal">▶</button><button class="tb" data-k="KeyV" aria-label="Kamera">KAM</button><button class="tb" data-a="tab" aria-label="Puan tablosu">TABLO</button><button class="tb drv" data-k="Escape">MENÜ</button><button class="tb rdo" data-k="Escape">MENÜ</button><button class="tb rdo" data-a="out">İN</button></div>
  <div class="rstk drv"><button class="tb" data-h="KeyF">SELEKTÖR</button><button class="tb" data-h="KeyH">KORNA</button><button class="tb sir" data-a="sir">SİREN</button></div>
@@ -522,16 +522,19 @@ const PS=[
   lnMax:0.84,whG:0.58,whMax:0.26,whGr:3,stG:0.98,stMax:0.13,eng:'689 cc CP2 paralel twin, 270° krank',
   note:'689 cc CP2 iki silindir, 270° krank, 6 vites, 184 kg. Alttan dolu tork: 15-170 arası gazda ön kalkar. 340’a kadar çeker, +100 HP ile 360'},
  // v4.16: Ford Fiesta (Mk7 makyajlı, 5 kapı hatchback), lacivert, 55 BR 744: garajda FE1 ile 106 arasında (Arda: 106'nın bir altı).
- // 1.6 TDCi dört silindir turbo dizel, oyunda 650 beygir, 1050 kilo, 6 vites, önden çekiş, 5000 devirde kesici; gaz bırakınca devir 2000'e inene kadar pop bang (pb)
+ // 1.6 TDCi dört silindir turbo dizel, oyunda 650 beygir, 1050 kilo, 6 vites, önden çekiş, 5000 devirde kesici; gaz bırakınca Fiorino'nun egzoz patlatması, 3000 devirden itibaren (fpop)
  {id:'fiesta',name:'Ford Fiesta',rank:610,hp:650,m:1050,stA:1.2,L:2.49,fw:0.62,mu:1.66,cda:0.24,gears:[3.4,2.15,1.55,1.18,0.95,0.74],hc:0.4,lx:1.32,lr:1.25,drv:'F',fd:2.43,fdG:[1,0.95,0.9],// v4.24: Arda: stok Fiesta stok 106'dan yavaş (devir sınırında ~350, 106 ~355); şanzıman yükseltmeleri ~369 ve ~389, yükseltmeli 106'yı (~395) yine geçmez
- dfk:1.9,gx:0.55,dsl:1,pb:2000,
+ dfk:1.9,gx:0.55,dsl:1,fpop:3000,ebk:5,// v4.27: Arda: Fiorino'nun egzoz patlatması, ama 3000 devirden; kendi tonuyla (SND.fiesta.pt)
+
   rpmMax:5000,rpmUp:4750,rpmDn:2400,pkR:4000,tbo:0.14,spR:1300,spW:800,lag:0.15,len:3.97,wid:1.72,col:'#141c36',cyl:4,
   tc:[[900,0.6],[1400,0.95],[1900,1.22],[2700,1.26],[3400,1.18],[4000,1.08],[4500,0.96],[5000,0.84]],eng:'1.6 TDCi dört silindir turbo dizel',
-  note:'Lacivert 2013 Fiesta, 55 BR 744: 1.6 TDCi dizel, 650 beygir, 5000 devirde kesici, gaz bırakınca 2000 devire kadar pop bang, 6 vites, önden çekiş, 390 km/s. FE1’den çevik, 106’nın hemen altında'}
+  note:'Lacivert 2013 Fiesta, 55 BR 744: 1.6 TDCi dizel, 650 beygir, 5000 devirde kesici, 3000 devirden itibaren gaz bırakınca egzoz patlatma, 6 vites, önden çekiş, 390 km/s. FE1’den çevik, 106’nın hemen altında'}
 ];
 // v4.12: the speedo's scale comes from the top-gear limiter speed; a gearbox upgrade recomputes it so the needle never runs off the dial (FC5 reaches 600)
 function vDialOf(s){const vt=s.rpmMax/(s.gears[s.gears.length-1]*s.fd)*TAU/60*s.rw*3.6;return vt<=330?320:vt<=410?400:vt<=550?560:640}
 for(const s of PS){s.I=s.m*s.L*s.L*0.3;s.gears=s.gears||[3.35,2.2,1.62,1.27,1.03,0.85];s.fd=s.fd||3.7;s.rw=0.33;s.rpmMax=s.rpmMax||7600;s.rpmUp=s.rpmUp||7150;s.rpmDn=s.rpmDn||3300;s.vDial=vDialOf(s)}
+// v4.30: Arda: öteki arabalar da gaz bırakınca belirgin yavaşlasın; her araç kendi motor freni değeriyle (dizel daha güçlü, yüksek devirli Honda'lar daha hafif). Gaz verince hiçbir şey değişmez: son hız ve hızlanma aynı
+const EBK={supra:2.4,r34:2.4,mustang:2.8,f458:2.2,sahin:3,egea:4,civic:2.6,fiorino:3.2,toros:3,fe1:2.6,p106:2.6,i20:3};for(const p of PS)if(EBK[p.id]&&!p.bike&&p.ebk==null)p.ebk=EBK[p.id];
 const DRV={R:'Arkadan itiş',A:'Dört çeker',F:'Önden çekiş'};const isBike=i=>!!(PS[i]&&PS[i].bike);
 
 function torqueF(r,s){if(s.tc)return tabL(s.tc,r);if(s.vt){const lo=0.5+0.22*smooth((r-1200)/3200),hi=1.18-0.2*smooth((r-7700)/800);return lo+(hi-lo)*smooth((r-s.vt+120)/240)}if(s.dsl)return r<3000?0.6+0.4*smooth((r-1100)/900):1-0.55*(r-3000)/(s.rpmMax-3000);return r<6200?0.62+0.38*smooth((r-1200)/3300):1-0.22*(r-6200)/(s.rpmMax-6200)}
@@ -541,7 +544,7 @@ function newCar(i){return{spec:PS[i],si:i,x:0,y:0,a:0,vx:0,vy:0,w:0,steer:0,gear
 // v3.84: konumdan bağımsız fizik sıfırlama (pit, yeniden başlama, araç değişimi). Konum/yön ayrı ayarlanır (spawnAtPit).
 // Sıfırlananlar: hız/ivme, yaw, direksiyon (filtre ve integratör dahil), motor/devir/vites ve kesici sayaçları, debriyaj ve el freni mandalları,
 // drift mandalı, ESP/TCS/ABS/şahlanma uyarı süreleri, motosiklet yatışı, ön teker kalkışı ve hızı, şahlanma butonunun yumuşatılmış ivmesi (wa), sürücü girişleri
-const VPHYS0={lr:0,vx:0,vy:0,w:0,u:0,wl:0,ax:0,ay:0,steer:0,sd:0,swv:0,yi:0,rT:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,lc0:0,limN:0,ck:0,kick:0,bst:0,dl:0,dk:0,dpw:0,rec:0,phb:false,hbC:0,hbP:false,hb:false,fyf:0,fyr:0,spin:0,ar:0,pab:0,gm:1,espT:0,tcsT:0,absT:0,wcT:0,lean:0,lnv:0,pitch:0,we:0,bl:0,pv:0,pg:0,wa:0,wd:0,wgf:1};
+const VPHYS0={lr:0,ebs:0,vx:0,vy:0,w:0,u:0,wl:0,ax:0,ay:0,steer:0,sd:0,swv:0,yi:0,rT:0,gear:1,shT:0,rh:0,eng:900,rpm:900,cutT:0,cuts:0,lc0:0,limN:0,ck:0,kick:0,bst:0,dl:0,dk:0,dpw:0,rec:0,phb:false,hbC:0,hbP:false,hb:false,fyf:0,fyr:0,spin:0,ar:0,pab:0,gm:1,espT:0,tcsT:0,absT:0,wcT:0,lean:0,lnv:0,pitch:0,we:0,bl:0,pv:0,pg:0,wa:0,wd:0,wgf:1};
 function resetVehiclePhysics(c){Object.assign(c,VPHYS0);delete c.pa;const I=c.in;if(I){I.thr=0;I.brk=0;I.kb=0;I.kbH=0;I.steerN=0;I.hb=false;I.clutch=false;I.boost=false;I.wly=false}return c}
 
 // tyre force for one axle from slip ratio k and slip angle tangent sy, combined (similarity method)
@@ -757,7 +760,12 @@ function stepCar(c,h){
  const drag=-0.6*s.cda*u*Math.abs(u);
  const rr=-m*g*0.012*Math.tanh(u*2);
  const eb=(thr<0.05&&c.gear>0&&!clutchIn)?-m*(0.22+0.3*ratio/3.4)*Math.tanh(u/4):0;
- const Fx=Fxr+Fxf*cd-Fyf*sd+drag+rr+eb;
+ // v4.28 (Arda: Fiesta "diferansiyel yavaşlamasını arttır, araba yavaşlamıyor"): an optional extra engine brake (s.ebk, m/s² in 1st gear
+ // at the limiter): it grows with the overall ratio and the revs, so it is strong in low gears high up and weak in top gear. It fades in
+ // over about 0.25 s after a lift and drops at once on throttle or clutch, so a quick lift between gears does not jerk. Other cars: 0
+ let eb2=0;if(s.ebk){const on=thr<0.05&&c.gear>0&&!clutchIn?1:0;c.ebs=approach(c.ebs||0,on,h*(on?4:12));
+  if(c.ebs>0&&c.gear>0)eb2=-m*s.ebk*c.ebs*Math.pow(ratio/s.gears[0],0.6)*(0.3+0.7*clamp(c.eng/s.rpmMax,0,1.05))*Math.tanh(u/4)}
+ const Fx=Fxr+Fxf*cd-Fyf*sd+drag+rr+eb+eb2;
  const Fy=Fyr+Fyf*cd+Fxf*sd-0.4*wl*Math.abs(wl)+arFy;
  const Mz=a*(Fyf*cd+Fxf*sd)-b*Fyr+Mhelp;
  c.ax+=(Fx/m-c.ax)*Math.min(1,h*8);c.ay=(c.ay||0)+(Fy/m-(c.ay||0))*Math.min(1,h*8);
@@ -956,18 +964,20 @@ function densTxt(){const on=garageMode==='online',mp=MAPS[cfg.map]||MAPS.oto,m=m
 // Sıraların boşluk şeridi görünmeyen bölgede temizlenir, 4 şeridi kapatan dizilim kalmaz (simülasyon: tests/bh1/karadeniz_density.test.mjs)
 function manageTraffic(allowVis){
  const P=LV[dens],gm0=1000/TRF.d,pl=allPlayers(),ps=pl.map(p=>p.y),keep=MAP.gate&&dens===LV.length-1;
- npcs=npcs.filter(n=>ps.some(s=>n.s>s-WIN_B-60&&n.s<s+WIN_F+60));
+ // v4.30 (BF-49): hızlı giden oyuncunun arkasındaki görünmeyen bölge kısalır (300 km/sa'te 150 m); o araçlara hiç yetişilmez, sadece sayıyı şişirirdi
+ const wbOf=p=>WIN_B-110*smooth((Math.max(0,p.vy||0)*3.6-150)/100),wbs=pl.map(wbOf);
+ npcs=npcs.filter(n=>ps.some((s,i)=>n.s>s-wbs[i]-60&&n.s<s+WIN_F+60));
  // v4.21 (BF-42): sınır oyuncu başına; uzaklaşan oyuncular birbirinin trafiğini kesmez, kapı ve boşluk temizliği her zaman çalışır
- const capT=170+120*(pl.length-1),loc=s=>{let k=0;for(const n of npcs)if(n.s>s-WIN_B&&n.s<s+WIN_F)k++;return k};
- for(const pp of [...pl].sort((p,q)=>loc(p.y)-loc(q.y))){if(npcs.length>capT)break;if(pl.length>1&&loc(pp.y)>150)continue;const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,tk=keep?0:kmh,th=TRF.th,gm=(keep?gm0*0.5:gm0)*(1+th*(0.7*smooth((tk-90)/110)+0.9*smooth((tk-200)/150))),win=keep?14:10+v*0.32,free=kmh>170&&!MAP.gate?TRF.free:1;for(let l=0;l<NL;l++){
+ const capT=170+90*(pl.length-1),loc=s=>{let k=0;for(const n of npcs)if(n.s>s-WIN_B&&n.s<s+WIN_F)k++;return k};
+ for(const pp of [...pl].sort((p,q)=>loc(p.y)-loc(q.y))){if(npcs.length>capT)break;if(pl.length>1&&loc(pp.y)>150)continue;const s=pp.y,v=Math.max(0,pp.vy||0),kmh=v*3.6,wb=wbOf(pp),capL=110+60*smooth((kmh-40)/100),n0=npcs.length-loc(s),tk=keep?0:kmh,th=TRF.th,gm=(keep?gm0*0.5:gm0)*(1+th*(0.7*smooth((tk-90)/110)+0.9*smooth((tk-200)/150))),win=keep?14:10+v*0.32,free=kmh>170&&!MAP.gate?TRF.free:1;for(let l=0;l<NL;l++){
   let front=-Infinity,rear=Infinity;
-  for(const n of npcs){const ln=n.st===2?n.to:n.lane;if(ln!==l)continue;if(n.s<s-WIN_B||n.s>s+WIN_F)continue;if(n.s>front)front=n.s;if(n.s<rear)rear=n.s}
-  if(front===-Infinity){front=s-WIN_B;rear=s-WIN_B}
+  for(const n of npcs){const ln=n.st===2?n.to:n.lane;if(ln!==l)continue;if(n.s<s-wb||n.s>s+WIN_F)continue;if(n.s>front)front=n.s;if(n.s<rear)rear=n.s}
+  if(front===-Infinity){front=s-wb;rear=s-wb}
   let guard=0;const kf='f'+l,kr='r'+l;
   if(!nextGap[kf])nextGap[kf]=gm*rand(0.35,1.65);if(!nextGap[kr])nextGap[kr]=gm*rand(0.35,1.65);
-  while(guard++<40&&npcs.length<=capT){const pos=front+nextGap[kf];if(pos>s+WIN_F)break;front=pos;nextGap[kf]=gm*rand(0.35,1.65);if(!allowVis&&pos<s+VIS_F&&pos>s-VIS_B)continue;if(allowVis&&Math.abs(pos-s)<38)continue;if(pos>s&&laneWall(pos,l,win)>=NL-free)continue;spawnAt(pos,l)}
+  while(guard++<40&&npcs.length<=capT&&npcs.length-n0<capL){const pos=front+nextGap[kf];if(pos>s+WIN_F)break;front=pos;nextGap[kf]=gm*rand(0.35,1.65);if(!allowVis&&pos<s+VIS_F&&pos>s-VIS_B)continue;if(allowVis&&Math.abs(pos-s)<38)continue;if(pos>s&&laneWall(pos,l,win)>=NL-free)continue;spawnAt(pos,l)}
   guard=0;
-  while(guard++<20&&npcs.length<=capT){const pos=rear-nextGap[kr];if(pos<s-WIN_B)break;rear=pos;nextGap[kr]=gm*rand(0.35,1.65);if(!allowVis&&pos>s-VIS_B&&pos<s+VIS_F)continue;if(allowVis&&Math.abs(pos-s)<38)continue;spawnAt(pos,l)}
+  while(guard++<20&&npcs.length<=capT&&npcs.length-n0<capL){const pos=rear-nextGap[kr];if(pos<s-wb)break;rear=pos;nextGap[kr]=gm*rand(0.35,1.65);if(!allowVis&&pos>s-VIS_B&&pos<s+VIS_F)continue;if(allowVis&&Math.abs(pos-s)<38)continue;spawnAt(pos,l)}
  }}
  if(MAP.gate)manageGates(allowVis,ps);
  // v4.15: Karadeniz Agresif: görünmeyen bölgede bir sıranın boşluk şeridine, sıranın 60 m gerisinden önüne kadar giren araç kalkar; boşluk açık kalır
@@ -1014,7 +1024,7 @@ const SC={total:0,pend:0,combo:0,comboT:0,mk:0,bestCombo:0,drift:0,driftOn:false
 let polL=false,polS=false,polHn=0;const isPol=()=>!!(car&&PS[car.si]&&PS[car.si].id==='civic');
 const FLS={};let crashT=0,crashInfo=null,sig=0,sigT=0,hazard=false,horn=false,flash=false,spotBase=0,camMode=cfg.cam,pops=[],notes=[];
 const CAMS=['Takip kamerası','Uzak takip','İç kamera','Kaput kamerası','Üstten'];let camKick=0,FDT=0,meMesh=null;
-let rideCam=2;const ride={peer:null,name:''};const CM=()=>window.MMDEV&&MMDEV.orb?0:state==='menu'||state==='load'?4:state==='ride'?rideCam:camMode;let ckT=0,infT=0,mirF=0,mirSk=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0,odoX=0,odoY=0;
+let rideCam=2;const ride={peer:null,name:''};const CM=()=>window.MMDEV&&MMDEV.orb?0:state==='menu'||state==='load'?4:state==='ride'?rideCam:camMode;const HOODMAT=new WeakMap(),hoodMatOf=m=>{let h=HOODMAT.get(m);if(!h){h=m.clone();h.envMap=null;h.needsUpdate=true;HOODMAT.set(m,h)}return h};let hoodM=null,ckT=0,infT=0,mirF=0,mirSk=0,lean=0,hfwd=0,yawRate=0,prevYaw=0,odo=0,odoX=0,odoY=0;
 // menüdeyken (yol HUD'u görünmüyorken) bildirim sadece menü şeridinde çıkar; HUD kuyruğuna yığılıp sonraki sürüşün başında eskimiş halde tekrar görünmesin
 function notify(t,col,life){const L=life||3.2;if(!uiOpen||(state!=='menu'&&state!=='load'))notes.push({t,col:col||'#e9f1ff',life:L,max:L});if(uiOpen)menuNote(t,col,L)}
 // online olay akışı: giriş/çıkış, yola çıkış, kaza, pit ve sohbet. Sürerken bildirim yerine düşer, menüdeki sohbet kutusunda da birikir
@@ -1940,10 +1950,25 @@ const SND={// harmonic weights over the half-order (one 4-stroke cycle); k=cyl/2
  civic:{h:{4:1,8:0.75,2:0.2,12:0.45,16:0.3,6:0.12},lp:1.2,turbo:0.4,grit:0.6,lmp:0.7,vt:5000,vh:{4:0.7,8:1,12:0.85,16:0.6,20:0.35,24:0.25,6:0.2}},
  // FE1: small single turbo, smoother and deeper than the FC5, with a clear spool and whoosh
  fe1:{h:{4:1,8:0.65,2:0.25,12:0.35,16:0.2,6:0.12},lp:1.05,turbo:0.9,grit:0.5,lmp:0.6},
- // Fiesta 1.0 EcoBoost: three cylinders fire 3 times per cycle, an off-beat thrum with a clear turbo whistle
- fiesta:{h:{4:1,2:0.42,8:0.45,1:0.22,6:0.22,12:0.16},lp:0.9,turbo:1,grit:0.85,lmp:1.25},
+ // v4.23 (BF-47): Fiesta 1.6 TDCi dört silindir turbo dizel: koyu ve pürüzlü egzoz, güçlü ateşleme notası, rölantide ve düşük devirde dizel tıkırtısı (clat), turbo ıslığı
+ fiesta:{h:{4:1,2:0.3,8:0.55,12:0.4,16:0.22,6:0.15,1:0.1},lp:0.75,turbo:1,grit:1.0,lmp:1.4,clat:1,
+  // v4.27: patlama tonu. Zamanlama ve güç Fiorino'nunki; sadece renk: gövde ~%25 pes, kuyruk ~%30 uzun, tiz çıtırtı biraz az (dizel, tok)
+  pt:{lp:0.6,f:0.62,d:1.25,hi:1.0,mid:1.1,g:1.3}},
  // 106: small four with an open intake and a straight-through exhaust, raspy and high
- p106:{h:{4:1,8:0.72,2:0.3,12:0.5,16:0.32,6:0.22,10:0.14},lp:1.28,turbo:0,grit:1.05}};
+ p106:{h:{4:1,8:0.72,2:0.3,12:0.5,16:0.32,6:0.22,10:0.14},lp:1.28,turbo:0,grit:1.05}};// Makas v4.10: 106 eski (v4.09) patlatmasıyla kalır; yeni 106 sesi test sürümünde deneniyor
+// v4.23: pop & bang üreteci (Fiesta ve Hard cut'lı 106). Gerçek haritalardaki gibi: gaz bırakınca ilk anda sert bir patlama, sonra egzoz soğudukça seyrekleşen,
+// düzensiz aralıklı patlamalar (arada ikili üçlü "çat-pat-pat", ara sıra büyük bang). Anti-lag gibi eşit aralıklı makineli tüfek yok.
+// Dizel (d): daha seyrek, kalın ve tok; benzinli (p): daha sık, keskin, çıtırtılı. Dönen her olay: [gecikme sn, güç 0..1, büyük mü]
+const PBK={d:{lam:5,fl:0.1,cl:0.22,big:0.22,tau:2.4,h0:0.25},p:{lam:9,fl:0.12,cl:0.45,big:0.12,tau:1.7,h0:0.2}};
+function pbStep(st,dt,thr,rpm,s){const k=s.dsl?PBK.d:PBK.p,lo=s.pb||Math.round(s.rpmMax*0.45),out=[],rn=Math.min(1,Math.max(0,(rpm-900)/(s.rpmMax-900)));
+ if(thr>0.2){st.on=0;st.h=Math.min(1,(st.h||0)+dt*thr*(0.2+0.8*rn)/1.2);st.pk=Math.max(st.pk||0,thr);return out}
+ if(!st.on){if(thr<0.12&&(st.pk||0)>0.35&&rpm>lo+400&&(st.h||0)>k.h0){st.on=1;st.t=0;st.e0=st.h;st.nx=0.015+Math.random()*0.04;st.first=1}if(thr<0.12)st.pk=0;if(!st.on){st.h=Math.max(0,(st.h||0)-dt/4);return out}}
+ if(rpm<lo){st.on=0;st.h=0;return out}
+ const e=st.e0*Math.exp(-st.t/k.tau),rf=0.3+0.7*Math.min(1,Math.max(0,(rpm-lo)/(s.rpmMax-lo))),lam=k.lam*(0.9*e+k.fl)*rf;
+ while(st.nx<st.t+dt){const v=Math.min(1,(0.3+0.7*e)*(0.45+0.55*rf)*(0.6+0.4*Math.random())),big=st.first||Math.random()<k.big*(0.3+0.7*e);
+  out.push([Math.max(0,st.nx-st.t),big?Math.max(v,0.75):v,!!big]);st.first=0;
+  st.nx+=Math.random()<k.cl*(0.4+0.6*e)?0.03+Math.random()*0.05:Math.max(0.035,-Math.log(1-Math.random())/lam)}
+ st.t+=dt;return out}
 let HCF=0;// v4.00: strength of the last Hard cut pop, read by the exhaust flame
 const HBG=2.2;// v4.03: Hard cut pop loudness
 const AU={
@@ -1958,6 +1983,8 @@ const AU={
   const filt=(t,f,q)=>{const b=ac.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;return b};
   const noise=()=>{const s=ac.createBufferSource();s.buffer=nb;s.loop=true;s.start();return s};
   this._o=osc;this._g=gain;this._f=filt;
+  {// v4.23: dizel tıkırtısı: her yanmada keskin bir yüksek frekans darbesi (yanma gürültüsü). Bant geçiren gürültü, motorun ateşleme sıklığında kısa darbelerle açılıp kapanır
+   const cs=noise(),cb=filt('bandpass',3200,1.4),cg=gain(0);cs.connect(cb);cb.connect(cg);cg.connect(m);const co=osc('sawtooth',30),ws=ac.createWaveShaper(),cu=new Float32Array(256);for(let i=0;i<256;i++){const x=i/127.5-1;cu[i]=x>0.6?Math.pow((x-0.6)/0.4,3):0}ws.curve=cu;const ca=gain(0);co.connect(ws);ws.connect(ca);ca.connect(cg.gain);this.co=co;this.ca=ca}
   // engine: two slightly detuned cycle oscillators, an exhaust path with soft clipping and an intake path
   this.e1=osc('sine',8);this.e2=osc('sine',8);const g2=gain(0.4);
   const sh=ac.createWaveShaper();this.sh=sh;this.drive(1.5);
@@ -1991,16 +2018,28 @@ const AU={
   for(let k=1;k<=N;k++){im[k]=(p.h[k]||0)+0.05*rnd()/Math.sqrt(k)*3;re[k]=0.02*rnd()}
   const w=ac.createPeriodicWave(re,im);this.e1.setPeriodicWave(w);this.e2.setPeriodicWave(w);
   if(p.vh){const r2=new Float32Array(N+1),i2=new Float32Array(N+1);for(let k=1;k<=N;k++)i2[k]=p.vh[k]||0;this.v1.setPeriodicWave(ac.createPeriodicWave(r2,i2))}this.si=i},
- pop(v,dl,out){if(!this.ac)return;out=out||this.m;const ac=this.ac,t=ac.currentTime+(dl||0),nb=this.nb;v*=0.8+Math.random()*0.4;
-  const s=ac.createBufferSource();s.buffer=nb;const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=700+Math.random()*900;b.Q.value=1.5;const g=ac.createGain();
-  const dur=0.05+Math.random()*0.07;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.003);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*1.5);s.stop(t+dur+0.03);
-  const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(95+Math.random()*50,t);o.frequency.exponentialRampToValueAtTime(40,t+0.07);const og=ac.createGain();og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(v*0.9,t+0.004);og.gain.exponentialRampToValueAtTime(0.001,t+0.08);o.connect(og);og.connect(out);o.start(t);o.stop(t+0.1);
-  const s2=ac.createBufferSource();s2.buffer=nb;const b2=ac.createBiquadFilter();b2.type='highpass';b2.frequency.value=2600;const g3=ac.createGain();g3.gain.setValueAtTime(v*0.55,t);g3.gain.exponentialRampToValueAtTime(0.001,t+0.018);s2.connect(b2);b2.connect(g3);g3.connect(out);s2.start(t,Math.random()*1.5);s2.stop(t+0.04)},
+ pop(v,dl,out,tn){if(!this.ac)return;out=out||this.m;const ac=this.ac,t=ac.currentTime+(dl||0),nb=this.nb;v*=0.8+Math.random()*0.4;const T=tn||{};v*=T.g||1;// tn (v4.27): a car's own pop colour, timing untouched; v4.28: T.g level, T.mid body band
+  const s=ac.createBufferSource();s.buffer=nb;const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=(700+Math.random()*900)*(T.lp||1);b.Q.value=1.5;const g=ac.createGain();
+  const dur=(0.05+Math.random()*0.07)*(T.d||1);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.003);g.gain.exponentialRampToValueAtTime(0.001,t+dur);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*1.5);s.stop(t+dur+0.03);
+  const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime((95+Math.random()*50)*(T.f||1),t);o.frequency.exponentialRampToValueAtTime(40*(T.f||1),t+0.07*(T.d||1));const og=ac.createGain();og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(v*0.9,t+0.004);og.gain.exponentialRampToValueAtTime(0.001,t+0.08*(T.d||1));o.connect(og);og.connect(out);o.start(t);o.stop(t+0.1*(T.d||1)+0.02);
+  const s2=ac.createBufferSource();s2.buffer=nb;const b2=ac.createBiquadFilter();b2.type='highpass';b2.frequency.value=2600;const g3=ac.createGain();g3.gain.setValueAtTime(v*0.55*(T.hi??1),t);g3.gain.exponentialRampToValueAtTime(0.001,t+0.018);s2.connect(b2);b2.connect(g3);g3.connect(out);s2.start(t,Math.random()*1.5);s2.stop(t+0.04);
+  // v4.28: a deep pop keeps a short low-mid band (about 330-450 Hz) so it still sounds thick on phone and laptop speakers, which drop the bass
+  if(T.mid){const s3=ac.createBufferSource();s3.buffer=nb;const b3=ac.createBiquadFilter();b3.type='bandpass';b3.frequency.value=330+Math.random()*120;b3.Q.value=1.3;const g4=ac.createGain();g4.gain.setValueAtTime(0.0001,t);g4.gain.exponentialRampToValueAtTime(v*T.mid,t+0.003);g4.gain.exponentialRampToValueAtTime(0.001,t+dur*0.8);s3.connect(b3);b3.connect(g4);g4.connect(out);s3.start(t,Math.random()*1.5);s3.stop(t+dur+0.03)}},
  fx(){if(!this.ex){const ac=this.ac,d=ac.createDelay(0.5);d.delayTime.value=0.085;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;const f=ac.createGain();f.gain.value=0.3;const o=ac.createGain();o.gain.value=0.5;d.connect(lp);lp.connect(f);f.connect(d);lp.connect(o);o.connect(this.m);this.ex=d}return this.ex},// short slap echo, like the pipe ringing back
  pcn(v,dl,f){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0);v*=0.92+Math.random()*0.16;f=clamp(f||165,45,420);// v4.00: pitched to the engine's firing note at that moment
  // one popcorn pop: same size every time, so the chain sounds even
   const s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=f*(3.6+Math.random()*0.6);b.Q.value=1.1;const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.002);g.gain.exponentialRampToValueAtTime(0.001,t+0.045);s.connect(b);b.connect(g);g.connect(this.m);g.connect(this.fx());s.start(t,Math.random()*1.5);s.stop(t+0.07);
   const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(f*0.8,t);o.frequency.exponentialRampToValueAtTime(f*0.36,t+0.045);const og=ac.createGain();og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(v*1.05,t+0.003);og.gain.exponentialRampToValueAtTime(0.001,t+0.055);o.connect(og);og.connect(this.m);o.start(t);o.stop(t+0.06)},
+ // v4.23: dizel patlaması: tok bir "güm/pof", alçak gövde, hafif çatlak; büyükte daha uzun ve yankılı
+ dpop(v,dl,f,big){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0),o=this.hb,L=big?0.24:0.085;v*=0.85+Math.random()*0.3;
+  const th=ac.createOscillator();th.type='sine';th.frequency.setValueAtTime(78+Math.random()*22,t);th.frequency.exponentialRampToValueAtTime(38,t+L);const tg=ac.createGain();tg.gain.setValueAtTime(0.0001,t);tg.gain.exponentialRampToValueAtTime(v*1.5,t+0.004);tg.gain.exponentialRampToValueAtTime(0.001,t+L);th.connect(tg);tg.connect(o);th.start(t);th.stop(t+L+0.02);
+  const s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.setValueAtTime(big?1500:950,t);b.frequency.exponentialRampToValueAtTime(260,t+L);b.Q.value=1;const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v*1.35,t+0.003);g.gain.exponentialRampToValueAtTime(0.001,t+L*0.9);s.connect(b);b.connect(g);g.connect(o);if(big)g.connect(this.fx());s.start(t,Math.random()*1.5);s.stop(t+L+0.02);
+  const s2=ac.createBufferSource();s2.buffer=this.nb;const b2=ac.createBiquadFilter();b2.type='bandpass';b2.frequency.value=1700+Math.random()*600;b2.Q.value=0.8;const g2=ac.createGain();g2.gain.setValueAtTime(v*(big?0.95:0.55),t);g2.gain.exponentialRampToValueAtTime(0.001,t+0.014);s2.connect(b2);b2.connect(g2);g2.connect(o);s2.start(t,Math.random()*1.5);s2.stop(t+0.03)},
+ // v4.23: benzinli patlama: keskin bir "çat", motorun notasında kısa gövde, küçük göğüs; büyükte uzun çınlayan "PAT" ve yankı
+ ppop(v,dl,f,big){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0),o=this.hb,L=big?0.18:0.04;v*=0.85+Math.random()*0.3;f=clamp(f||200,60,420);
+  const s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='highpass';b.frequency.value=2400+Math.random()*1800;const g=ac.createGain();g.gain.setValueAtTime(v*(big?1:0.85),t);g.gain.exponentialRampToValueAtTime(0.001,t+0.006+Math.random()*0.007);s.connect(b);b.connect(g);g.connect(o);s.start(t,Math.random()*1.5);s.stop(t+0.03);
+  const s2=ac.createBufferSource();s2.buffer=this.nb;const b2=ac.createBiquadFilter();b2.type=big?'lowpass':'bandpass';b2.frequency.setValueAtTime(f*(big?9:5+Math.random()*2),t);if(big)b2.frequency.exponentialRampToValueAtTime(f*1.6,t+L);b2.Q.value=big?2:1.3;const g2=ac.createGain();g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(v*0.85,t+0.002);g2.gain.exponentialRampToValueAtTime(0.001,t+L);s2.connect(b2);b2.connect(g2);g2.connect(o);if(big)g2.connect(this.fx());s2.start(t,Math.random()*1.5);s2.stop(t+L+0.02);
+  const th=ac.createOscillator();th.type='sine';th.frequency.setValueAtTime(130+Math.random()*30,t);th.frequency.exponentialRampToValueAtTime(55,t+L*1.1);const tg=ac.createGain();tg.gain.setValueAtTime(0.0001,t);tg.gain.exponentialRampToValueAtTime(v*(big?0.8:0.5),t+0.003);tg.gain.exponentialRampToValueAtTime(0.001,t+L*1.1);th.connect(tg);tg.connect(o);th.start(t);th.stop(t+L*1.1+0.02)},
  ckl(v,dl,f){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0),d=0.006+Math.random()*0.01;f=clamp(f||165,45,420);// one crackle tick: tiny and quick
   const s=ac.createBufferSource();s.buffer=this.nb;const b=ac.createBiquadFilter();b.type='highpass';b.frequency.value=f*(9+Math.random()*9);const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);s.connect(b);b.connect(g);g.connect(this.m);s.start(t,Math.random()*1.5);s.stop(t+d+0.01)},
  bang(v,dl,len,f){if(!this.ac)return;const ac=this.ac,t=ac.currentTime+(dl||0);v*=0.85+Math.random()*0.3;f=clamp(f||165,45,420);// one loud exhaust bang: a crack, then a boom that rings for len seconds
@@ -2030,25 +2069,31 @@ const AU={
    if(p.vt){if(this.vOn<0.5&&vt>=0.5&&live)this.burst(0.16,1400,1.6,0.22,3800);this.vOn=vt}
    if(vt>0)this.ing.gain.setTargetAtTime(load*(0.25+rn*0.5)*(1+0.9*vt),t,0.03)}
   this.gf.frequency.setTargetAtTime(ff*3,t,0.03);{const ga=p.grit*(0.05+load*0.14)*(0.4+rn);this.pmg.gain.setTargetAtTime(ga,t,0.03);this.gg.gain.setTargetAtTime(ga,t,0.03)}
+  if(this.co){const ka=live&&p.clat?p.clat*(0.32*(1-smooth((rpm-850)/2300))+0.14*load*(1-rn)+0.03):0;this.co.frequency.setTargetAtTime(ff,t,0.012);this.ca.gain.setTargetAtTime(ka,t,0.04)}
   this.eg.gain.setTargetAtTime(live?(cut?0.035:(0.075+load*0.12+rn*0.05)*(1+0.12*this.jt*idl)):0,t,cut?0.006:0.03);this.gate(this.eg,live,t);
   // rev limiter cuts
   // v4.11: a stock diesel stays quiet, but once Hard cut is fitted (Egea) it pops and flames like the petrol cars
-  if(live&&c.cuts!==this.cuts&&(!s.dsl||s.ecu||s.pb)){const n=c.cuts-this.cuts;if(n>0&&n<4){if(s.ecu===1){const o=this.hb;HCF=Math.max(HCF,1.05+Math.random()*0.25);this.pop(0.7+Math.random()*0.25,0,o);this.pop(0.5,0.02+Math.random()*0.02,o);this.burst(0.04,1800,1.2,0.3,0,o)}else{if(Math.random()<0.9)this.pop(0.32+Math.random()*0.25);if(Math.random()<0.35)this.pop(0.22,0.03+Math.random()*0.03)}}}
+  const fp=s.fpop||0,ptn=fp?p.pt:undefined;// v4.27: Fiesta: Fiorino'nun Hard cut patlatması aynen (fp: devir eşiği), tonu p.pt
+  if(live&&c.cuts!==this.cuts&&(!s.dsl||s.ecu||s.pb||fp)){const n=c.cuts-this.cuts;if(n>0&&n<4){if(s.ecu===1||fp){const o=this.hb;HCF=Math.max(HCF,1.05+Math.random()*0.25);this.pop(0.7+Math.random()*0.25,0,o,ptn);this.pop(0.5,0.02+Math.random()*0.02,o,ptn);this.burst(0.04,1800,1.2,0.3,0,o)}else{if(Math.random()<0.9)this.pop(0.32+Math.random()*0.25);if(Math.random()<0.35)this.pop(0.22,0.03+Math.random()*0.03)}}}
   this.cuts=c.cuts;
   // lift-off crackle
   // v3.99: the throttle eases off over a few frames, so the frame before 0 never held a big value; watch the highest throttle since the last lift instead
-  const pb=s.pb||0,pc=s.ecu===2||pb>0,lift=this.lt>=0.12&&thr<0.12,tpk=this.tpk||0;this.tpk=thr<0.12?0:Math.max(tpk,thr);if(live&&lift&&tpk>(pc?0.35:0.55)&&rpm>(pb?pb+500:pc?3000:s.dsl?3000:4200)&&c.gear>0&&(!s.dsl||s.ecu||pb)){this.crk=t+(pc?1.6+rn*1.6:0.45+rn*0.9);this.np=t+0.04;if(pc){// v3.98: three layers run together while the revs fall: crackle (fine, fast ticks), popcorn (evenly spaced pops), pop & bang (rare loud shots)
+  const pb=s.pb||0,pc=s.ecu===2||pb>0,pg=pb>0||(p.pbg&&s.ecu===1),lift=this.lt>=0.12&&thr<0.12,tpk=this.tpk||0;this.tpk=thr<0.12?0:Math.max(tpk,thr);
+  if(pg){// v4.23: pop & bang üreteci; her patlama kendi alevini yakar (HCF)
+   if(live){const ev=pbStep(this.pbs||(this.pbs={}),dt,thr,rpm,s);for(const[dl,v,big]of ev){if(s.dsl)this.dpop(v,dl,ff,big);else this.ppop(v,dl,ff,big);HCF=Math.max(HCF,(big?1.05:0.5)+0.35*v)}}
+   if(live&&lift&&tpk>0.35&&p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
+  if(!pg&&live&&lift&&tpk>(pc?0.35:0.55)&&rpm>(fp||(pb?pb+500:pc?3000:s.dsl?3000:4200))&&c.gear>0&&(!s.dsl||s.ecu||pb||fp)){this.crk=t+(pc?1.6+rn*1.6:0.45+rn*0.9);this.np=t+0.04;if(pc){// v3.98: three layers run together while the revs fall: crackle (fine, fast ticks), popcorn (evenly spaced pops), pop & bang (rare loud shots)
    this.crk=t+(pb?600:3.5);// v4.21: pb arabada süre yok, devir pb'nin altına inince ya da gaza basınca biter
    this.bang(1.3,0.005,0.14,ff);this.bang(1.2,0.13+rn*0.04,0.32,ff*0.97);this.npc=t+0.4;this.nck=t+0.03;this.nbg=t+0.85+Math.random()*0.45}if(p.turbo&&this.boost>0.4)this.burst(0.45,3200,0.8,0.18*this.boost,900)}
-  if(thr>0.2||rpm<(pb||(pc?1000:2600))||!live)this.crk=0;
+  if(thr>0.2||rpm<(fp?Math.round(fp*2600/4200):pb||(pc?1000:2600))||!live)this.crk=0;// fp: Fiorino'nun 4200 kurma / 2600 bitiş oranı
   if(this.crk>t&&pc){// v4.02: 3.5 s in all, louder; each pop takes the engine's note at that moment, gets quieter and further apart as the revs fall
    const L=t+0.06,left=pb?clamp((rpm-pb)/(s.rpmMax-pb)*1.4+0.25,0.25,1):clamp((this.crk-t)/3.5,0,1),sp=clamp(Math.pow(5000/rpm,1.25),0.7,3.2);if(this.npc<t-0.2)this.npc=t;if(this.nck<t-0.2)this.nck=t;if(this.nbg<t-0.2)this.nbg=t;
    while(this.npc<L){this.pcn(0.55+1.0*left,Math.max(0,this.npc-t),ff);this.npc+=(0.068+(Math.random()-0.5)*0.008)*sp}
    while(this.nck<L){this.ckl((0.09+0.22*Math.random())*(0.35+0.65*left),Math.max(0,this.nck-t),ff);this.nck+=(0.009+Math.random()*0.024)*sp}
    while(this.nbg<L){if(Math.random()<0.75)this.bang(0.8+0.5*left,Math.max(0,this.nbg-t),0.13+Math.random()*0.17,ff);this.nbg+=(0.32+Math.random()*0.5)*sp}}
-  if(this.crk>t&&t>=this.np&&!pc){const left=(this.crk-t);if(s.ecu===1){const v=(0.3+0.85*Math.min(1,left))*(0.65+0.35*Math.random());HCF=Math.max(HCF,0.45+0.75*v);this.pop(v,0,this.hb)}else this.pop(0.12+0.3*Math.min(1,left)*Math.random());this.np=t+0.03+Math.random()*0.16}
+  if(this.crk>t&&t>=this.np&&!pc){const left=(this.crk-t);if(s.ecu===1||fp){const v=(0.3+0.85*Math.min(1,left))*(0.65+0.35*Math.random());HCF=Math.max(HCF,0.45+0.75*v);this.pop(v,0,this.hb,ptn)}else this.pop(0.12+0.3*Math.min(1,left)*Math.random());this.np=t+0.03+Math.random()*0.16}
   // gear changes
-  if(live&&c.gear!==this.lg){this.burst(0.05,220,1.5,0.18);if(c.gear>this.lg&&this.lt>0.5&&c.gear>1&&(!s.dsl||s.ecu||s.pb)){if(s.ecu===2)this.bang(0.85,0,0.14,ff);else this.pop(0.35)}}
+  if(live&&c.gear!==this.lg){this.burst(0.05,220,1.5,0.18);if(c.gear>this.lg&&this.lt>0.5&&c.gear>1&&(!s.dsl||s.ecu||s.pb||fp)){if(s.ecu===2)this.bang(0.85,0,0.14,ff);else this.pop(0.35,0,undefined,ptn)}}
   this.lg=c.gear;this.lt=thr;
   const spd=Math.hypot(c.vx,c.vy);
   this.boost+=((p.turbo?load*(c.spec.tbo?(c.bst||0):rn):0)-this.boost)*Math.min(1,dt*(load>this.boost?2.5:6));
@@ -2267,6 +2312,10 @@ const vcBasic=new THREE.MeshBasicMaterial({vertexColors:true});
 // ---- vehicle models (forward = -Z, right = +X) ----
 const shinyMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:70,specular:0x5a5a5a});
 const intMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+// v4.30: iç kamerada açık gri tavan döşemesi gündüz zeytin yeşili görünüyordu: aşağı bakan yüzeyleri yerden gelen yeşil ışık (hemi.groundColor) aydınlatıyordu.
+// Kabin içinde o ışık yalnız parlaklık olarak alınır, rengi gri kalır (yerin rengi camdan tavana vurmaz)
+intMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_pars_begin>','#include <lights_pars_begin>\nvec3 intHemi(const in HemisphereLight h,const in vec3 n){float w=0.5*dot(n,h.direction)+0.5;vec3 g=vec3(dot(h.groundColor,vec3(0.299,0.587,0.114)));return mix(g,h.skyColor,w);}')
+ .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace(/getHemisphereLightIrradiance\(\s*hemisphereLights\[\s*i\s*\]/g,'intHemi( hemisphereLights[ i ]'));intMat.userData.hemiOk=/intHemi\( hemisphereLights/.test(sh.fragmentShader)};
 // shape coordinates: F = forward (front of the car at +L/2), y = height; extruded across the width
 function extr(pts,w,col,bev,x0,steps){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++){const p=pts[i];if(p.arc)sh.absarc(p.arc[0],p.arc[1],p.arc[2],0,Math.PI,false);else sh.lineTo(p[0],p[1])}sh.closePath();const b=bev??0.05;let g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(0.02,w-2*b),bevelEnabled:b>0,bevelThickness:b,bevelSize:b*0.8,bevelSegments:3,curveSegments:16,steps:steps||1});g.rotateY(Math.PI/2);g.translate(-(w-2*b)/2+(x0||0),0,0);return prim(g,0,0,0,col)}
 function beam(F1,y1,F2,y2,x,tx,ty,col){const dz=-(F2-F1),dy=y2-y1,len=Math.hypot(dz,dy);let g=new THREE.BoxGeometry(tx,ty,len);g.rotateX(Math.atan2(-dy,dz));g.translate(x,(y1+y2)/2,-(F1+F2)/2);return prim(g,0,0,0,col)}
@@ -2353,6 +2402,8 @@ const envCube=(()=>{const side=cvs(64,64,(x,w,h)=>{const g=x.createLinearGradien
  const up=cvs(64,64,(x,w,h)=>{x.fillStyle='#7aaee3';x.fillRect(0,0,w,h);x.fillStyle='#ffffff';x.fillRect(22,18,20,12)});const dn=cvs(64,64,(x,w,h)=>{x.fillStyle='#1f2022';x.fillRect(0,0,w,h)});
  const t=new THREE.CubeTexture([side,side,up,dn,side,side]);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t})();
 const paintMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:120,specular:0x808080,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.2});
+// v4.30: Fiesta lacivert gündüz gri-gümüş görünüyordu (gökyüzü yansıması %26, Arda'nın Chrome'unda görüldü); koyu boya için ayrı, az yansıtan malzeme
+const darkPaintMat=Object.assign(paintMat.clone(),{specular:new THREE.Color(0x4a4c56),reflectivity:0.06});
 const chromeMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:160,specular:0xffffff,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.5});
 const glassMat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:170,specular:0xcccccc,envMap:envCube,combine:THREE.MixOperation,reflectivity:0.22,transparent:true,opacity:0.86,depthWrite:false});// mm v4.08: tinted like real car glass, the cabin shows through only faintly
 const tyreMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
@@ -2365,6 +2416,8 @@ function sph(r,x,y,F,col,sy,sx){const g=new THREE.SphereGeometry(r,16,12);if(sx)
 // a stick between two points a,b given as [x,y,z] (z = -F)
 function seg3(a,b,r,col,box){_vd.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const len=_vd.length()||0.001;let g=box?new THREE.BoxGeometry(r[0],r[1],len):new THREE.CylinderGeometry(r,r*0.92,len,10).rotateX(Math.PI/2);_m4.lookAt(_v0.set(0,0,0),_vd,Math.abs(_vd.y/len)>0.95?_vx:_vu);g.applyMatrix4(_m4);g.translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);return prim(g,0,0,0,col)}
 function resamp(pts,step){const out=[];for(let i=0;i<pts.length;i++){const p=pts[i];out.push(p);if(p.arc)continue;const q=pts[(i+1)%pts.length];if(q.arc)continue;const d=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.floor(d/step);for(let k=1;k<n;k++)out.push([lerp(p[0],q[0],k/n),lerp(p[1],q[1],k/n)])}return out}
+// v4.31: where the hood camera goes: the rear edge of the hood (upward faces in the front half, clearly below the roof)
+function hoodAnchor(geo){const P=(geo.index?geo.toNonIndexed():geo).attributes.position.array;let top=-1e9;const tri=[]; for(let k=0;k<P.length;k+=9){const ax=P[k],ay=P[k+1],az=P[k+2],bx=P[k+3],by=P[k+4],bz=P[k+5],cx=P[k+6],cy=P[k+7],cz=P[k+8];  const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const nl=Math.hypot(nx,ny,nz)||1;ny/=nl;  const mx=(ax+bx+cx)/3,my=(ay+by+cy)/3,mz=(az+bz+cz)/3;top=Math.max(top,ay,by,cy);if(Math.abs(ny)>0.55&&Math.abs(mx)<0.35)tri.push([-mz,my,Math.abs(ny)])} const hood=tri.filter(t=>t[0]>0.2&&t[1]<top-0.22&&t[1]>0.55);if(!hood.length)return null; let F=Infinity,y=0;for(const t of hood)if(t[0]<F){F=t[0];y=t[1]} let yMax=0;for(const t of hood)if(t[0]<F+0.4)yMax=Math.max(yMax,t[1]);return{F,y:yMax}}
 function topAt(top,F){for(let i=0;i<top.length-1;i++){const a=top[i],b=top[i+1];if(F>=a[0]&&F<=b[0])return lerp(a[1],b[1],(F-a[0])/((b[0]-a[0])||1))}return top[F<top[0][0]?0:top.length-1][1]}
 // turn every triangle round (non-indexed), so an open shell shows its inside
 function flipW(g){const A=Object.values(g.attributes);for(const a of A){const n=a.itemSize,r=a.array;for(let i=0;i<r.length;i+=3*n)for(let k=0;k<n;k++){const t=r[i+n+k];r[i+n+k]=r[i+2*n+k];r[i+2*n+k]=t}}if(g.attributes.normal){const r=g.attributes.normal.array;for(let i=0;i<r.length;i++)r[i]=-r[i]}return g}
@@ -2549,7 +2602,11 @@ function playerModel(o){let sideMir=null,tubR=null;
  const{L,W,col}=o,cl=o.cl,wr=o.wr,ra=wr+0.07,Ff=o.fa,Fr=o.fa-o.wb,T=t=>-L/2+t*L,wx=o.tk?o.tk/2:W/2-0.16,tyw=o.tyw??0.25,BV=0.048;// wx: half track, tyw: tyre width, BV: the body skin sits BV above the top line (extrude bevel)
  const S=[],C=[],M=[],G=[],I=[],H=[],Tl=[],Sm=[],SA=[];const FD=[],RD=[];
  const top=o.top.map(([t,y])=>[T(t),y]);
- const pts=[[L/2-0.2,cl],[Ff+ra,cl],[Ff+ra,wr],{arc:[Ff,wr,ra]},[Ff-ra,cl],[Fr+ra,cl],[Fr+ra,wr],{arc:[Fr,wr,ra]},[Fr-ra,cl],[-L/2+0.22,cl],[-L/2+0.02,cl+0.14]];
+ // mm v4.27: o.archLo (Fiesta): each wheel arch is one round arc running down past the wheel centre to the sill, not a half circle over
+ // two straight drops (which showed as square cut-outs), and the bumper ends are rounded. Other cars keep the old outline.
+ const archP=F=>{const th=Math.asin(clamp((wr-cl)/ra,0,0.95)),o2=[];for(let k=0;k<=18;k++){const ph=lerp(-th,Math.PI+th,k/18);o2.push([F+ra*Math.cos(ph),wr+ra*Math.sin(ph)])}return o2};
+ const pts=o.archLo?[[L/2-0.06,cl+0.12],[L/2-0.14,cl+0.03],[L/2-0.24,cl],...archP(Ff),...archP(Fr),[-L/2+0.26,cl],[-L/2+0.12,cl+0.025],[-L/2+0.04,cl+0.1]]
+  :[[L/2-0.2,cl],[Ff+ra,cl],[Ff+ra,wr],{arc:[Ff,wr,ra]},[Ff-ra,cl],[Fr+ra,cl],[Fr+ra,wr],{arc:[Fr,wr,ra]},[Fr-ra,cl],[-L/2+0.22,cl],[-L/2+0.02,cl+0.14]];
  for(const p of top)pts.push(p);pts.push([L/2,cl+0.2]);
  const bodyG=tessCap(extr(resamp(pts,0.07),W,col,0.06,0,16),0.13);Sm.push(bodyG);
  // arch liners
@@ -2572,13 +2629,13 @@ function playerModel(o){let sideMir=null,tubR=null;
    return L2.map((B,i)=>{const A=L2[(i+np-1)%np],det=A.e[0]*B.e[1]-A.e[1]*B.e[0];if(Math.abs(det)<0.05){const m=[(A.n[0]+B.n[0])/2,(A.n[1]+B.n[1])/2],ml=Math.hypot(m[0],m[1])||1,d=(A.d+B.d)/2;return[poly[i][0]+m[0]/ml*d,poly[i][1]+m[1]/ml*d]}
     const t=((B.p[0]-A.p[0])*B.e[1]-(B.p[1]-A.p[1])*B.e[0])/det,q=[A.p[0]+A.e[0]*t,A.p[1]+A.e[1]*t],md=Math.max(Math.abs(A.d),Math.abs(B.d))*1.6;if(Math.hypot(q[0]-poly[i][0],q[1]-poly[i][1])<=md)return q;
     const m=[(A.n[0]+B.n[0])/2,(A.n[1]+B.n[1])/2],ml=Math.hypot(m[0],m[1])||1;return[poly[i][0]+m[0]/ml*md,poly[i][1]+m[1]/ml*md]})};// a sharp corner keeps a short bevel instead of a long spike
-  const outer=off(()=>-0.02),hole=off(dE);
+  const outer=off(()=>-0.02),hole=o.dloP?o.dloP.map(([t,y])=>[T(t),y]):off(dE);// v4.24: a car can draw its own window opening (o.dloP, rear to front as t along the length and height), e.g. the Fiesta's quarter window that ends in a point
   for(const sx of[-1,1]){const sh=new THREE.Shape(outer.map(([F,y])=>new THREE.Vector2(sx*F,y))),hp=new THREE.Path(hole.map(([F,y])=>new THREE.Vector2(sx*F,y)).reverse());sh.holes.push(hp);
    const g=new THREE.ShapeGeometry(sh);g.rotateY(sx*Math.PI/2);g.translate(sx*(Wg/2+0.007),0,0);g.computeVertexNormals();S.push(tessCap(prim(g,0,0,0,pc),0.14))}}
  for(const sx of[-1,1]){const x=sx*(Wg/2-0.015);SA.push(beam(fb[0],fb[1],rr1[0],rr1[1],x+sx*0.01,0.07,0.06,pc));{const cw=o.dlo!==false?0.075:o.cp??0.075;S.push(beam(rb[0],rb[1]+0.01,rr0[0],rr0[1]+0.01,x-sx*(cw-0.075)/2,cw,0.1,pc))}/* mm v4.09: with the painted frame the wide C-pillar is the frame; a deep block behind the glass showed through it as a pale triangle */
   if(o.bp!==false){const t=o.bp??0.45,bF=lerp(rb[0],fb[0],t);M.push(beam(bF,lerp(rb[1],fb[1],t),bF+0.03,lerp(rr0[1],rr1[1],t),x+sx*0.004,0.07,0.08,'#0e0f11'))}
   // window trim along the belt and the roof rail
-  (o.chromeTrim?C:M).push(beam(rb[0]+0.02,rb[1]+0.012+((o.beltH??0.026)-0.026)/2,fb[0]-0.02,fb[1]+0.012+((o.beltH??0.026)-0.026)/2,sx*(Wg/2+0.012),0.022,o.beltH??0.026,o.chromeTrim?'#d6dade':'#0e0f11'));
+  if(o.trimP){const tp=o.trimP.map(([t,y])=>[T(t),y]);for(let i=0;i+1<tp.length;i++)C.push(beam(tp[i][0],tp[i][1],tp[i+1][0],tp[i+1][1],sx*(Wg/2+0.012),0.022,o.beltH??0.026,'#d6dade'))}else (o.chromeTrim?C:M).push(beam(rb[0]+0.02,rb[1]+0.012+((o.beltH??0.026)-0.026)/2,fb[0]-0.02,fb[1]+0.012+((o.beltH??0.026)-0.026)/2,sx*(Wg/2+0.012),0.022,o.beltH??0.026,o.chromeTrim?'#d6dade':'#0e0f11'));
   // mirrors
   const mF=fb[0]-0.16,mY=fb[1]+0.07;S.push(seg3([sx*(W/2-0.06),mY-0.02,-(mF+0.02)],[sx*(W/2+0.06),mY,-(mF+0.02)],[0.04,0.035],o.mir??col,true));
   S.push(sph(0.085,sx*(W/2+0.1),mY+0.03,mF,o.mir??col,0.62,0.85));C.push(bxS(0.12,0.075,0.01,sx*(W/2+0.1),mY+0.03,mF-0.07,'#8fa4b9'));sideMir={x:W/2+0.1,y:mY+0.03,F:mF-0.09};
@@ -3241,11 +3298,11 @@ const PDEF=[
  // v4.16: Ford Fiesta Mk7 makyajlı (2013-2017), lacivert beş kapı: geniş yamuk ızgara (yatay krom çubuklar, krom çerçeve), üstünde Ford
  // oval, ızgaradan çamurluğa uzanan yatık farlar, yuvarlak sis farları; arkada dik ve yüksek stoplar, tavan rüzgârlığı, plakanın
  // üstünde krom şerit, sağ altta "Fiesta" yazısı; camların altında krom şerit, gümüş 5 kollu jant, kısa tavan anteni, koyu arka camlar
- {player:1,style:'fiesta',flare:0.05,shl:0.025,beltY:0.93,chromeTrim:true,beltH:0.03,det:{rep:'mirror',ant:'mast',rwip:true,seam:false,refl:false},cp:0.2,plate:'55 BR 744',noBadge:true,L:3.97,W:1.72,col:'#141c36',cl:0.13,wr:0.31,fa:3.97/2-0.79,wb:2.49,tk:1.47,tyw:0.195,
-  top:[[0,0.5],[0.004,0.72],[0.01,0.86],[0.018,0.94],[0.026,0.97],[0.045,0.975],[0.15,0.93],[0.3,0.905],[0.45,0.885],[0.6,0.865],[0.7,0.855],[0.75,0.845],[0.81,0.825],[0.87,0.79],[0.93,0.735],[0.97,0.67],[0.99,0.6],[1,0.52]],
-  gh:[[0.035,1.0],[0.165,1.33],[0.56,1.39],[0.73,0.91]],dRoof:0.03,arc:0.05,boot:false,wg:0.8,doors:4,bp:0.6,hdl:0.66,rear:true,cowl:0.1,hoodIn:0.26,
+ {player:1,style:'fiesta',archLo:true,handle:'#d3d7db',flare:0.05,shl:0,beltY:0.93,chromeTrim:true,beltH:0.03,det:{rep:'mirror',ant:'mast',rwip:true,seam:false,refl:false},cp:0.2,plate:'55 BR 744',noBadge:true,L:3.97,W:1.72,col:'#141c36',cl:0.16,wr:0.325,fa:3.97/2-0.79,wb:2.49,tk:1.47,tyw:0.195,
+  top:[[0,0.48],[0.005,0.64],[0.012,0.78],[0.022,0.87],[0.034,0.915],[0.05,0.935],[0.15,0.92],[0.3,0.905],[0.45,0.885],[0.6,0.865],[0.7,0.855],[0.75,0.845],[0.81,0.825],[0.87,0.79],[0.93,0.735],[0.97,0.67],[0.99,0.6],[1,0.52]],
+  gh:[[0.045,0.95],[0.16,1.37],[0.52,1.45],[0.745,0.93]],dloP:[[0.175,1.235],[0.255,1.33],[0.32,1.375],[0.45,1.40],[0.53,1.39],[0.557,1.37],[0.69,0.955],[0.45,0.972],[0.33,0.995],[0.25,1.085]],trimP:[[0.69,0.948],[0.45,0.965],[0.33,0.988],[0.25,1.078],[0.183,1.225]],dRoof:0.03,arc:0.09,boot:false,wg:0.9,doors:4,bp:0.6,hdl:0.66,rear:true,cowl:0.1,hoodIn:0.26,
   ly:0.72,hx:0.58,hw:0.4,hh:0.1,ty:0.86,tx:0.65,tw:0.17,th:0.25,ry:0.86,rpy:0.66,fpy:0.34,exh:[[0.42]],eyeBack:0.85,fuel:1,
-  pf:0.8,cf:0.15,pr:0.55,cr:0.11,tumb:0.2,crown:0.02,rimR:0.7,handle:'#0f1526',skirt:'#141c36',mir:'#141c36',glass:'#0b0f15',
+  pf:0.8,cf:0.15,pr:0.6,cr:0.15,tumb:0.3,crown:0.05,rimR:0.7,skirt:'#141c36',mir:'#141c36',glass:'#0b0f15',
   rim:{n:5,dbl:false,c:'#c3c8ce',lip:'#c3c8ce',cal:'#6f747b',cap:'#1b3a8c'},sw:{n:3,r:0.18,badge:'#1b3a8c',grip:'#1e1f22',btn:'#c3c8ce'},
   int:{dash:'#1a1b1e',acc:'#6b7078',seat:'#26282d',seat2:'#3a3d44',door:'#222428',trim:'#2a2c31',liner:'#bdbdb8'},shirt:'#3a2f2a',
   lamps:g=>{const{H,Tl,C,M,S,W,col,gh}=g,Wg2=g=>g.Wg/2;
@@ -3253,16 +3310,17 @@ const PDEF=[
     // v4.19: the headlight is one smooth surface instead of slices: it starts as a point beside the grille's top corner, grows taller
     // towards the corner of the car, then wraps round the corner and runs back along the wing, rising under the bonnet edge to a point
     // above the front wheel. Layers: dark rim, light chrome lens, dark inner reflector, white LED strip along the lower edge.
-    const xe=W/2-0.04,yb=u=>0.628+0.012*u,yt=u=>0.65+0.132*Math.sqrt(u);
+    const xe=W/2-0.004,yb=u=>0.61+0.012*u,yt=u=>0.645+0.15*Math.sqrt(u);// v4.25: taller lens
     const fP=(u0,u1,r0,r1,dy)=>(u,r)=>{const uu=lerp(u0,u1,u),y=lerp(yb(uu)-dy,yt(uu)+dy,lerp(r0,r1,r));return[s*(0.42-dy*2+uu*(xe-0.42+dy*2)),y,g.frontF(y)]};
-    const hg='hl'+s;g.surf(14,4,fP(0,1,0,1,0.012),'#16191d',M,1,0.002,hg);g.surf(16,5,fP(0,1,0,1,0),'#b8c0c8',C,1,0.006,hg);
-    g.surf(10,3,fP(0.14,0.8,0.22,0.78,0),'#3a424b',C,1,0.01,hg);g.surf(14,1,fP(0.08,1,0.02,0.12,0),'#fff',H,1,0.013,hg);
-    const Fe=g.Ff+0.16,yE=g.at(Fe)-g.BV-0.075,sP=(v0,v1,r0,r1,dy,e)=>(v,r)=>{const vv=lerp(v0,v1,v),Fl=lerp(g.frontF(0.645)-0.07,Fe,vv),Fu=lerp(g.frontF(0.77)-0.07,Fe,vv),
-     yl=lerp(0.645,yE,Math.pow(vv,1.4))-dy,yu=Math.max(yl+0.004,Math.min(g.at(Fu)-g.BV-0.025,lerp(0.78,yE,vv*vv)))+dy,rr=lerp(r0,r1,r);return[s*(W/2+e),lerp(yl,yu,rr),lerp(Fl,Fu,rr)]};
+    const hg='hl'+s;g.surf(14,4,fP(0,1,0,1,0.012),'#16191d',M,1,0.002,hg);g.surf(16,5,fP(0,1,0,1,0),'#cfd5da',C,1,0.006,hg);
+    g.surf(10,3,fP(0.18,0.7,0.3,0.7,0),'#8a939b',C,1,0.01,hg);// v4.25: one large pale lens; the white LED lines are gone
+    const ra_=g.o.wr+0.07,aY=F=>{const d=F-g.Ff;return Math.abs(d)<ra_?g.o.wr+Math.sqrt(ra_*ra_-d*d)+0.11:0},// v4.27: keep the lens above the arch lip (it hung over the arch and the lip cut it into two stripes)
+     Fe=g.Ff+0.3,yE=g.at(Fe)-g.BV-0.075,sP=(v0,v1,r0,r1,dy,e)=>(v,r)=>{const vv=lerp(v0,v1,v),Fl=lerp(g.frontF(0.645)-0.07,Fe,vv),Fu=lerp(g.frontF(0.77)-0.07,Fe,vv),
+     yl=Math.max(aY(Fl),lerp(0.645,yE,Math.pow(vv,1.4)))-dy,yu=Math.max(yl+0.004,Math.min(g.at(Fu)-g.BV-0.055,lerp(0.78,yE,vv*vv)))+dy,rr=lerp(r0,r1,r);return[s*(W/2+e),lerp(yl,yu,rr),lerp(Fl,Fu,rr)]};
     // the corner between the front and the side pieces: a quarter turn round the rounded edge of the body
     const cP=(dy,e)=>(a,r)=>{const A=a*Math.PI/2,y0=yb(1)-dy,y1=yt(1)+dy,y=lerp(y0,y1,r),R=0.082+e;return[s*(W/2-0.07+R*Math.sin(A)),y,g.frontF(y)-0.07+R*Math.cos(A)]};
-    g.surf(6,3,cP(0.012,0.006),'#16191d',M);g.surf(6,3,cP(0,0.01),'#b8c0c8',C);g.surf(6,1,(a,r)=>{const P=cP(0,0.016)(a,r*0.12);return P},'#fff',H);
-    g.surf(14,3,sP(0,1,0,1,0.012,0.006),'#16191d',M);g.surf(16,4,sP(0,1,0,1,0,0.01),'#b8c0c8',C);g.surf(8,2,sP(0,0.5,0.25,0.75,0,0.014),'#3a424b',C);g.surf(12,1,sP(0,0.8,0.02,0.14,0,0.017),'#fff',H);
+    // v4.27: the corner and wing pieces sat under the body skin, so only their edges showed as two loose white stripes; the front lens now
+    // runs right round the corner on the skin itself (xe up to the body side) and so reads as one lens sweeping back// v4.27: one pale lens sweeping back along the wing (the dark rim under it showed as two separate white stripes)
     // projector lens and the main bulb behind the clear glass
     H.push(cylZ(0.032,0.02,18,s*0.6,0.71,g.frontF(0.71)-0.02,'#fff'));H.push(cylZ(0.026,0.02,16,s*0.7,0.72,g.frontF(0.72)-0.06,'#fff'));
     // round fog lamp in a round black recess at the bumper corner
@@ -3272,19 +3330,26 @@ const PDEF=[
     // red with a clear reversing section low on the inside, set in a dark rim and wrapping round onto the rear wing
     // v4.20: the rear face of the light is one smooth surface too (stacked slices left navy stripes and a loose tip): wide at the bottom,
     // a point at the top beside the rear glass; above the body's top edge it stands proud on a body-colour backing like the real car's
-    const tY0=0.71,tY1=1.12,xo=v=>W/2-0.04-0.13*v*v,xi=v=>0.56+0.1*Math.pow(v,1.4),Ft=y=>g.rearF(Math.min(y,0.95)),tg='tl'+s,
-     tP=(d,u0,u1,r0,r1)=>(u,r)=>{const v=lerp(r0,r1,r),y=lerp(tY0-d,tY1+d*0.5,v),vv=clamp((y-tY0)/(tY1-tY0),0,1),a=xi(vv)-d,b=xo(vv)+d;return[s*lerp(a,b,lerp(u0,u1,u)),y,Ft(y)]};
-    g.surf(8,16,tP(0.03,0,1,0,1),col,S,-1,0.001,tg);g.surf(8,16,tP(0.012,0,1,0,1),'#2a0608',C,-1,0.004,tg);
-    g.surf(8,16,tP(0,0,1,0.3,1),'#fff',Tl,-1,0.008,tg);g.surf(4,6,tP(0,0,0.45,0,0.3),'#eef0f2',M,-1,0.008,tg);g.surf(6,6,tP(0,0.45,1,0,0.3),'#fff',Tl,-1,0.008,tg);
-    // body-colour side of the raised part, so it reads as solid from the three-quarter view
-    g.surf(3,8,(u,r)=>{const y=lerp(0.93,tY1+0.015,r),vv=clamp((y-tY0)/(tY1-tY0),0,1);return[s*(xo(vv)+0.03),y,Ft(y)-0.05+u*0.2]},col,S);
-    // v4.19: the light wraps round the rounded rear corner onto the wing as one solid piece (it was a row of thin red strips): a quarter
-    // turn round the corner, then a patch on the wing that is longest at the bottom
-    const y0=0.712,y1=0.965,cR=(dy,e)=>(a,r)=>{const A=a*Math.PI/2,y=lerp(y0-dy,y1+dy,r),R=0.082+e;return[s*(W/2-0.07+R*Math.sin(A)),y,g.rearF(y)+0.07-R*Math.cos(A)]},
-     wR=(dy,e)=>(a,r)=>{const y=lerp(y0-dy,y1+dy,r),v=(y-y0)/(y1-y0),F0=g.rearF(y)+0.07;return[s*(W/2+0.012+e),y,F0+a*(0.15-0.07*v+dy*2)]};
-    g.surf(6,3,cR(0.012,0.004),'#2a0608',C);g.surf(6,4,cR(0,0.008),'#fff',Tl);g.surf(6,3,wR(0.012,0),'#2a0608',C);g.surf(8,4,wR(0,0.004),'#fff',Tl);
+    // v4.24: rebuilt from Arda's photos: one smooth light on the body corner, pointed at the top where the rear glass starts, widest at the
+    // bottom, red with a soft clear area low on the inside of the lens; nothing stands above the body any more
+    // v4.25: the tail light is ONE surface that wraps the corner (the old rear piece, corner piece and wing piece left dark gaps and
+    // ragged tops). It is built in the body's unsculpted space (the sculpt narrows it with the body): along the tail, round the
+    // rounded corner, then along the wing. A teardrop: widest at plate height, its point climbing beside the rear glass to about half
+    // the glass height, where it sits on the cabin's rear corner. Dark rim, red lens, and a small clear area inside the red.
+    const yA=0.685,yB=1.16,bt0=0.84,bt1=1.0,rc=0.075,// v4.27: Arda: stoplar biraz daha küçük (~%15): alt kenar yukarı, iç kenar dışa, yana dönüş kısa
+ FcA=g.T(0.045),FcK=(g.T(0.16)-g.T(0.045))/(1.37-0.95),
+     bl=y=>{const u=clamp((y-bt0)/(bt1-bt0),0,1);return u*u*(3-2*u)},// v4.27: smooth, wider blend from body to cabin: no step on the outer edge
+ Fr=y=>lerp(g.rearF(Math.min(y,0.93))+0.04,FcA+(y-0.95)*FcK,bl(y)),hwA=y=>lerp(W/2,g.Wg/2,bl(y)),
+     xin=v=>v<0.3?lerp(0.635,0.57,Math.sin(v/0.3*Math.PI/2)):lerp(0.57,hwA(yB)-rc-0.01,Math.pow((v-0.3)/0.7,1.35)),
+     dS=v=>lerp(0.1,-0.03,Math.pow(v,0.7)),tg='tl'+s,
+     LP=(e,dv,u0,u1,v0,v1)=>(u,r)=>{const v=lerp(v0,v1,r),y=lerp(yA-dv,yB+dv*0.6,v),vv=clamp(v,0,1),hx=hwA(y),F0=Fr(y)-0.025*bl(y),
+      a=xin(vv)-dv,flat=Math.max(0,hx-rc-a),arc=(rc+e)*Math.PI/2,side=Math.max(0,dS(vv)+dv),tot=flat+arc+side,d=lerp(u0,u1,u)*tot;
+      if(d<=flat)return[s*(a+d),y,F0-e];if(d<=flat+arc){const A=(d-flat)/(rc+e);return[s*(hx-rc+(rc+e)*Math.sin(A)),y,F0+rc-(rc+e)*Math.cos(A)]}
+      return[s*(hx+e),y,F0+rc+(d-flat-arc)]};
+    g.surf(18,16,LP(0.006,0.014,0,1,0,1),'#1a0405',C,-1,0.001,tg);g.surf(18,16,LP(0.008,0,0,1,0,1),'#fff',Tl,-1,0.002,tg);
+    g.surf(5,4,LP(0.008,0,0.1,0.32,0.16,0.34),'#d9dcdf',C,-1,0.012,tg);// lifted with the lens as one group; the red counts its lift twice (Tl and RD)
     // one slim red reflector low at each corner of the bumper
-    Tl.push(bxS(0.11,0.022,0.02,s*0.67,0.355,g.rearF(0.355)-0.006,'#fff'));
+    Tl.push(bxS(0.11,0.022,0.02,s*0.67,0.355,g.rearF(0.355)-0.012,'#fff'));
     // tailgate shut line beside the light
     g.dec(-1,0.007,0.15,s*0.6,0.62,'#0b0d12',M,1,0.006)}
    // tailgate's bottom edge just over the bumper, and the chrome Fiesta script at the plate's lower right
@@ -3294,32 +3359,33 @@ const PDEF=[
   more:g=>{const{S,M,C,L,W,roof,gh,o,col,Wg}=g;
    // v4.19: the grille is one smooth hexagon (it was stacked slices with stepped edges): widest a little above the middle, narrower at the
    // top and much narrower at the bottom, in a rounded chrome frame with five chrome bars; the plate sits below it in the bumper
-   {const yT=0.615,yM=0.545,yB=0.405,hw=y=>y>yM?lerp(0.555,0.5,(y-yM)/(yT-yM)):lerp(0.555,0.39,Math.pow((yM-y)/(yM-yB),1.15)),
+   // v4.25: as in Arda's photo: one wide trapezoid with rounded corners, widest at the top, five bright chrome bars, the plate below it
+   {const yT=0.62,yM=0.6,yB=0.43,rc=0.045,hw0=y=>y>yM?0.56:lerp(0.56,0.43,(yM-y)/(yM-yB)),hw=y=>{const e=Math.min(yT-y,y-yB);return hw0(y)-(e<rc?rc-Math.sqrt(Math.max(0,rc*rc-(rc-e)*(rc-e))):0)},
     gP=(d,y0,y1)=>(u,r)=>{const y=lerp(y0,y1,r),w=hw(clamp(y,yB,yT))+d;return[(u*2-1)*w,y,g.frontF(y)]};
     g.surf(16,14,gP(0.024,yB-0.022,yT+0.02),'#d0d5da',C,1,0.004,'gr');g.surf(16,14,gP(0,yB,yT),'#0d0e10',M,1,0.008,'gr');
-    for(let k=0;k<5;k++){const y=lerp(yB+0.03,yT-0.03,k/4);g.surf(12,1,gP(-0.02,y-0.0045,y+0.0045),'#c9ced4',C,1,0.012,'gr')}}
+    for(let k=0;k<5;k++){const y=lerp(yB+0.03,yT-0.03,k/4);g.surf(12,1,gP(-0.025,y-0.007,y+0.007),'#dfe3e7',C,1,0.012,'gr')}}
    // blue Ford oval with a chrome rim on the nose above the grille
    {const Fo=g.frontF(0.675)-0.06,P=[bxS(0.17,0.07,0.02,0,0.675,Fo,'#d4d8dc',6),bxS(0.15,0.054,0.022,0,0.675,Fo+0.003,'#1b3a8c',6),bxS(0.09,0.012,0.024,0,0.676,Fo+0.005,'#e8ecef')];C.push(P[0]);M.push(P[1]);C.push(P[2]);for(const q of P){q._grp='ov';g.FD.push(q)}}
    // slim black lip along the bottom of the bumper
    g.dec(1,1.0,0.045,0,0.255,'#0e0f11',M,6,0.006);
    // rear: chrome strip over the plate with the Ford oval; the bumper stays body colour with a dark lower section only
    g.dec(-1,0.62,0.018,0,0.77,'#d4d8dc',C,4,0.007);{const Fr=g.rearF(0.77);C.push(bxS(0.12,0.05,0.02,0,0.77,Fr-0.012,'#d4d8dc',6));M.push(bxS(0.105,0.04,0.02,0,0.77,Fr-0.016,'#1b3a8c',6))}
-   g.dec(-1,W-0.3,0.1,0,0.29,'#16171a',M,8,0.004);
+   g.dec(-1,W-0.14,0.21,0,0.33,'#1c1d20',M,8,0.004);// v4.25: the lower third is dark textured plastic, nearly full width, with the reflectors in it
    // roof spoiler over the rear glass: body colour, overhanging the glass, with a dark underside
    S.push(bxS(Wg+0.02,0.035,0.26,0,gh[1][1]+0.012,gh[1][0]-0.08,col,8));M.push(bxS(Wg-0.04,0.01,0.2,0,gh[1][1]-0.008,gh[1][0]-0.1,'#111317',8));
    // darker mirror glass so the mirror reads as a body-colour shell from behind
    for(const s of[-1,1])M.push(bxS(0.12,0.075,0.012,s*(W/2+0.1),gh[3][1]+0.1,gh[3][0]-0.237,'#2b3440'));
    // clean lower edge of the rear glass: a body-colour lip over the joint
    S.push(bxS(Wg-0.02,0.06,0.16,0,gh[0][1]+0.02,gh[0][0]+0.05,col,8));
-   // chrome strip along the bottom of the side windows, from the windscreen pillar back to the quarter window
-   for(const s of[-1,1])for(let i=0;i<14;i++){const a=gh[0][0]+0.06+(gh[3][0]-0.1-gh[0][0]-0.06)*i/13,b=a+(gh[3][0]-0.1-gh[0][0]-0.06)/13,yy=gh[0][1]+(gh[3][1]-gh[0][1])*((a+b)/2-gh[0][0])/(gh[3][0]-gh[0][0]);{const q=bxS(0.02,0.022,b-a+0.004,s*(Wg/2+0.018),yy+0.028,(a+b)/2,'#d4d8dc');q._ext=1;C.push(q)}}// v4.21: dış krom çıta iç kamerada gizli (kapı üstünden beyaz şerit görünüyordu)
-   // small rear quarter window: a black divider behind the rear door glass
-   for(const s of[-1,1])for(let i=0;i<10;i++){const v=i/9,y=gh[0][1]+0.04+v*(gh[1][1]-gh[0][1]-0.08);M.push(bxS(0.012,0.04,0.035,s*(Wg/2+0.008),y,-1.26+0.12*v,'#0b0c0e'))}
+   // v4.24: the old box-by-box window strip (jagged) and the fixed quarter-window divider are gone: the builder draws the chrome along the
+   // window opening (trimP) and the opening itself ends in the pointed quarter window (dloP)
    // v4.19: two creases running along the bonnet from the windscreen corners towards the badge, as thin lighter ridges
    {const F0=gh[3][0]+0.16,F1=g.frontF(0.74)-0.1;for(const s of[-1,1])for(let k=0;k<9;k++){const a=lerp(F0,F1,k/9),b=lerp(F0,F1,(k+1)/9),x=lerp(0.46,0.3,(k+0.5)/9),ya=g.at(a)+0.003,yb=g.at(b)+0.003;
      S.push(beam(a,ya,b,yb,s*x,0.03,0.012,'#1d2747'));M.push(beam(a,ya-0.002,b,yb-0.002,s*(x+0.022),0.012,0.012,'#0c1122'))}}
+   // v4.28: a sculpted line above the sill between the arches, rising slightly to the rear: a light ridge with a dark shadow under it
+   for(const s of[-1,1]){const a=g.Ff-(o.wr+0.13),b=g.Fr+(o.wr+0.13);S.push(beam(a,0.47,b,0.52,s*(W/2+0.002),0.012,0.02,'#2a3560'));M.push(beam(a,0.452,b,0.502,s*(W/2+0.001),0.01,0.012,'#080b16'))}
    // v4.19: wheel arch lips: a rolled body-colour edge round the top of each arch, so the arches read as shapes, not holes
-   for(const F of[g.Ff,g.Fr])for(const s of[-1,1]){const t=new THREE.TorusGeometry(o.wr+0.075,0.022,6,28,Math.PI);t.rotateY(Math.PI/2);S.push(prim(t,s*(W/2-0.004),o.wr,-F,col))}
+   for(const F of[g.Ff,g.Fr])for(const s of[-1,1]){const th=o.archLo?Math.asin(clamp((o.wr-o.cl)/(o.wr+0.07),0,0.95)):0,t=new THREE.TorusGeometry(o.wr+0.075,0.022,6,40,Math.PI+2*th);t.rotateZ(-th);t.rotateY(Math.PI/2);S.push(prim(t,s*(W/2-0.004),o.wr,-F,col))}
    for(const[x]of o.exh)C.push(cylZ(0.03,0.1,14,x,o.cl+0.12,-L/2+0.04,'#7d838a'))}}
 ];
 // ---- motorcycles: one parametric model (RKS R250 first). A new bike only needs a PS entry with bike:1 and a PDEF entry with its
@@ -3620,7 +3686,7 @@ function deckless(geo,R){const src=geo.index?geo.toNonIndexed():geo,P=src.attrib
  const g=new THREE.BufferGeometry();for(const k in src.attributes){const a=src.attributes[k],n=a.itemSize,arr=new a.array.constructor(keep.length*n);keep.forEach((j,q)=>{for(let c=0;c<n;c++)arr[q*n+c]=a.array[j*n+c]});g.setAttribute(k,new THREE.BufferAttribute(arr,n,a.normalized))}return g}
 function makePlayerMesh(g){const grp=new THREE.Group();
  const add=(geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;grp.add(m);return m};
- const body=add(g.paint,paintMat,1);const bodyC=g.tubR?add(deckless(g.paint,g.tubR),paintMat,1):null;if(bodyC)bodyC.visible=false;const apil=add(g.apil,paintMat,1);add(g.chrome,chromeMat,1);const ext=g.ext?add(g.ext,chromeMat,1):null;add(g.matte,vcMat,1);const glass=add(g.glass,glassMat,0);glass.renderOrder=1;
+ const pm=g.style==='fiesta'?darkPaintMat:paintMat;const body=add(g.paint,pm,1);const bodyC=g.tubR?add(deckless(g.paint,g.tubR),pm,1):null;if(bodyC)bodyC.visible=false;const apil=add(g.apil,pm,1);add(g.chrome,chromeMat,1);const ext=g.ext?add(g.ext,chromeMat,1):null;add(g.matte,vcMat,1);const glass=add(g.glass,glassMat,0);glass.renderOrder=1;
  const head=add(g.head,M_HEAD),tail=add(g.tail,M_TAIL),L=add(g.L,M_IND),R=add(g.R,M_IND);L.visible=R.visible=false;
  const wheels=[],brakes=[];for(const w of g.wheels){const wg=new THREE.Group();wg.position.set(w.x,w.y,-w.F);wg.rotation.order='YXZ';const t=new THREE.Mesh(g.tyre,tyreMat);t.castShadow=true;wg.add(t);wg.add(new THREE.Mesh(w.x>0?g.rimR:g.rimL,rimMat));wg.userData.front=w.front;grp.add(wg);wheels.push(wg);
   const b=new THREE.Mesh(w.x>0?g.brR:g.brL,rimMat);b.position.copy(wg.position);b.userData.front=w.front;grp.add(b);brakes.push(b)}
@@ -3929,7 +3995,7 @@ function applyLight(){
  lampMat.color.setRGB(lerp(0.85,1,n),lerp(0.85,0.82,n),lerp(0.85,0.55,n));
  poolMat.opacity=n*0.5;beamMat.opacity=n*0.5;stars.material.opacity=n*0.9;
  winMat.color.setHex(n>0.4?0xffd78a:0x2a3340);
- paintMat.reflectivity=lerp(0.26,0.05,n);chromeMat.reflectivity=lerp(0.55,0.12,n);glassMat.reflectivity=lerp(0.42,0.12,n);rimMat.reflectivity=lerp(0.3,0.08,n);
+ paintMat.reflectivity=lerp(0.26,0.05,n);darkPaintMat.reflectivity=lerp(0.06,0.02,n);chromeMat.reflectivity=lerp(0.55,0.12,n);glassMat.reflectivity=lerp(0.42,0.12,n);rimMat.reflectivity=lerp(0.3,0.08,n);
  const wf=WX.fog;if(wf){const q=wf[3]*(1-n*0.55);scene.fog.near=Math.min(scene.fog.near,wf[0]);scene.fog.far=Math.min(scene.fog.far,wf[1]);tmpC.lerp(tmpC2.setHex(wf[2]).multiplyScalar(1-n*0.8),q);scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC);skyU.top.value.lerp(tmpC,q*0.85);skyU.sunA.value*=1-q;hemi.intensity*=1-q*0.25;sun.intensity*=1-q*0.7;cloudMat.opacity*=1-q*0.6}
  else if(MAP.id==='col'){tmpC.lerp(tmpC2.setHex(0xe8d2a8),0.25*(1-n));scene.fog.color.copy(tmpC);skyU.hor.value.copy(tmpC)}
 }
@@ -3980,7 +4046,8 @@ function updCamera(dt){
   const toW=(x,z)=>[X+x*ca-z*sa,Z+x*sa+z*ca];[px,pz]=toW(ex,ez);py=ey;const lzl=-e.F-30;[lx,lz]=toW(ex+Math.sin(look)*30,lzl);{// v3.30 seating (fov 74), tilted just enough that the gauges stay in frame
    const cl=g.cluster,clA=Math.atan2(e.y-cl.y,Math.max(0.2,cl.F-e.F)),pit=clamp(clA-0.4,0.14,0.25);
    ly=ey-30*Math.tan(pit)-hfwd*6+30*Math.tan(pt*0.7);fov=74+spd*0.05+kick*0.6}}
- else if(camMode===3){const cf=Math.sin(c.a+LK.cur),cz=-Math.cos(c.a+LK.cur);px=X+cf*0.4;py=1.2+(bk?((playerGeo(car.si,1).zr||0.7)+0.4)*Math.sin(c.pitch||0):0);pz=Z+cz*0.4;lx=X+cf*30;ly=1;lz=Z+cz*30;fov=70+spd*0.12+kick}
+ else if(camMode===3){const cf=Math.sin(c.a+LK.cur),cz=-Math.cos(c.a+LK.cur);// v4.31: the hood camera sits on the hood's rear edge (it sat 0.4 m ahead of centre, over the open cabin, so the near half of the hood was cut away and the road showed through)
+ const hg=bk?null:playerGeo(car.si,1),ha=hg&&(hg.hoodA===undefined?(hg.hoodA=hoodAnchor(hg.paint)):hg.hoodA),hf=ha?ha.F+0.1:0.4;if(ha)near=0.05;px=X+cf*hf;py=(ha?Math.max(1.2,ha.y+0.22):1.2)+(bk?((playerGeo(car.si,1).zr||0.7)+0.4)*Math.sin(c.pitch||0):0);pz=Z+cz*hf;lx=X+cf*30;ly=1;lz=Z+cz*30;fov=70+spd*0.12+kick}
  else{const hh=34+spd*0.45;px=X;py=hh;pz=Z+hh*0.32;lx=X+c.vx*0.25;ly=0;lz=Z-c.vy*0.25-6;fov=50}
  if(window.MMDEV&&MMDEV.orb){const o=MMDEV.orb;px=X+Math.sin(c.a+o.yaw)*o.d;pz=Z-Math.cos(c.a+o.yaw)*o.d;py=o.h;lx=X;ly=o.ly??0.7;lz=Z;fov=o.fov||35}
  if(state==='crash'&&crashT<0.6){const sh=(0.6-crashT)*0.6;px+=(Math.random()-0.5)*sh;py+=(Math.random()-0.5)*sh}
@@ -4192,7 +4259,9 @@ function render(dt){
  for(const m of vm.values())m.userData.alive=false;
  // player
  const cmv=CM(),riding=state==='ride';let myRider=false;if(online.on&&!riding)for(const r of online.rp.values())if(r.ride===online.me&&r.n){myRider=true;break}
-  const pk=car.si;const pm=placeVeh('me','p'+pk+modKey(pk),playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,pol:polL&&isPol(),lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;FLS.pb=car.spec.pb||0;const fk=live&&!(car.spec.dsl&&!car.spec.ecu&&!car.spec.pb)?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT,car.spec.ecu===2||!!car.spec.pb,car.spec.ecu===1):0;/* BF-41: a stock diesel stays quiet and throws no flame either; with Hard cut it flames like the others */if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
+  const pk=car.si;const pm=placeVeh('me','p'+pk+modKey(pk),playerGeo(pk,1),car.x,car.y,car.a,{brk:car.in.brk>0.3&&car.gear!==-1||car.in.hb,sig:hazard?2:sig,me:true,pol:polL&&isPol(),lean:isBike(pk)?car.lean||0:undefined,pitch:car.pitch||0,crashT:state==='crash'?crashT:-1,spd:car.u||0,steer:car.steer,sw:riding?undefined:car.swv,cockpit:cmv===2,fp:cmv===2||cmv===3,hood:cmv===3,ride:riding,pass:myRider,gear:car.gear,man:cfg.gbx==='manual'&&!riding,hb:car.in.hb,fl:riding?!!(online.rp.get(ride.peer)||{}).fl:flash});meMesh=pm;{const live=state==='run'||riding;FLS.pb=car.spec.pb||0;const fk=live&&!(car.spec.dsl&&!car.spec.ecu&&!car.spec.pb&&!car.spec.fpop)?flameUpd(FLS,car.gear,car.in.thr,car.rpm,car.spec.rpmMax,car.cuts,FDT,car.spec.ecu===2||!!car.spec.pb,car.spec.ecu===1||!!car.spec.pb||!!car.spec.fpop):0;/* BF-41: a stock diesel stays quiet and throws no flame either; with Hard cut it flames like the others */if(fk&&cmv!==2)drawFlame(pm,PDEF[pk],fk)}pm.visible=cmv!==3;
+ // v4.30: kaput kamerasında kaput görünsün (Arda'nın Chrome'unda boş görünüyordu). Yalnız gövde boyası çizilir: farlar, stoplar, camlar ve ışık parlamaları yok (v4.14'teki gibi)
+ {const ud=pm.userData;if(cmv===3&&ud.player&&ud.body&&!riding){if(!ud.hoodM){ud.hoodM=new THREE.Mesh(ud.body.geometry,hoodMatOf(ud.body.material));ud.hoodM.receiveShadow=false;/* v4.31: so close to the camera the painted sky-and-tree reflection (envCube) showed as a pale band with dark teeth across the hood; the hood view uses the same paint without it */ud.hoodM.userData.hoodView=true;scene.add(ud.hoodM)}const h=ud.hoodM;h.position.copy(pm.position);h.quaternion.copy(pm.quaternion);h.scale.copy(pm.scale);h.visible=true;if(hoodM&&hoodM!==h)hoodM.visible=false;hoodM=h}else if(hoodM){hoodM.visible=false;hoodM=null}}
  {const dd=Math.hypot(car.x-odoX,car.y-odoY);odoX=car.x;odoY=car.y;if(dd<60)odo+=dd/1000}// v3.84: gerçekten gidilen yol (duraklatmada/menüde artmaz, düşük FPS'te eksik saymaz, pit ışınlanması sayılmaz)
  const ckOn=cmv===2&&(pm.userData.player||pm.userData.bike)&&(state==='run'||state==='crash'||riding);
  if(ckOn){const st=pm.userData.g.style;ckT-=dt;if(ckT<=0){ckT=0.05;const blink=(simT%0.8)<0.42;drawCluster(st,{acc:pm.userData.g.acc,lean:car.lean||0,wc:(car.wcT||0)>0,red:car.spec.rpmUp,rpm:car.rpm,max:car.spec.rpmMax,vmax:car.spec.vDial,kmh:Math.hypot(car.vx,car.vy)*3.6,gear:car.gear,shT:car.shT>0,thr:car.in.thr,boost:false,bst:car.bst||0,shift:car.rpm>car.spec.rpmUp*0.97,clock:clockStr(clockT),tcsOn:cfg.tcs,odo,abs:car.absT>0,tcs:car.tcsT>0,esp:car.espT>0||!cfg.esp,hb:car.in.hb,beam:NIGHT>0.3||flash,sL:sig===-1||hazard,sR:sig===1||hazard,blink})}
@@ -4201,7 +4270,7 @@ function render(dt){
  for(const n of npcs){const g=npcGeo(n.ti,n.ci),x=rx(n.s)+n.d+n.bd,vx=rdx(n.s)*n.v+n.vd+n.bvd,ang=n.v>1?Math.atan2(vx,n.v):Math.atan(rdx(n.s));if(Math.abs(n.s-car.y)>700)continue;placeVeh('n'+n.id,'n'+n.ti+'_'+n.ci,g,x,n.s,ang,{brk:n.brk,sig:n.hz>0?2:n.sig})}
  for(const o of opp){const g=npcGeo(o.ti,o.ci),x=rx(o.s)+o.d,ang=Math.PI+Math.atan(rdx(o.s));placeVeh('o'+o.id,'n'+o.ti+'_'+o.ci,g,x,o.s,ang,{brk:false,sig:0})}
  // remote
- if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}{const rm=placeVeh('r'+peer,'p'+r.c+(r.cl||''),r.cl?remGeo(r.c,r.cl):playerGeo(r.c),r.x,r.y,r.a,{crashT:r.crash?(r._ct=(r._ct||0)+FDT):(r._ct=0,-1),brk:r.bk,sig:r.sg,pol:r.pl,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl,lean:r.ln!=null&&isBike(r.c)?(r.lnS=(r.lnS??r.ln)+(r.ln-(r.lnS??r.ln))*(1-Math.exp(-FDT*12))):undefined,pitch:r.pi!=null&&isBike(r.c)?(r.piS=(r.piS??r.pi)+(r.pi-(r.piS??r.pi))*(1-Math.exp(-FDT*12))):0});/* BF-31: a friend's bike leans as much as its rider's own bike does (sent lean, smoothed between updates). BF-32: its wheelie (front lift) is sent and shown the same way */r._fs=r._fs||{};/* BF-33: a friend's flames follow their ECU: with Hard cut every limiter bounce flames, as on your own car (HCF is borrowed for this one call, then put back). BF-41: a stock diesel throws no flame */if(!(PS[r.c].dsl&&!r.ec&&!PS[r.c].pb)){const hc=r.ec===1,sv=HCF;HCF=hc&&r.cuts!=null&&r._fs.cuts!=null&&r.cuts>r._fs.cuts?1.05+Math.random()*0.25:0;const fk=flameUpd(r._fs,r.gear||1,r.thr||0,r.rpm||0,PS[r.c].rpmMax,r.cuts??null,FDT,false,hc);HCF=sv;if(fk)drawFlame(rm,PDEF[r.c],fk)}}let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
+ if(online.on)for(const[peer,r]of online.rp){if(!r.inGame||(riding&&peer===ride.peer))continue;let ps=false;for(const q of online.rp.values())if(q.ride===peer){ps=true;break}{const rm=placeVeh('r'+peer,'p'+r.c+(r.cl||''),r.cl?remGeo(r.c,r.cl):playerGeo(r.c),r.x,r.y,r.a,{crashT:r.crash?(r._ct=(r._ct||0)+FDT):(r._ct=0,-1),brk:r.bk,sig:r.sg,pol:r.pl,spd:Math.hypot(r.vx||0,r.vy||0),steer:r.st||0,pass:ps,gear:r.gear||1,hb:r.hb,fl:r.fl,lean:r.ln!=null&&isBike(r.c)?(r.lnS=(r.lnS??r.ln)+(r.ln-(r.lnS??r.ln))*(1-Math.exp(-FDT*12))):undefined,pitch:r.pi!=null&&isBike(r.c)?(r.piS=(r.piS??r.pi)+(r.pi-(r.piS??r.pi))*(1-Math.exp(-FDT*12))):0});/* BF-31: a friend's bike leans as much as its rider's own bike does (sent lean, smoothed between updates). BF-32: its wheelie (front lift) is sent and shown the same way */r._fs=r._fs||{};/* BF-33: a friend's flames follow their ECU: with Hard cut every limiter bounce flames, as on your own car (HCF is borrowed for this one call, then put back). BF-41: a stock diesel throws no flame */if(!(PS[r.c].dsl&&!r.ec&&!PS[r.c].pb)){const pS=PS[r.c],pg=!!pS.pb||(r.ec===1&&!!(SND[pS.id]||{}).pbg),hc=r.ec===1||!!pS.pb||!!pS.fpop,sv=HCF;HCF=hc&&r.cuts!=null&&r._fs.cuts!=null&&r.cuts>r._fs.cuts?1.05+Math.random()*0.25:0;/* v4.23 (BF-46): arkadaşın Fiesta'sı ya da Hard cut'lı 106'sı aynı pop & bang üreteciyle alev atar */if(pg)for(const[,v,big]of pbStep(r._pb||(r._pb={}),FDT,r.thr||0,r.rpm||0,{...pS,ecu:r.ec||0}))HCF=Math.max(HCF,(big?1.05:0.5)+0.35*v);const fk=flameUpd(r._fs,r.gear||1,r.thr||0,r.rpm||0,PS[r.c].rpmMax,r.cuts??null,FDT,false,hc);HCF=sv;if(fk)drawFlame(rm,PDEF[r.c],fk)}}let lb=labels.get(peer);if(!lb||lb.userData.t!==r.n){if(lb)scene.remove(lb);lb=labelSprite(r.n);lb.userData.t=r.n;labels.set(peer,lb)}const[X,Z]=W3(r.x,r.y);lb.position.set(X,3.2,Z);lb.visible=true}
  for(const[peer,lb]of labels){const r=online.rp.get(peer);if(!r||!r.inGame||!online.on||(riding&&peer===ride.peer)){lb.visible=false}}
  for(const[id,m]of vm)if(!m.userData.alive){freeMesh(m);vm.delete(id)}
  // lamp glows
